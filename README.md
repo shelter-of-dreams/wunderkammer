@@ -1,6 +1,6 @@
 # Cabinet of Curiosities
 
-A walnut cabinet as a Dutch collector might have kept it, about 1670, filled with real objects from museum open-access collections. Open a drawer, arrange the shelves, choose the room, and save the result as a phone or desktop wallpaper.
+A digital cabinet modelled on those kept by Dutch collectors in the seventeenth century, filled with real objects of many periods from museum open-access collections; it recreates no single room or year. Open a drawer, arrange the shelves, choose the room, and save the result as a phone or desktop wallpaper.
 
 Everything runs in the browser. Arrangements are kept in the visitor's own browser (localStorage); nothing is sent anywhere.
 
