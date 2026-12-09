@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cabinet of Curiosities</title>
+<script>/* wide screens with a mouse enter the cabinet through a room behind curtains (css/room.css, js/room.js); ?flat keeps the plain page */window.ROOM_MQ='(min-width:1024px) and (min-height:600px) and (hover:hover) and (pointer:fine)';try{var q=new URLSearchParams(location.search);if(!q.has('flat')&&(q.has('room')||matchMedia(ROOM_MQ).matches))document.documentElement.classList.add('roommode');}catch(e){}</script>
+<link rel="stylesheet" href="css/room.css">
 
 <style>
 @font-face{font-family:"Fraktur";src:url(fonts/unifraktur-maguntia.ttf) format("truetype");font-display:block}
@@ -226,7 +228,7 @@ html[data-wall="verditer"] .btn,html[data-wall="ivory"] .btn{background:rgba(255
 html[data-wall="verditer"] .btn:hover,html[data-wall="ivory"] .btn:hover{background:#fff}
 
 html[data-wall="sage"]{color-scheme:light;--bg:#c2c7a6;--ink:#1f1d17;--mute:#3b3a2e;--rule:rgba(40,40,20,.2)}
-html[data-wall="sage"] body{background:var(--pat,none),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22400%22%3E%3Cfilter id=%22f%22 x=%220%22 y=%220%22 width=%22100%25%22 height=%22100%25%22%3E%3CfeTurbulence stitchTiles=%22stitch%22 type=%22fractalNoise%22 baseFrequency=%22.6%22 numOctaves=%221%22 seed=%224%22/%3E%3CfeColorMatrix values=%220 0 0 0 1  0 0 0 0 1  0 0 0 0 .95  0 0 0 7 -6.2%22/%3E%3C/filter%3E%3Crect width=%22400%22 height=%22400%22 filter=%22url(%23f)%22/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22300%22%3E%3Cfilter id=%22n%22 x=%220%22 y=%220%22 width=%22100%25%22 height=%22100%25%22%3E%3CfeTurbulence stitchTiles=%22stitch%22 type=%22fractalNoise%22 baseFrequency=%22.9%22 numOctaves=%222%22 seed=%2211%22/%3E%3CfeColorMatrix values=%220 0 0 0 .2  0 0 0 0 .22  0 0 0 0 .15  0 0 0 .55 -.16%22/%3E%3C/filter%3E%3Crect width=%22300%22 height=%22300%22 filter=%22url(%23n)%22/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221400%22 height=%221400%22%3E%3Cfilter id=%22m%22 x=%220%22 y=%220%22 width=%22100%25%22 height=%22100%25%22%3E%3CfeTurbulence stitchTiles=%22stitch%22 type=%22fractalNoise%22 baseFrequency=%22.005%22 numOctaves=%224%22 seed=%2221%22/%3E%3CfeColorMatrix values=%220 0 0 0 .32  0 0 0 0 .34  0 0 0 0 .24  0 0 0 .45 -.17%22/%3E%3C/filter%3E%3Crect width=%221400%22 height=%221400%22 filter=%22url(%23m)%22/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 30%,var(--w1,#ced2b4),var(--w2,#c1c6a4) 55%,var(--w3,#b1b693) 100%) var(--w2,#c1c6a4);background-size:var(--patsz,auto),auto,auto,auto,auto;background-attachment:fixed}
+html[data-wall="sage"] body,html[data-wall="sage"] .rwall{background:var(--pat,none),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22400%22%3E%3Cfilter id=%22f%22 x=%220%22 y=%220%22 width=%22100%25%22 height=%22100%25%22%3E%3CfeTurbulence stitchTiles=%22stitch%22 type=%22fractalNoise%22 baseFrequency=%22.6%22 numOctaves=%221%22 seed=%224%22/%3E%3CfeColorMatrix values=%220 0 0 0 1  0 0 0 0 1  0 0 0 0 .95  0 0 0 7 -6.2%22/%3E%3C/filter%3E%3Crect width=%22400%22 height=%22400%22 filter=%22url(%23f)%22/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22300%22%3E%3Cfilter id=%22n%22 x=%220%22 y=%220%22 width=%22100%25%22 height=%22100%25%22%3E%3CfeTurbulence stitchTiles=%22stitch%22 type=%22fractalNoise%22 baseFrequency=%22.9%22 numOctaves=%222%22 seed=%2211%22/%3E%3CfeColorMatrix values=%220 0 0 0 .2  0 0 0 0 .22  0 0 0 0 .15  0 0 0 .55 -.16%22/%3E%3C/filter%3E%3Crect width=%22300%22 height=%22300%22 filter=%22url(%23n)%22/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221400%22 height=%221400%22%3E%3Cfilter id=%22m%22 x=%220%22 y=%220%22 width=%22100%25%22 height=%22100%25%22%3E%3CfeTurbulence stitchTiles=%22stitch%22 type=%22fractalNoise%22 baseFrequency=%22.005%22 numOctaves=%224%22 seed=%2221%22/%3E%3CfeColorMatrix values=%220 0 0 0 .32  0 0 0 0 .34  0 0 0 0 .24  0 0 0 .45 -.17%22/%3E%3C/filter%3E%3Crect width=%221400%22 height=%221400%22 filter=%22url(%23m)%22/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 30%,var(--w1,#ced2b4),var(--w2,#c1c6a4) 55%,var(--w3,#b1b693) 100%) var(--w2,#c1c6a4);background-size:var(--patsz,auto),auto,auto,auto,auto;background-attachment:fixed}
 html[data-wall="sage"] .btn{background:rgba(255,255,248,.45);border-color:rgba(40,38,25,.45);color:#1f1d17}
 html[data-wall="sage"] .btn:hover{background:rgba(255,255,248,.8)}
 .wallpick{display:inline-flex;align-items:center;gap:8px}.wallpick select{font:inherit;background:transparent;color:inherit;border:0;cursor:pointer}.wallpick option{color:#111}
@@ -484,7 +486,7 @@ $('#doors').innerHTML=BAYS.map((b,i)=>{const st=(x0,w)=>`left:${x0/W*100}%;top:$
 // ---------- data ----------
 let OBJ=[],BY={},layout={},drawerOf={},CATS=[];
 const KEY='curio-cabinet-v2';
-let TOPRISE=0;const setTopRoom=()=>{const c=document.getElementById('cab');if(!c)return;c.style.marginTop=Math.round(TOPRISE*c.getBoundingClientRect().width/W)+'px';typeof alignCard==='function'&&alignCard();requestAnimationFrame(()=>{try{layDado();}catch(e){}});};addEventListener('resize',setTopRoom);
+let TOPRISE=0;const setTopRoom=()=>{const c=document.getElementById('cab');if(!c)return;c.style.marginTop=Math.round(TOPRISE*c.offsetWidth/W)+'px';typeof alignCard==='function'&&alignCard();requestAnimationFrame(()=>{try{layDado();}catch(e){}});};addEventListener('resize',setTopRoom);
 const cellsEl=$('#cells'),itemsEl=$('#items'),cab=$('#cab');
 cellsEl.innerHTML=CELLS.map(c=>{const [x0,x1,y0,y1]=c.r;return `<div class="cell-hit" data-c="${c.id}" style="left:${x0/W*100}%;top:${y0/H*100}%;width:${(x1-x0)/W*100}%;height:${(y1-y0)/H*100}%"></div>`;}).join('');
 // ---------- real size: every object keeps one size, scaled from its real longest dimension (cm) ----------
@@ -814,7 +816,7 @@ const patPx=(k,cabW)=>PCM[k]?[PCM[k][0]*cabW/CAB_CM,PCM[k][1]*cabW/CAB_CM]:PSZ[k
 const DROWS=2,DTILE_CM=.064;
 const layDado=()=>{const d=document.getElementById('dado'),c=document.getElementById('cab');if(!d||!c)return;if(room.paper!=='delft'){d.style.display='none';return;}const r=c.getBoundingClientRect(),t=r.width*DTILE_CM,floor=r.bottom+scrollY-r.width*.004;d.style.display='block';d.style.backgroundImage=DELFT;d.style.backgroundSize=`${t*2}px ${t}px`;d.style.height=`${t*DROWS}px`;d.style.top=`${floor-t*DROWS}px`;};
 addEventListener('resize',layDado);addEventListener('load',layDado);if(window.ResizeObserver)new ResizeObserver(layDado).observe(document.body);
-const applyRoom=()=>{const r=document.documentElement.style,w=WALLS[room.wall]||WALLS.sage;r.setProperty('--w1',w[0]);r.setProperty('--w2',w[1]);r.setProperty('--w3',w[2]);r.setProperty('--pat',PAPERS[room.paper]||'none');{const cb=document.getElementById('cab'),pz=patPx(room.paper,cb?cb.getBoundingClientRect().width/(document.body.classList.contains("zoomed")?2.5:1):750);r.setProperty('--patsz',pz?pz[0].toFixed(1)+'px '+pz[1].toFixed(1)+'px':'auto');}
+const applyRoom=()=>{const r=document.documentElement.style,w=WALLS[room.wall]||WALLS.sage;r.setProperty('--w1',w[0]);r.setProperty('--w2',w[1]);r.setProperty('--w3',w[2]);r.setProperty('--pat',PAPERS[room.paper]||'none');{const cb=document.getElementById('cab'),pz=patPx(room.paper,cb?cb.offsetWidth/(document.body.classList.contains("zoomed")?(typeof lensZ==='function'?lensZ():2.5):1):750);r.setProperty('--patsz',pz?pz[0].toFixed(1)+'px '+pz[1].toFixed(1)+'px':'auto');}
  const art=document.getElementById('art');if(art)art.style.filter=WOODS[room.wood]==='none'?'':WOODS[room.wood];
  document.querySelectorAll('.sw button').forEach(b=>b.setAttribute('aria-pressed',room[b.parentNode.dataset.k]===b.dataset.v));
  layDado();try{localStorage.setItem(RKEY,JSON.stringify(room));}catch(e){}};
@@ -903,5 +905,7 @@ saveBtn.onclick=async()=>{if(!lastBlob)return;let dl=null;try{dl=window.claude&&
 }
 
 </script>
+<script src="js/curtain.js"></script>
+<script src="js/room.js"></script>
 </body>
 </html>

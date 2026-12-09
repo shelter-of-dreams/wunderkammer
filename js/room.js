@@ -1,0 +1,466 @@
+/* The collector's room, for wide screens with a mouse.
+   The page's own cabinet, card, drawers and settings are moved into a room you enter by drawing a pair of curtains;
+   everything they do is still done by the page's own code. Phones and touch screens never run this (html.roommode is not set). */
+(function () {
+  'use strict';
+  var html = document.documentElement;
+  if (!html.classList.contains('roommode')) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var qs = new URLSearchParams(location.search);
+  var reduced = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || qs.has('reduced');
+  var KEY = 'curio-room-entered';
+  var DW = 1440, DH = 900, ZMAX = 4;
+  if (qs.has('fresh')) { try { localStorage.removeItem(KEY); } catch (e) {} }
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function smooth(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+  function el(tag, attrs, inner) { var e = document.createElement(tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (inner != null) e.innerHTML = inner; return e; }
+  var body = document.body;
+
+  // ---------- build the room around the page's own pieces ----------
+  var RIP = '<pattern id="rrip" width="5" height="3.2" patternUnits="userSpaceOnUse"><path d="M0 1.6 Q1.25 0 2.5 1.6 T5 1.6" fill="none" stroke="rgba(230,205,160,.18)" stroke-width=".7"/></pattern>' +
+    '<pattern id="rhatch" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V2.2" stroke="rgba(60,44,26,.18)" stroke-width=".6"/></pattern>' +
+    '<filter id="rengr" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".33 .5 .17 0 0  .3 .46 .15 0 0  .25 .38 .12 0 0  0 0 0 1 0"/><feComponentTransfer><feFuncR type="gamma" exponent="1.25" amplitude="1.15"/><feFuncG type="gamma" exponent="1.25" amplitude="1.12"/><feFuncB type="gamma" exponent="1.25" amplitude="1.05"/></feComponentTransfer></filter>';
+  var OBJS =
+    '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + RIP + '</defs></svg>' +
+    // I. the printed title page: about the cabinet
+    '<i class="nail" style="left:261px;top:196px"></i>' +
+    '<svg class="hang" style="left:186px;top:198px" width="156" height="44"><path d="M78.5 2 L22 40 M78.5 2 L134 40" stroke="#3b2f22" stroke-width="1.1" fill="none"/></svg>' +
+    '<button class="obj" id="oAbout" data-act="about" aria-haspopup="dialog"><span class="art"><svg width="156" height="204" viewBox="0 0 156 204" aria-hidden="true">' +
+      '<rect width="156" height="204" fill="#17100b"/><rect width="156" height="204" fill="url(#rrip)"/>' +
+      '<rect x="6" y="6" width="144" height="192" fill="none" stroke="#3a2a1d" stroke-width="1.4"/><rect x="11" y="11" width="134" height="182" fill="url(#rrip)" stroke="#0b0705" stroke-width="1"/>' +
+      '<rect x="15" y="15" width="126" height="174" fill="#e8dfc7"/><rect x="15" y="15" width="126" height="174" fill="url(#rhatch)" opacity=".25"/>' +
+      '<rect x="21" y="21" width="114" height="162" fill="none" stroke="#3b2f22" stroke-width=".9"/><rect x="23.5" y="23.5" width="109" height="157" fill="none" stroke="#3b2f22" stroke-width=".4"/>' +
+      '<text x="78" y="37" text-anchor="middle" font-family="Fell SC" font-size="8.4" letter-spacing="1.6" fill="#2b2118">MVSÆVM</text>' +
+      '<text x="78" y="52" text-anchor="middle" font-family="Fraktur" font-size="11.5" fill="#1c1611">Cabinet of</text><text x="78" y="65" text-anchor="middle" font-family="Fraktur" font-size="11.5" fill="#1c1611">Curiosities</text>' +
+      '<path d="M50 71 H106" stroke="#3b2f22" stroke-width=".5"/><ellipse cx="78" cy="116" rx="33" ry="40" fill="none" stroke="#3b2f22" stroke-width=".6"/>' +
+      '<image href="img/met_193582.webp" x="58" y="82" width="40" height="67" filter="url(#rengr)" preserveAspectRatio="xMidYMid meet"/>' +
+      '<text x="78" y="166" text-anchor="middle" font-family="Fell" font-style="italic" font-size="5.6" fill="#2b2118">Naturalia · Artificialia · Scientifica</text>' +
+      '<text x="78" y="176" text-anchor="middle" font-family="Fell SC" font-size="5.4" letter-spacing="1" fill="#2b2118">ANNO MMXXVI</text>' +
+    '</svg></span><span class="tag">About the cabinet</span></button>' +
+    // II. a printed sheet of directions, pinned to the wall
+    '<button class="obj" id="oHow" data-act="how" aria-haspopup="dialog"><span class="art"><svg width="104" height="132" viewBox="0 0 104 132" aria-hidden="true">' +
+      '<path d="M3 4 L101 2 L100 128 L4 130 Z" fill="#e6dcc3"/><path d="M3 4 L101 2 L100 128 L4 130 Z" fill="url(#rhatch)" opacity=".22"/>' +
+      '<path d="M101 2 L100 128 L96 127 L97 3 Z" fill="rgba(80,62,38,.10)"/>' +
+      '<text x="52" y="26" text-anchor="middle" font-family="Fell SC" font-size="10.5" letter-spacing="1.2" fill="#2b2118">Directions</text>' +
+      '<path d="M30 32 H74" stroke="#3b2f22" stroke-width=".5"/>' +
+      '<g font-family="Fell" font-style="italic" font-size="6.6" fill="#3b3024"><text x="14" y="48">i.  touch an object</text><text x="14" y="61">ii.  open a drawer</text><text x="14" y="74">iii. place it on a shelf</text><text x="14" y="87">iv. turn the wheel</text><text x="14" y="100">v.  take the glass</text></g>' +
+      '<path d="M18 112 C40 108 64 116 86 110" stroke="#3b2f22" stroke-width=".4" fill="none"/>' +
+      '<circle cx="52" cy="8" r="3.4" fill="#5b4a33"/><circle cx="51" cy="7" r="1.2" fill="#b39a6a"/>' +
+    '</svg></span><span class="tag">How to look</span></button>' +
+    // III. the reading glass on a ribbon: take it to look closer
+    '<i class="nail" style="left:331px;top:470px"></i>' +
+    '<svg class="hang" style="left:300px;top:473px" width="80" height="60"><path d="M34.5 1 C30 10 26 18 22 28 M34.5 1 C34 10 31 19 27 30" stroke="#24382b" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>' +
+    '<button class="obj" id="oLoupe" data-act="loupe" aria-pressed="false"><span class="art" style="width:96px;height:150px"><img src="img/ui/loupe.png" alt="" draggable="false"></span><span class="tag">Look closer</span></button>' +
+    // IV. the pattern board: dress the room
+    '<i class="nail" style="left:1182px;top:198px"></i>' +
+    '<svg class="hang" style="left:1092px;top:200px" width="186" height="40"><path d="M93.5 2 L26 38 M93.5 2 L160 38" stroke="#3b2f22" stroke-width="1.1" fill="none"/></svg>' +
+    '<button class="obj" id="oRoom" data-act="room" aria-haspopup="dialog"><span class="art"><svg width="186" height="152" viewBox="0 0 186 152" aria-hidden="true">' +
+      '<rect width="186" height="152" fill="#17100b"/><rect width="186" height="152" fill="url(#rrip)"/>' +
+      '<rect x="6" y="6" width="174" height="140" fill="none" stroke="#3a2a1d" stroke-width="1.4"/><rect x="11" y="11" width="164" height="130" fill="#d9ceb4" stroke="#0b0705"/><rect x="11" y="11" width="164" height="130" fill="url(#rhatch)" opacity=".2"/>' +
+      '<svg x="20" y="20" width="34" height="62"><rect width="34" height="62" fill="#93a89a"/><image href="img/wall/stars.webp" x="-10" y="-6" width="90" height="90"/></svg>' +
+      '<svg x="58" y="20" width="34" height="62"><rect width="34" height="62" fill="#d7c0b5"/><image href="img/wall/bdamask.webp" x="-14" y="0" width="62" height="37"/><image href="img/wall/bdamask.webp" x="-14" y="37" width="62" height="37"/></svg>' +
+      '<svg x="96" y="20" width="34" height="62"><rect width="34" height="62" fill="#dfddd5"/><image href="img/wall/scroll.webp" x="0" y="0" width="23" height="62"/><image href="img/wall/scroll.webp" x="23" y="0" width="23" height="62"/></svg>' +
+      '<svg x="134" y="20" width="32" height="62"><rect width="32" height="62" fill="#bccdc6"/><image href="img/wall/ch_1953-134-3.webp" x="0" y="0" width="33.4" height="62"/></svg>' +
+      '<g stroke="#2a2119" stroke-width=".5" fill="none"><rect x="20" y="20" width="34" height="62"/><rect x="58" y="20" width="34" height="62"/><rect x="96" y="20" width="34" height="62"/><rect x="134" y="20" width="32" height="62"/></g>' +
+      '<g stroke="rgba(40,34,24,.6)" stroke-width=".6"><circle cx="36" cy="100" r="7" fill="#ced2b4"/><circle cx="59" cy="100" r="7" fill="#cddbd5"/><circle cx="82" cy="100" r="7" fill="#e4d0c7"/><circle cx="105" cy="100" r="7" fill="#ecebe5"/><circle cx="128" cy="100" r="7" fill="#a3b6a9"/><circle cx="151" cy="100" r="7" fill="#3b2a1f"/></g>' +
+      '<rect x="46" y="116" width="94" height="17" fill="#ece4cf" stroke="#3b2f22" stroke-width=".6"/><text x="93" y="128" text-anchor="middle" font-family="Fell SC" font-size="8.6" letter-spacing=".8" fill="#2b2118">Papers &amp; Colours</text>' +
+    '</svg></span><span class="tag">Dress the room</span></button>' +
+    // V. the key on a brass hook: put everything back
+    '<svg class="hang" style="left:1112px;top:462px" width="20" height="30"><path d="M4 2 h12 v4 h-12z" fill="#5e4a2a"/><path d="M10 6 v10 c0 6 -6 6 -6 1" stroke="#7a6436" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>' +
+    '<button class="obj" id="oKey" data-act="restore"><span class="art" style="width:46px;height:140px"><img src="img/ui/ui_rijks_bk-kog-2264.webp" alt="" draggable="false"></span><span class="tag">Restore the cabinet</span></button>' +
+    // VI. the brush on a cord: sweep the shelves into the drawers
+    '<i class="nail" style="left:1205px;top:448px"></i>' +
+    '<svg class="hang" style="left:1196px;top:451px" width="30" height="30"><path d="M12.5 1 C9 6 9 12 12 16 M12.5 1 C16 6 16 12 13 16" stroke="#5a4a2e" stroke-width="1.2" fill="none"/></svg>' +
+    '<button class="obj" id="oBrush" data-act="empty"><span class="art" style="width:84px;height:170px"><img src="img/ui/ui_rijks_bk-14913-ix-b.webp" alt="" draggable="false"></span><span class="tag">Empty the shelves</span></button>' +
+    // VII. the seal on a small wall shelf: save the cabinet as a picture
+    '<svg class="rshelf" viewBox="0 0 170 46" aria-hidden="true"><rect x="0" y="0" width="170" height="7" fill="#3a281b"/><rect x="0" y="0" width="170" height="2" fill="#6a4d38"/><rect x="0" y="7" width="170" height="2" fill="rgba(0,0,0,.3)"/>' +
+      '<path d="M20 9 h10 v4 c0 14 -6 24 -10 30 z" fill="#2c1e14"/><path d="M150 9 h-10 v4 c0 14 6 24 10 30 z" fill="#2c1e14"/></svg>' +
+    '<button class="obj" id="oSeal" data-act="share"><span class="art" style="width:84px;height:58px"><img src="img/ui/ui_met_7364.webp" alt="" draggable="false" style="width:84px"></span><span class="tag">Save as a picture</span></button>' +
+    // VIII. the bell-pull beside the curtain: draw them again
+    '<button class="obj" id="oBell" data-act="replay" aria-label="Draw the curtains again"><span class="art"><svg width="40" height="1115" viewBox="0 0 40 1115" aria-hidden="true">' +
+      '<defs><pattern id="rbraid" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#1d3326"/><path d="M0 0 L9 4.5 L0 9" fill="#2f4a37"/><path d="M0 0 L9 4.5 L0 9" fill="none" stroke="#0e1a12" stroke-width=".8"/><path d="M1 1.5 L7 4.5" stroke="rgba(170,150,95,.55)" stroke-width=".8"/></pattern>' +
+      '<linearGradient id="rknob" x1="0" x2="1"><stop offset="0" stop-color="#1a110b"/><stop offset=".35" stop-color="#6b4c35"/><stop offset=".6" stop-color="#3a281b"/><stop offset="1" stop-color="#120b07"/></linearGradient></defs>' +
+      '<rect x="16" y="0" width="9" height="1000" fill="url(#rbraid)"/><rect x="16" y="0" width="9" height="1000" fill="none" stroke="rgba(0,0,0,.35)" stroke-width=".6"/>' +
+      '<path d="M12 1000 h17 l-2 8 h-13z" fill="#5e4a2a"/><path d="M11 1008 C11 1022 14 1030 20.5 1034 C27 1030 30 1022 30 1008 Z" fill="url(#rknob)"/><ellipse cx="20.5" cy="1036" rx="8" ry="3" fill="#4a3920"/>' +
+      '<g stroke-width="1.2" stroke-linecap="round"><path d="M14 1038 C13 1060 12 1080 11 1098" stroke="#5a4a24"/><path d="M16 1038 C15.5 1060 15 1082 14.5 1102" stroke="#6e5a2c"/><path d="M18 1038 V1106" stroke="#55441f"/><path d="M20.5 1038 V1108" stroke="#7a6432"/><path d="M23 1038 V1106" stroke="#5c4a22"/><path d="M25 1038 C25.5 1060 26 1082 26.5 1102" stroke="#6b572a"/><path d="M27 1038 C28 1060 29 1080 30 1098" stroke="#544421"/></g>' +
+      '<path d="M12 1046 H29" stroke="#2c4433" stroke-width="3"/>' +
+    '</svg></span><span class="tag">Draw the curtains again</span></button>';
+
+  var room = el('div', { id: 'room', 'aria-label': "The collector's room" });
+  var world = el('div', { id: 'world' }, '<div class="rwall"></div><div class="rskirt"></div><div class="rfloor"></div><div id="rtitle"><i class="cord l"></i><i class="cord r"></i></div><div id="rcab"></div>' + OBJS);
+  room.appendChild(world);
+  body.appendChild(room);
+  var title = document.querySelector('h1.title');
+  $('rtitle').appendChild(title);
+  var rcab = $('rcab');
+  rcab.appendChild($('cabview')); rcab.appendChild($('loupe'));
+
+  // the same title, hung large on the closed curtain (its ids renamed so the two copies keep their own filters)
+  var t2 = title.querySelector('svg').outerHTML.replace(/id="([^"]+)"/g, 'id="$1-i"').replace(/url\(#([^)]+)\)/g, 'url(#$1-i)').replace(/href="#([^"]+)"/g, 'href="#$1-i"');
+  var intro = el('div', { id: 'intro' },
+    '<div class="intro-title" id="introTitle" aria-hidden="true"><i class="cord l"></i><i class="cord r"></i>' + t2 + '</div>' +
+    '<div class="invite" id="invite"><p id="inviteText">Draw the curtains. Discover your curiosities.</p>' +
+    '<svg class="fleuron" viewBox="0 0 120 12" aria-hidden="true"><path d="M2 6 H48 M72 6 H118" stroke="#efe5cc" stroke-width=".8"/><path d="M60 1 C56 4 56 8 60 11 C64 8 64 4 60 1 Z M50 6 C53 3 56 4 57 6 C56 8 53 9 50 6 Z M70 6 C67 3 64 4 63 6 C64 8 67 9 70 6 Z" fill="#efe5cc"/></svg>' +
+    '<button class="enter" id="enter" type="button">Enter the room</button></div>');
+  var footL = el('div', { class: 'rfoot', id: 'footL', hidden: '' }, '<button type="button" id="zIn">Closer</button><button type="button" id="zOut">Farther</button><button type="button" id="zAll">Whole view</button><span class="zl" id="zLvl" aria-live="polite">1×</span>');
+  var footR = el('div', { class: 'rfoot', id: 'footR', hidden: '' }, '<button type="button" id="again">Draw the curtains again</button>');
+  footR.insertBefore($('bDoors'), footR.firstChild);
+  var scrim = el('div', { id: 'rscrim', hidden: '' });
+  var panel = el('section', { class: 'rpanel', id: 'rpanel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pTitle', hidden: '' },
+    '<div class="ph"><div class="kick" id="pKick"></div><h2 id="pTitle"></h2><button class="x" id="pX" type="button">Close</button></div><div class="rule"></div>' +
+    '<div class="pb" id="pBody" tabindex="0">' +
+      '<div class="pg" data-pg="about" hidden></div>' +
+      '<div class="pg" data-pg="how" hidden>' +
+        '<ol class="dir">' +
+        '<li><b>i.</b><span>Touch any object on the shelves: its card opens beside the cabinet. Some lift their lids, spread their wings, or roll their eyes.</span></li>' +
+        '<li><b>ii.</b><span>Open a drawer below to see what is kept there. Drag an object onto a shelf, or click it and then one of the lit shelves; <i>Cancel</i> or Escape stops.</span></li>' +
+        '<li><b>iii.</b><span>Drag a displayed object off the shelves to put it away again. Tapping the glass opens the doors; the words at the foot of the room close them.</span></li>' +
+        '<li><b>iv.</b><span>Turn the wheel to come closer, and back again. When close, drag the bare wall to look about; <i>Whole view</i> returns you to the doorway.</span></li>' +
+        '<li><b>v.</b><span>Take the reading glass from its nail to see small pieces larger. Everything works through it; Escape, or the empty nail, puts it back.</span></li>' +
+        '<li><b>vi.</b><span>The key puts every object back as it was; the brush sweeps the shelves into the drawers; the seal saves your cabinet as a picture. The pattern board dresses the room, and the bell-pull draws the curtains again.</span></li>' +
+        '</ol>' +
+        '<p class="kick" style="margin:16px 0 8px;text-align:center">By the keyboard</p>' +
+        '<div class="keys">' +
+        '<div class="lead"><span><kbd>Tab</kbd></span><i></i><span>from one thing to the next</span></div>' +
+        '<div class="lead"><span><kbd>Enter</kbd></span><i></i><span>open, choose, or enter</span></div>' +
+        '<div class="lead"><span><kbd>Esc</kbd></span><i></i><span>close, one thing at a time</span></div>' +
+        '<div class="lead"><span><kbd>+</kbd> <kbd>−</kbd></span><i></i><span>closer, farther</span></div>' +
+        '<div class="lead"><span><kbd>0</kbd></span><i></i><span>whole view</span></div>' +
+        '</div>' +
+        '<p class="note">Your arrangement is kept in this browser. The browser’s own zoom is left alone, and the wheel over a page only turns the page.</p>' +
+      '</div>' +
+      '<div class="pg" data-pg="room" hidden><div class="links" id="roomLinks"><button type="button" data-do="again">Draw the curtains again</button></div>' +
+        '<p class="note">The papers are Cooper Hewitt wallpapers (CC0), drawn to the cabinet’s scale. Your choices are kept in this browser.</p></div>' +
+    '</div>');
+  [room, el('canvas', { id: 'rcloth', 'aria-hidden': 'true' }), el('div', { id: 'topshade', 'aria-hidden': 'true' }), el('canvas', { id: 'rrod', 'aria-hidden': 'true' }), intro, footL, footR, scrim, panel].forEach(function (n) { body.appendChild(n); });
+  // the page's own card, drawer tray and placing note float above the room
+  ['card', 'tray', 'placenote'].forEach(function (id) { var n = $(id); if (n) body.appendChild(n); });
+  // the about page takes the two paragraphs of the introduction and the credits; the room page takes the settings table
+  var about = panel.querySelector('[data-pg="about"]');
+  document.querySelectorAll('.sidehead .lede').forEach(function (p) { about.appendChild(p); });
+  about.insertAdjacentHTML('beforeend',
+    '<div class="lead"><span>Objects</span><i></i><span>166</span></div><div class="lead"><span>Museums</span><i></i><span>8</span></div>' +
+    '<p style="margin-top:12px">The title page on the wall bears the Met’s nautilus cup of 1602, a shell from the Indian Ocean set in gilded silver: the kind of marvel such rooms were made to hold.</p>');
+  var src = el('div', { class: 'src' }); src.innerHTML = $('foot').innerHTML; about.appendChild(src);
+  var roomPg = panel.querySelector('[data-pg="room"]');
+  roomPg.insertBefore(document.querySelector('.room'), roomPg.firstChild);
+
+  // ---------- view ----------
+  var vw = 0, vh = 0, s0 = 1, z = 1, zT = 1, tx = 0, ty = 0, anchor = null, zAnim = 0, inRoom = false, lift = 0;
+  function base() { return { tx: (vw - DW * s0) / 2, ty: (vh - DH * s0) / 2 }; }
+  function clampPan() {
+    var S = s0 * z, w = DW * S, h = DH * S, cx = (vw - w) / 2, cy = (vh - h) / 2;
+    tx = clamp(tx, Math.min(vw - w, cx), Math.max(0, cx));
+    ty = clamp(ty, Math.min(vh - h, cy), Math.max(0, cy));
+  }
+  function apply() {
+    clampPan();
+    world.style.transform = 'translate(' + tx.toFixed(2) + 'px,' + (ty - lift).toFixed(2) + 'px) scale(' + (s0 * z).toFixed(5) + ')';
+    $('zLvl').textContent = (Math.round(z * 10) / 10).toFixed(1).replace('.0', '') + '×';
+    $('zOut').disabled = z <= 1.001; $('zAll').disabled = z <= 1.001; $('zIn').disabled = z >= ZMAX - 0.001;
+    room.classList.toggle('can-pan', inRoom && z > 1.001);
+  }
+  var curtain = null, lastO = 0;
+  function layout() {
+    var oldS0 = s0;
+    vw = window.innerWidth; vh = window.innerHeight;
+    s0 = Math.min(vw / DW, vh / DH);
+    if (z <= 1.001) { var b = base(); tx = b.tx; ty = b.ty; }
+    else { var cxw = (vw / 2 - tx) / (oldS0 * z), cyw = (vh / 2 - ty) / (oldS0 * z); tx = vw / 2 - cxw * s0 * z; ty = vh / 2 - cyw * s0 * z; }
+    apply();
+    if (curtain) {
+      curtain.resize();
+      var g = curtain.gather;
+      footL.style.left = (g * 1.32 + 22) + 'px'; footR.style.right = (g * 1.32 + 22) + 'px';
+      $('card').style.right = (g * 1.1 + 26) + 'px';
+    }
+    placeIntro(lastO);
+  }
+  function zoomTo(target, ax, ay) {
+    zT = clamp(target, 1, ZMAX); anchor = [ax, ay];
+    if (reduced) { stepZoom(1); return; }
+    if (!zAnim) zAnim = requestAnimationFrame(zoomFrame);
+  }
+  function stepZoom(k) {
+    var S = s0 * z, wx = (anchor[0] - tx) / S, wy = (anchor[1] - ty) / S;
+    z = z + (zT - z) * k; if (Math.abs(zT - z) < 0.0005) z = zT;
+    var S2 = s0 * z; tx = anchor[0] - wx * S2; ty = anchor[1] - wy * S2;
+    apply();
+  }
+  function zoomFrame() { zAnim = 0; stepZoom(0.2); if (z !== zT) zAnim = requestAnimationFrame(zoomFrame); }
+  function wholeView(done) {
+    if (zAnim) { cancelAnimationFrame(zAnim); zAnim = 0; }
+    var z0 = z, x0 = tx, y0 = ty, b = base(), t0 = performance.now(), dur = reduced ? 0 : 520;
+    zT = 1;
+    if (z0 <= 1.001 && Math.abs(x0 - b.tx) < 0.5 && Math.abs(y0 - b.ty) < 0.5) { z = 1; tx = b.tx; ty = b.ty; apply(); if (done) done(); return; }
+    (function f(now) {
+      var t = dur ? clamp((now - t0) / dur, 0, 1) : 1, e = 1 - Math.pow(1 - t, 3);
+      z = z0 + (1 - z0) * e; tx = x0 + (b.tx - x0) * e; ty = y0 + (b.ty - y0) * e; apply();
+      if (t < 1) requestAnimationFrame(f); else if (done) done();
+    })(t0);
+  }
+  // an open drawer tray covers the foot of the window: the room rises just enough to keep the shelves in sight above it
+  var tray = $('tray');
+  function setLift() {
+    var want = 0;
+    if (tray && tray.classList.contains('show')) {
+      var r = $('cab').getBoundingClientRect(), shelves = r.top + r.height * 0.645 + lift;
+      want = Math.max(0, shelves - (vh - tray.offsetHeight - 8));
+    }
+    if (Math.abs(want - lift) < 1) return;
+    if (!reduced) { world.style.transition = 'transform .45s cubic-bezier(.3,.7,.3,1)'; setTimeout(function () { world.style.transition = ''; }, 480); }
+    lift = want; apply();
+  }
+  if (tray && window.MutationObserver) new MutationObserver(function () { requestAnimationFrame(setLift); }).observe(tray, { attributes: true, attributeFilter: ['class'] });
+
+  // ---------- the curtain and the way in ----------
+  // The title hangs large on the closed curtain and settles into its place above the cabinet as the curtains part.
+  function placeIntro(o) {
+    lastO = o;
+    var b0 = base(), it = $('introTitle');
+    var rx = b0.tx + 500 * s0, ry = b0.ty + 40 * s0, rsc = s0;
+    var csc = Math.min(660, vw * 0.47) / 440, cx = vw / 2 - 220 * csc, cy = vh * 0.17;
+    var t = reduced ? (o > 0.5 ? 1 : 0) : smooth(0.03, 0.8, o);
+    var x = cx + (rx - cx) * t, y = cy + (ry - cy) * t, sc = csc + (rsc - csc) * t;
+    it.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
+    var hang = (y + 14 * sc - 20) / sc;
+    it.querySelectorAll('.cord').forEach(function (c) { c.style.top = (-hang + 14) + 'px'; c.style.height = hang + 'px'; });
+  }
+  function setRoom(on) {
+    inRoom = on;
+    body.classList.toggle('in-room', on);
+    room.inert = !on;
+    intro.hidden = on;
+    $('rtitle').style.visibility = on ? 'visible' : 'hidden';
+    footL.hidden = !on; footR.hidden = !on;
+    apply();
+  }
+  window.DAMASK = 'img/wall/bdamask.webp';
+  curtain = new window.Curtain($('rcloth'), $('rrod'), {
+    reduced: reduced,
+    onProgress: function (o) {
+      placeIntro(o);
+      var k = 1 - smooth(0.012, 0.11, o);
+      $('invite').style.opacity = k.toFixed(3);
+      $('enter').style.visibility = k < 0.05 ? 'hidden' : 'visible';
+    },
+    onState: function (st) {
+      if (st === 'open') { if (!inRoom) setRoom(true); store(KEY, '1'); }
+      else if (st === 'closing' || st === 'closed') { if (inRoom) { leaveAll(); wholeView(); setRoom(false); } }
+    }
+  });
+  function enter(side) {
+    if (inRoom || curtain.state === 'opening') return;
+    if (reduced) {   // no travelling cloth: the room simply appears with the curtains tied back
+      var c = $('rcloth'), r = $('rrod');
+      c.style.transition = r.style.transition = 'none'; c.style.opacity = r.style.opacity = '0';
+      curtain.setOpen(1);
+      requestAnimationFrame(function () { c.style.transition = r.style.transition = 'opacity .25s'; c.style.opacity = r.style.opacity = '1'; });
+      return;
+    }
+    curtain.open(side || 'L');
+  }
+  // close whatever is open in the room: page, card, drawer, placing, reading glass
+  function leaveAll() {
+    closePanel(true);
+    if (document.querySelector('.placenote:not([hidden])')) { var px = $('pnX'); if (px) px.click(); }
+    if (tray && tray.classList.contains('show')) { var tx_ = $('trayX'); if (tx_) tx_.click(); }
+    if ($('card').classList.contains('has')) $('cX').click();
+    if (body.classList.contains('zoomed')) $('bZoom').click();
+  }
+  function replay() {
+    leaveAll();
+    wholeView(function () {
+      setRoom(false);
+      if (reduced) { curtain.setOpen(0); $('invite').style.opacity = 1; }
+      else curtain.close();
+      setTimeout(function () { $('enter').focus({ preventScroll: true }); }, reduced ? 0 : 1200);
+    });
+  }
+
+  // ---------- pointer ----------
+  var last = null, pan = null, suppressClick = false, overCloth = false;
+  var FLOAT = '.rfoot, .enter, .rpanel, #rscrim, #card, #tray, #placenote, .wpm, .toast';
+  function isBare(t) { return t === room || t === world || (t.closest && t.closest('.rwall, .rskirt, .rfloor, #rtitle, .rshelf')); }
+  function setCloth(on) { if (on !== overCloth) { overCloth = on; body.classList.toggle('over-cloth', on); } }
+  addEventListener('pointerdown', function (e) {
+    if (e.button !== 0 || e.pointerType === 'touch') return;
+    last = [e.clientX, e.clientY];
+    if (!panel.hidden) return;
+    var t = e.target;
+    if (t.closest && t.closest(FLOAT)) return;
+    if (curtain.down(e.clientX, e.clientY)) {
+      body.classList.add('grabbing'); e.preventDefault(); e.stopPropagation();
+      try { html.setPointerCapture(e.pointerId); } catch (er) {}
+      return;
+    }
+    if (inRoom && z > 1.001 && isBare(t)) {
+      pan = { x: e.clientX, y: e.clientY, tx: tx, ty: ty, moved: 0 };
+      room.classList.add('panning'); e.preventDefault();
+      try { html.setPointerCapture(e.pointerId); } catch (er) {}
+    }
+  }, true);
+  addEventListener('pointermove', function (e) {
+    var dx = last ? e.clientX - last[0] : 0, dy = last ? e.clientY - last[1] : 0;
+    last = [e.clientX, e.clientY];
+    if (curtain.dragging) { curtain.move(e.clientX, e.clientY, dx, dy); return; }
+    if (pan) {
+      if (zAnim) { cancelAnimationFrame(zAnim); zAnim = 0; zT = z; }
+      tx = pan.tx + (e.clientX - pan.x); ty = pan.ty + (e.clientY - pan.y);
+      pan.moved = Math.max(pan.moved, Math.abs(e.clientX - pan.x) + Math.abs(e.clientY - pan.y));
+      apply(); return;
+    }
+    if (!panel.hidden || (e.target.closest && e.target.closest(FLOAT)) || body.classList.contains('dragging')) { setCloth(false); return; }
+    var over = curtain.move(e.clientX, e.clientY, dx, dy) || !!curtain.hit(e.clientX, e.clientY);
+    setCloth(over);
+  });
+  function up() {
+    if (curtain.dragging) { curtain.up(); body.classList.remove('grabbing'); }
+    if (pan) { if (pan.moved > 5) suppressClick = true; pan = null; room.classList.remove('panning'); }
+  }
+  addEventListener('pointerup', up);
+  addEventListener('pointercancel', up);
+  addEventListener('blur', up);
+  document.addEventListener('mouseleave', function () { setCloth(false); });
+  room.addEventListener('click', function (e) {
+    if (suppressClick) { suppressClick = false; e.stopPropagation(); e.preventDefault(); return; }
+    var b = e.target.closest && e.target.closest('.obj'); if (!b) return;
+    act(b.dataset.act, b);
+  }, true);
+  function act(a, b) {
+    if (a === 'replay') return replay();
+    if (a === 'loupe') return $('bZoom').click();
+    if (a === 'restore') return $('bReset').click();
+    if (a === 'empty') return $('bClear').click();
+    if (a === 'share') return $('bCode').click();
+    if ($('card').classList.contains('has')) $('cX').click();
+    openPanel(a, b);
+  }
+  // the reading glass leaves its nail while it is in use
+  var lo = $('oLoupe');
+  function syncLoupe() { var on = body.classList.contains('zoomed'); lo.classList.toggle('lifted', on); lo.setAttribute('aria-pressed', String(on)); lo.querySelector('.tag').textContent = on ? 'Put the glass back' : 'Look closer'; }
+  new MutationObserver(syncLoupe).observe(body, { attributes: true, attributeFilter: ['class'] });
+  // an object's card and a wall page are never open together
+  new MutationObserver(function () { if ($('card').classList.contains('has')) closePanel(true); }).observe($('card'), { attributes: true, attributeFilter: ['class'] });
+
+  addEventListener('wheel', function (e) {
+    if (e.ctrlKey || e.metaKey) return;                                   // leave the browser's own zoom alone
+    var t = e.target;
+    if (t.closest && t.closest('.rpanel, #card, #tray, .wpm, #placenote')) return;   // pages and trays scroll themselves
+    if (body.classList.contains('zoomed') && t.closest && t.closest('#cabview')) return;  // the reading glass scrolls itself
+    e.preventDefault();
+    if (!inRoom || !panel.hidden) return;
+    var d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? vh : 1);
+    zoomTo(zT * Math.exp(-clamp(d, -240, 240) * 0.0017), e.clientX, e.clientY);
+  }, { passive: false });
+
+  $('enter').addEventListener('click', function () { enter('L'); });
+  $('zIn').addEventListener('click', function () { zoomTo(zT * 1.5, vw / 2, vh / 2); });
+  $('zOut').addEventListener('click', function () { zoomTo(zT / 1.5, vw / 2, vh / 2); });
+  $('zAll').addEventListener('click', function () { wholeView(); });
+  $('again').addEventListener('click', replay);
+
+  // ---------- keyboard (runs before the page's own Escape handling, so one key does one thing) ----------
+  function busy() { return !!(document.querySelector('.placenote:not([hidden])') || (tray && tray.classList.contains('show')) || $('card').classList.contains('has')); }
+  addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;                       // browser shortcuts stay the browser's
+    var wpm = $('wpm'); if (wpm && !wpm.hidden) return;                   // the picture dialog handles its own keys
+    if (!panel.hidden) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closePanel(); }
+      else if (e.key === 'Tab') trap(e);
+      return;
+    }
+    var a = document.activeElement, free = !a || a === body || a === html || (a.classList && a.classList.contains('obj'));
+    if (!inRoom) {
+      if ((e.key === 'Enter' || e.key === ' ') && (!a || a === body || a === html)) { e.preventDefault(); enter('L'); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); enter('L'); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); enter('R'); }
+      return;
+    }
+    var k = e.key;
+    if (k === 'Escape') {
+      if (busy()) return;                                                  // the page closes its own things first
+      if (body.classList.contains('zoomed')) { e.preventDefault(); e.stopImmediatePropagation(); $('bZoom').click(); lo.focus({ preventScroll: true }); return; }
+      if (z > 1.001) { e.preventDefault(); wholeView(); }
+      return;
+    }
+    if (a && a.closest && a.closest('#card, #tray, .rpanel, input, textarea, select')) return;
+    if (k === '+' || k === '=') { e.preventDefault(); zoomTo(zT * 1.4, vw / 2, vh / 2); }
+    else if (k === '-' || k === '_') { e.preventDefault(); zoomTo(zT / 1.4, vw / 2, vh / 2); }
+    else if (k === '0') { e.preventDefault(); wholeView(); }
+    else if (free && z > 1.001 && /^Arrow/.test(k)) {
+      e.preventDefault();
+      var step = 80;
+      tx += k === 'ArrowLeft' ? step : k === 'ArrowRight' ? -step : 0;
+      ty += k === 'ArrowUp' ? step : k === 'ArrowDown' ? -step : 0;
+      apply();
+    }
+  }, true);
+
+  // ---------- pages from the wall ----------
+  var opener = null;
+  var PAGES = { about: ['Plate I', 'Of this Cabinet'], how: ['Plate II', 'How to Look'], room: ['Plate III', 'Dress the Room'] };
+  $('roomLinks').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b.dataset.do === 'again') replay(); });
+  function openPanel(a, btn, instant) {
+    opener = btn;
+    $('pKick').textContent = PAGES[a][0]; $('pTitle').textContent = PAGES[a][1];
+    panel.querySelectorAll('.pg').forEach(function (p) { p.hidden = p.dataset.pg !== a; });
+    $('pBody').scrollTop = 0;
+    var g = curtain.gather * 1.1, w = Math.min(420, vw - 2 * g - 48);
+    panel.style.width = w + 'px';
+    panel.hidden = false; scrim.hidden = false;
+    var r = btn.getBoundingClientRect(), leftSide = r.left + r.width / 2 < vw / 2;
+    var left = leftSide ? g + 30 : vw - g - 30 - w;
+    var h = panel.offsetHeight, top = Math.max(46, (vh - h) / 2);
+    panel.style.left = left + 'px'; panel.style.top = top + 'px';
+    requestAnimationFrame(function () { scrim.classList.add('on'); });
+    var cx = r.left + r.width / 2, cy = r.top + Math.min(r.height, 220) / 2;
+    var dx = cx - (left + w / 2), dy = cy - (top + h / 2);
+    if (!instant && panel.animate) {
+      panel.animate(reduced ? [{ opacity: 0 }, { opacity: 1 }] : [
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.28) rotate(' + (leftSide ? -5 : 5) + 'deg)', opacity: 0 },
+        { opacity: 1, offset: 0.3 },
+        { transform: 'none', opacity: 1 }
+      ], { duration: reduced ? 140 : 520, easing: 'cubic-bezier(.2,.8,.25,1)' });
+    }
+    panel._from = [dx, dy, leftSide];
+    setTimeout(function () { $('pX').focus({ preventScroll: true }); }, instant ? 0 : 60);
+  }
+  function closePanel(instant) {
+    if (panel.hidden) return;
+    var back = opener, f = panel._from || [0, 0, true];
+    scrim.classList.remove('on');
+    var done = function () { panel.hidden = true; scrim.hidden = true; if (back && !instant) back.focus({ preventScroll: true }); };
+    if (instant || !panel.animate) return done();
+    var an = panel.animate(reduced ? [{ opacity: 1 }, { opacity: 0 }] : [
+      { transform: 'none', opacity: 1 },
+      { opacity: 1, offset: 0.6 },
+      { transform: 'translate(' + f[0] + 'px,' + f[1] + 'px) scale(.3) rotate(' + (f[2] ? -4 : 4) + 'deg)', opacity: 0 }
+    ], { duration: reduced ? 120 : 320, easing: 'cubic-bezier(.5,0,.75,.4)' });
+    an.onfinish = done;
+  }
+  function trap(e) {
+    var f = [].slice.call(panel.querySelectorAll('button, a[href], [tabindex="0"]')).filter(function (x) { return x.offsetParent !== null; });
+    if (!f.length) return;
+    var i = f.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+  }
+  $('pX').addEventListener('click', function () { closePanel(); });
+  scrim.addEventListener('click', function () { closePanel(); });
+
+  // ---------- start ----------
+  addEventListener('resize', layout);
+  layout();
+  var entered = load(KEY) === '1' && !qs.has('intro');
+  setRoom(false);
+  curtain.setOpen(entered ? 1 : 0);
+  // the page measured its cabinet before it was moved into the room: let it measure again
+  requestAnimationFrame(function () { dispatchEvent(new Event('resize')); });
+  // crossing the line between the room and the plain page (a window made narrow, a tablet turned) starts the page afresh
+  var mq = matchMedia(window.ROOM_MQ);
+  if (mq.addEventListener) mq.addEventListener('change', function () { location.reload(); });
+  window.__room = { curtain: curtain, replay: replay, enter: enter, view: function () { return { z: z, tx: tx, ty: ty, s0: s0, lift: lift }; }, zoomTo: zoomTo, wholeView: wholeView, openPanel: function (a) { openPanel(a, document.querySelector('.obj[data-act="' + a + '"]')); } };
+})();
