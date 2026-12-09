@@ -232,7 +232,7 @@
     this.bottom = H + 2;
     this.outer = -16;
     this.closedL = W / 2 + 7;
-    this.gather = clamp(W * 0.074, 88, 132);
+    this.gather = clamp((f.cw || W) * 0.074, 88, 132);   // the tied bundle is sized to one room (cw), however wide the window
     this.closedW = this.closedL - this.outer;
     this.fabW = this.closedW * 1.32;
     this.fabH = this.bottom - this.fabTop;
