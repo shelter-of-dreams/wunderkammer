@@ -26,8 +26,6 @@
   var OBJS =
     '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + RIP + '</defs></svg>' +
     // I. the printed title page: about the cabinet
-    '<i class="nail" style="left:327px;top:252px"></i>' +
-    '<svg class="hang" style="left:252px;top:254px" width="156" height="44"><path d="M78.5 2 L22 40 M78.5 2 L134 40" stroke="#3b2f22" stroke-width="1.1" fill="none"/></svg>' +
     '<button class="obj" id="oAbout" data-act="about" aria-haspopup="dialog"><span class="art"><svg width="156" height="204" viewBox="0 0 156 204" aria-hidden="true">' +
       '<rect width="156" height="204" fill="#17100b"/><rect width="156" height="204" fill="url(#rrip)"/>' +
       '<rect x="6" y="6" width="144" height="192" fill="none" stroke="#3a2a1d" stroke-width="1.4"/><rect x="11" y="11" width="134" height="182" fill="url(#rrip)" stroke="#0b0705" stroke-width="1"/>' +
@@ -51,12 +49,10 @@
       '<circle cx="52" cy="8" r="3.4" fill="#5b4a33"/><circle cx="51" cy="7" r="1.2" fill="#b39a6a"/>' +
     '</svg></span><span class="tag">How to look</span></button>' +
     // III. the reading glass on a ribbon: take it to look closer
-    '<i class="nail" style="left:337px;top:510px"></i>' +
-    '<svg class="hang" style="left:306px;top:513px" width="80" height="60"><path d="M34.5 1 C31.5 14 31.5 30 33.5 43 M34.5 1 C37.5 14 37.5 30 35.5 43" stroke="#24382b" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>' +
-    '<button class="obj" id="oLoupe" data-act="loupe" aria-pressed="false"><span class="art" style="width:96px;height:98px"><img src="img/ui/loupe.png" alt="" draggable="false"></span><span class="tag">Look closer</span></button>' +
+    '<button class="obj" id="oLoupe" data-act="loupe" aria-pressed="false"><span class="art" style="width:96px;height:98px"><i class="nail" style="left:45px;top:-30px"></i>' +
+    '<svg class="hang" style="left:14px;top:-27px" width="80" height="60"><path d="M34.5 1 C31.5 14 31.5 30 33.5 43 M34.5 1 C37.5 14 37.5 30 35.5 43" stroke="#24382b" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>' +
+    '<img src="img/ui/loupe.png" alt="" draggable="false"></span><span class="tag">Look closer</span></button>' +
     // IV. the pattern board: dress the room
-    '<i class="nail" style="left:1130px;top:292px"></i>' +
-    '<svg class="hang" style="left:1040px;top:294px" width="186" height="40"><path d="M93.5 2 L26 38 M93.5 2 L160 38" stroke="#3b2f22" stroke-width="1.1" fill="none"/></svg>' +
     '<button class="obj" id="oRoom" data-act="room" aria-haspopup="dialog"><span class="art"><svg width="186" height="152" viewBox="0 0 186 152" aria-hidden="true">' +
       '<rect width="186" height="152" fill="#17100b"/><rect width="186" height="152" fill="url(#rrip)"/>' +
       '<rect x="6" y="6" width="174" height="140" fill="none" stroke="#3a2a1d" stroke-width="1.4"/><rect x="11" y="11" width="164" height="130" fill="#d9ceb4" stroke="#0b0705"/><rect x="11" y="11" width="164" height="130" fill="url(#rhatch)" opacity=".2"/>' +
@@ -69,16 +65,12 @@
       '<rect x="46" y="116" width="94" height="17" fill="#ece4cf" stroke="#3b2f22" stroke-width=".6"/><text x="93" y="128" text-anchor="middle" font-family="Fell SC" font-size="8.6" letter-spacing=".8" fill="#2b2118">Papers &amp; Colours</text>' +
     '</svg></span><span class="tag">Dress the room</span></button>' +
     // V. the key on a brass hook: put everything back
-    '<svg class="hang" style="left:1112px;top:522px" width="20" height="30"><path d="M4 2 h12 v4 h-12z" fill="#5e4a2a"/><path d="M10 6 v10 c0 6 -6 6 -6 1" stroke="#7a6436" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>' +
-    '<button class="obj" id="oKey" data-act="restore"><span class="art" style="width:46px;height:102px"><img src="img/ui/ui_rijks_bk-kog-2264.webp" alt="" draggable="false"></span><span class="tag">Restore the cabinet</span></button>' +
+    '<button class="obj" id="oKey" data-act="restore"><span class="art" style="width:46px;height:102px"><svg class="hang" style="left:14px;top:-8px" width="20" height="30"><path d="M4 2 h12 v4 h-12z" fill="#5e4a2a"/><path d="M10 6 v10 c0 6 -6 6 -6 1" stroke="#7a6436" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>' +
+    '<img src="img/ui/ui_rijks_bk-kog-2264.webp" alt="" draggable="false"></span><span class="tag">Restore the cabinet</span></button>' +
     // VI. the brush on a cord: sweep the shelves into the drawers
-    '<i class="nail" style="left:1205px;top:508px"></i>' +
-    '<svg class="hang" style="left:1196px;top:511px" width="30" height="30"><path d="M12.5 1 C9 6 9 12 12 16 M12.5 1 C16 6 16 12 13 16" stroke="#5a4a2e" stroke-width="1.2" fill="none"/></svg>' +
-    '<button class="obj" id="oBrush" data-act="empty"><span class="art" style="width:84px;height:140px"><img src="img/ui/ui_rijks_bk-14913-ix-b.webp" alt="" draggable="false"></span><span class="tag">Empty the shelves</span></button>' +
-    // VII. the seal on a small wall shelf: save the cabinet as a picture
-    '<svg class="rshelf" viewBox="0 0 170 46" aria-hidden="true"><rect x="0" y="0" width="170" height="7" fill="#3a281b"/><rect x="0" y="0" width="170" height="2" fill="#6a4d38"/><rect x="0" y="7" width="170" height="2" fill="rgba(0,0,0,.3)"/>' +
-      '<path d="M20 9 h10 v4 c0 14 -6 24 -10 30 z" fill="#2c1e14"/><path d="M150 9 h-10 v4 c0 14 6 24 10 30 z" fill="#2c1e14"/></svg>' +
-    '<button class="obj" id="oSeal" data-act="share"><span class="art" style="width:84px;height:58px"><img src="img/ui/ui_met_7364.webp" alt="" draggable="false" style="width:84px"></span><span class="tag">Save as a picture</span></button>' +
+    '<button class="obj" id="oBrush" data-act="empty"><span class="art" style="width:84px;height:140px"><i class="nail" style="left:39px;top:-4px"></i>' +
+    '<svg class="hang" style="left:30px;top:-1px" width="30" height="30"><path d="M12.5 1 C9 6 9 12 12 16 M12.5 1 C16 6 16 12 13 16" stroke="#5a4a2e" stroke-width="1.2" fill="none"/></svg>' +
+    '<img src="img/ui/ui_rijks_bk-14913-ix-b.webp" alt="" draggable="false"></span><span class="tag">Empty the shelves</span></button>' +
     // VIII. the bell-pull beside the curtain: draw them again
     '<button class="obj" id="oBell" data-act="replay" aria-label="Draw the curtains again"><span class="art"><svg width="40" height="1115" viewBox="0 0 40 1115" aria-hidden="true">' +
       '<defs><pattern id="rbraid" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#1d3326"/><path d="M0 0 L9 4.5 L0 9" fill="#2f4a37"/><path d="M0 0 L9 4.5 L0 9" fill="none" stroke="#0e1a12" stroke-width=".8"/><path d="M1 1.5 L7 4.5" stroke="rgba(170,150,95,.55)" stroke-width=".8"/></pattern>' +
@@ -89,8 +81,65 @@
       '<path d="M12 1046 H29" stroke="#2c4433" stroke-width="3"/>' +
     '</svg></span><span class="tag">Draw the curtains again</span></button>';
 
+  // ---------- the collection hung on the walls around the cabinet ----------
+  // [image, frame width in cm (0 = hung bare), frame kind, cm (longest side), width/height, left, top, label, source, extra]
+  // One true scale for the whole wall, 2.4 px to the cm (the cabinet, 590 px, stands about 2.4 m wide), so a shield is
+  // always larger than the reading glass. Prints without a recorded size are given the usual size of their plates.
+  // Frames follow the gallery pictures of Frans Francken and Willem van Haecht: rippled ebony with a gilt sight edge for
+  // paintings, the odd gilt frame, plain pearwood for prints. The wall is hung edge to edge, behind the curtains too;
+  // the things you use (title page, directions, glass, pattern board, key, brush) stay where the tied curtains leave the wall bare.
+  var PXCM = 2.4;
+  var CANDLES = '<svg class="candles" width="70" height="62" viewBox="0 0 70 62" aria-hidden="true"><defs><linearGradient id="rwax" x1="0" x2="1">' +
+    '<stop offset="0" stop-color="#cbbd9c"/><stop offset=".35" stop-color="#f3ead6"/><stop offset=".7" stop-color="#e2d6bb"/><stop offset="1" stop-color="#b3a482"/></linearGradient></defs>' +
+    '<g fill="url(#rwax)"><path d="M4.6 62 V8.5 Q7.8 6.6 11 8.5 V62 Z"/><path d="M58.8 62 V10 Q62 8.1 65.2 10 V62 Z"/></g>' +
+    '<path d="M10.6 9 q.6 5 -.2 9" stroke="#e9dfc9" stroke-width="1.4" fill="none"/>' +
+    '<g stroke="#2a2018" stroke-width="1" stroke-linecap="round"><path d="M7.8 7.6 v-4.4"/><path d="M62 9.1 v-3.6"/></g></svg>';
+  var HANG = [
+    // left wall, the top corner behind the curtain first
+    ['pd_7c3af191', 2.5, 'pw', 67, 1.328, 8, 275, 'Nautilus shell · Orra White Hitchcock, 1828–40', 'Public Domain Image Archive'],
+    ['pd_a71a89e7', 6, 'gi', 69.6, .812, 104, 55, 'Vase of Flowers · Jan Davidsz de Heem, c. 1660', 'Public Domain Image Archive'],
+    ['met_24670', 0, '', 27.9, 2.485, 330, 553, 'Powder horn · 1770', 'The Met'],
+    ['wc_43853297', 0, '', 115, .557, 294, 152, 'Twelve-point stag · Schloss Rotenstein', 'Wikimedia Commons'],
+    ['pd_970804cd', 4, 'pw', 48, .687, 208, 286, 'Metamorphosis of the insects of Surinam · Maria Sibylla Merian, 1705', 'Public Domain Image Archive'],
+    ['pd_9da070e0', 4, 'pw', 48, .711, 36, 430, 'Ivory-billed woodpecker · Mark Catesby, 1731', 'Public Domain Image Archive'],
+    ['met_9628', 0, '', 17.8, .693, 348, 606, 'Wall pocket · c. 1745', 'The Met'],
+    ['pd_312ea94f', 2.5, 'pw', 17, .75, 460, 124, 'Peacock · Jacques de Fornazeris, 1594', 'Public Domain Image Archive'],
+    ['pd_bd71a947', 4, 'pw', 34, 1.356, 240, 438, 'Ferrante Imperato’s museum · 1599', 'Public Domain Image Archive'],
+    ['pd_75d896b1', 2.5, 'pw', 17, .753, 460, 55, 'Barn owl · Jacques de Fornazeris, 1594', 'Public Domain Image Archive'],
+    ['met_461607', 0, '', 54.5, .738, 1027, 676, 'Mirror frame · c. 1480', 'The Met'],
+    ['pd_71cd4c17', 4, 'pw', 38, 1.117, 104, 576, 'Ole Worm’s museum · 1655', 'Public Domain Image Archive'],
+    ['met_684911', 0, '', 49, .993, 115, 689, 'Shield · 17th century', 'The Met'],
+    ['cma_329319', 4, 'gi', 32, .683, 153, 464, 'Study of a Tulip · c. 1645', 'Cleveland Museum of Art'],
+    ['met_438543', 6, 'eb', 59.4, 1.261, 244, 666, 'Still Life with Shells · late 1620s', 'The Met'],
+    // right wall
+    ['met_257613', 0, '', 28.3, .46, 965, 63, 'Mask of Pan · 1st century', 'The Met'],
+    ['pd_a64decca', 6, 'eb', 82.6, .655, 1027, 55, 'Vanitas Still Life · Jacques de Gheyn II, 1603', 'Public Domain Image Archive'],
+    ['pd_e56c17d3', 4, 'pw', 40, .719, 1198, 55, 'Fishes of the Moluccas · Louis Renard, 1754', 'Public Domain Image Archive'],
+    ['pd_fb7d1a74', 4, 'pw', 40, .72, 1198, 187, 'Fishes and a crab · Louis Renard, 1754', 'Public Domain Image Archive'],
+    ['met_189747', 0, '', 29.2, 1.257, 1147, 335, 'Two-light wall bracket · c. 1810', 'The Met', CANDLES],
+    ['met_25415', 0, '', 56.5, .989, 1027, 394, 'Shield · c. 1560', 'The Met'],
+    ['met_27218', 0, '', 48.3, .968, 1174, 390, 'Shield · first half 17th century', 'The Met'],
+    ['pd_682f05f1', 2.5, 'pw', 40, 1.458, 1178, 520, 'A mermaid · Louis Renard, 1754', 'Public Domain Image Archive'],
+    ['pd_aa48095e', 3, 'pw', 33, .752, 1212, 614, 'Great Barrier Reef fishes · William Saville-Kent, 1893', 'Public Domain Image Archive'],
+    ['pd_888f3c82', 2.5, 'gi', 14.2, .804, 961, 144, 'Stag beetle · Albrecht Dürer, 1505', 'Public Domain Image Archive'],
+    ['pd_a870edd8', 2.5, 'gi', 16.6, .664, 1238, 327, 'Dragonfly, pear and carnation · Joris Hoefnagel, 1561–96', 'Public Domain Image Archive'],
+    ['met_454718', 3, 'pw', 53.7, 1.451, 1141, 712, 'Two sides of a Bengal river fish · c. 1804', 'The Met'],
+    // behind the right curtain, beyond the bell-pull
+    ['met_206967', 0, '', 116.2, .292, 1334, 53, 'Wall barometer-thermometer · c. 1760', 'The Met'],
+    ['met_629573', 0, '', 106.7, .292, 1338, 331, 'Wheel barometer · c. 1841–45', 'The Met'],
+    ['met_697703', 3, 'pw', 38.7, .761, 1335, 588, 'Gloriosa superba · c. 1810', 'The Met'],
+    ['met_366733', 3, 'pw', 38.6, .777, 1334, 699, 'A poppy in three stages of flowering · late 17th century', 'The Met']
+  ];
+  var HANG_HTML = HANG.map(function (h) {
+    var L = h[3] * PXCM, w = h[4] >= 1 ? L : L * h[4], ht = h[4] >= 1 ? L / h[4] : L, f = h[1] * PXCM;
+    var edge = h[5] + w + 2 * f > 1240 ? ' end' : h[5] < 200 ? ' start' : '';   // labels near a curtain open away from it
+    return '<div class="piece' + (f ? ' framed ' + h[2] : '') + edge + '" style="left:' + h[5] + 'px;top:' + h[6] + 'px' + (f ? ';padding:' + f.toFixed(1) + 'px' : '') + '" role="img" aria-label="' + h[7] + ', ' + h[8] + '">' + (h[9] || '') +
+      '<img src="img/hang/' + h[0] + '.webp" alt="" draggable="false" style="width:' + w.toFixed(1) + 'px;height:' + ht.toFixed(1) + 'px">' +
+      '<span class="tag">' + h[7] + '<small>' + h[8] + '</small></span></div>';
+  }).join('');
+
   var room = el('div', { id: 'room', 'aria-label': "The collector's room" });
-  var world = el('div', { id: 'world' }, '<div class="rwall"></div><div class="rskirt"></div><div class="rfloor"></div><div id="rtitle"><i class="cord l"></i><i class="cord r"></i></div><div id="rcab"></div>' + OBJS);
+  var world = el('div', { id: 'world' }, '<div class="rwall"></div><div class="rskirt"></div><div class="rfloor"></div><div id="rtitle"><i class="cord l"></i><i class="cord r"></i></div><div id="rcab"></div>' + HANG_HTML + OBJS);
   room.appendChild(world);
   body.appendChild(room);
   var title = document.querySelector('h1.title');
@@ -106,7 +155,7 @@
     '<svg class="fleuron" viewBox="0 0 120 12" aria-hidden="true"><path d="M2 6 H48 M72 6 H118" stroke="#efe5cc" stroke-width=".8"/><path d="M60 1 C56 4 56 8 60 11 C64 8 64 4 60 1 Z M50 6 C53 3 56 4 57 6 C56 8 53 9 50 6 Z M70 6 C67 3 64 4 63 6 C64 8 67 9 70 6 Z" fill="#efe5cc"/></svg>' +
     '<button class="enter" id="enter" type="button">Enter the room</button></div>');
   var footL = el('div', { class: 'rfoot', id: 'footL', hidden: '' }, '<button type="button" id="zIn">Closer</button><button type="button" id="zOut">Farther</button><button type="button" id="zAll">Whole view</button><span class="zl" id="zLvl" aria-live="polite">1×</span>');
-  var footR = el('div', { class: 'rfoot', id: 'footR', hidden: '' }, '<button type="button" id="again">Draw the curtains again</button>');
+  var footR = el('div', { class: 'rfoot', id: 'footR', hidden: '' }, '<button type="button" id="savePic">Save as a picture</button><button type="button" id="again">Draw the curtains again</button>');
   footR.insertBefore($('bDoors'), footR.firstChild);
   var scrim = el('div', { id: 'rscrim', hidden: '' });
   var panel = el('section', { class: 'rpanel', id: 'rpanel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pTitle', hidden: '' },
@@ -120,7 +169,7 @@
         '<li><b>iii.</b><span>Drag a displayed object off the shelves to put it away again. Tapping the glass opens the doors; the words at the foot of the room close them.</span></li>' +
         '<li><b>iv.</b><span>Turn the wheel to come closer, and back again. When close, drag the bare wall to look about; <i>Whole view</i> returns you to the doorway.</span></li>' +
         '<li><b>v.</b><span>Take the reading glass from its nail to see small pieces larger. Everything works through it; Escape, or the empty nail, puts it back.</span></li>' +
-        '<li><b>vi.</b><span>The key puts every object back as it was; the brush sweeps the shelves into the drawers; the seal saves your cabinet as a picture. The pattern board dresses the room, and the bell-pull draws the curtains again.</span></li>' +
+        '<li><b>vi.</b><span>The key puts every object back as it was; the brush sweeps the shelves into the drawers; <i>Save as a picture</i>, at the foot of the room, keeps your cabinet as an image. The pattern board dresses the room, and the bell-pull draws the curtains again.</span></li>' +
         '</ol>' +
         '<p class="kick" style="margin:16px 0 8px;text-align:center">By the keyboard</p>' +
         '<div class="keys">' +
@@ -143,7 +192,8 @@
   document.querySelectorAll('.sidehead .lede').forEach(function (p) { about.appendChild(p); });
   about.insertAdjacentHTML('beforeend',
     '<div class="lead"><span>Objects</span><i></i><span>166</span></div><div class="lead"><span>Museums</span><i></i><span>8</span></div>' +
-    '<p style="margin-top:12px">The title page on the wall bears the Met’s nautilus cup of 1602, a shell from the Indian Ocean set in gilded silver: the kind of marvel such rooms were made to hold.</p>');
+    '<p style="margin-top:12px">The title page on the wall bears the Met’s nautilus cup of 1602, a shell from the Indian Ocean set in gilded silver: the kind of marvel such rooms were made to hold.</p>' +
+    '<p>The pictures and objects hung around the walls come from the Met and the Cleveland Museum of Art (CC0), Wikimedia Commons and the Public Domain Image Archive; hold the pointer over one to read its label.</p>');
   var src = el('div', { class: 'src' }); src.innerHTML = $('foot').innerHTML; about.appendChild(src);
   var roomPg = panel.querySelector('[data-pg="room"]');
   roomPg.insertBefore(document.querySelector('.room'), roomPg.firstChild);
@@ -297,7 +347,7 @@
   // ---------- pointer ----------
   var last = null, pan = null, suppressClick = false, overCloth = false;
   var FLOAT = '.rfoot, .enter, .rpanel, #rscrim, #card, #tray, #placenote, .wpm, .toast';
-  function isBare(t) { return t === room || t === world || (t.closest && t.closest('.rwall, .rskirt, .rfloor, #rtitle, .rshelf')); }
+  function isBare(t) { return t === room || t === world || (t.closest && t.closest('.rwall, .rskirt, .rfloor, #rtitle, .piece')); }
   function setCloth(on) { if (on !== overCloth) { overCloth = on; body.classList.toggle('over-cloth', on); } }
   addEventListener('pointerdown', function (e) {
     if (e.button !== 0 || e.pointerType === 'touch') return;
@@ -380,6 +430,7 @@
   $('zOut').addEventListener('click', function () { zoomTo(zT / 1.5, vw / 2, vh / 2); });
   $('zAll').addEventListener('click', function () { wholeView(); });
   $('again').addEventListener('click', replay);
+  $('savePic').addEventListener('click', function () { $('bCode').click(); });
 
   // ---------- keyboard (runs before the page's own Escape handling, so one key does one thing) ----------
   function busy() { return !!(document.querySelector('.placenote:not([hidden])') || (tray && tray.classList.contains('show')) || $('card').classList.contains('has')); }

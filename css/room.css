@@ -51,25 +51,48 @@ html.roommode #bZoom{display:none}
 .nail{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#b39a6a,#4b3a22 60%,#1d150b);box-shadow:1px 2px 2px rgba(20,14,8,.4)}
 .hang{position:absolute;pointer-events:none;overflow:visible}
 
-#oAbout{left:252px;top:292px;width:156px;height:204px}
-#oHow{left:166px;top:548px;width:104px;height:132px}
+#oAbout{left:330.4px;top:59px;width:81px;height:106px}
+#oAbout .art svg{display:block;width:81px;height:106px}
+#oHow{left:356px;top:438px;width:73px;height:93px}
+#oHow .art svg{display:block;width:73px;height:93px}
 #oHow .art{transform-origin:50% 4px}
-#oLoupe{left:292px;top:540px;width:96px;height:98px}
+#oLoupe{left:232px;top:554px;width:96px;height:98px}
 #oLoupe .art img{position:absolute;width:84px;left:6.8px;top:14px;transform:rotate(180deg)}   /* hangs straight down from its ribbon, handle up */
 #oLoupe.lifted .art{opacity:0;transform:translateY(-14px)}
-#oRoom{left:1040px;top:332px;width:186px;height:152px}
-#oKey{left:1098px;top:530px;width:46px;height:102px}
+#oRoom{left:1027px;top:295px;width:108px;height:88px}
+#oRoom .art svg{display:block;width:108px;height:88px}
+#oKey{left:1042px;top:554px;width:46px;height:102px}
 #oKey .art img{position:absolute;width:92px;left:-23px;top:38.9px;transform:rotate(-85deg)}
-#oBrush{left:1166px;top:512px;width:84px;height:140px}
+#oBrush{left:1076px;top:528px;width:84px;height:140px}
 #oBrush .art img{position:absolute;width:105px;left:-10.5px;top:45.9px;transform:rotate(-119deg)}
-#oSeal{left:1132px;top:706px;width:84px;height:58px}
-#oSeal .art{transform-origin:50% 100%}
-#oSeal:hover .art,#oSeal:focus-visible .art{transform:translateY(-3px) rotate(-2deg)}
 #oBell{left:1290px;top:-420px;width:40px;height:1115px}
 #oBell:hover .art,#oBell:focus-visible .art{transform:none;animation:rswing 1.6s cubic-bezier(.3,.6,.3,1) 1}
 #oBell .tag{top:auto;bottom:-34px;left:-30px}
-.rshelf{position:absolute;left:1092px;top:762px;width:170px;height:46px;pointer-events:none}
 @keyframes rswing{0%{transform:rotate(0)}18%{transform:rotate(1.1deg)}42%{transform:rotate(-.7deg)}66%{transform:rotate(.35deg)}84%{transform:rotate(-.12deg)}100%{transform:rotate(0)}}
+
+/* ---------- the collection on the walls: pictures in black frames, objects hung bare ---------- */
+.piece{position:absolute;filter:drop-shadow(2px 5px 4px rgba(25,18,10,.32))}
+.piece img{display:block;-webkit-user-drag:none;user-select:none}
+/* rippled ebony with a gilt sight edge */
+.piece.eb{background:repeating-linear-gradient(90deg,rgba(255,236,200,.07) 0 1px,transparent 1px 2.6px),repeating-linear-gradient(0deg,rgba(255,236,200,.07) 0 1px,transparent 1px 2.6px),#1b130d;
+  box-shadow:inset 0 0 0 1px #5a4430,inset 0 0 0 2px #0e0905,inset 2px 2px 0 2px rgba(255,235,200,.09),inset -2px -2px 0 2px rgba(0,0,0,.35)}
+.piece.eb img{box-shadow:0 0 0 1.5px #b08c45,0 0 0 2.5px #2a1d12}
+/* gilt */
+.piece.gi{background:linear-gradient(135deg,#6f5120,#cfa955 22%,#8d6a2c 45%,#e2c47a 62%,#9a7533 80%,#5e4419);box-shadow:inset 0 0 0 1px #4a3514,inset 0 0 0 3px rgba(255,240,190,.22),inset 0 0 0 4.5px rgba(70,48,15,.45)}
+.piece.gi img{box-shadow:0 0 0 1px #3a2a10}
+/* plain pearwood for prints */
+.piece.pw{background:linear-gradient(135deg,#7a5536,#5a3c25 50%,#6e4b2f);box-shadow:inset 0 0 0 1px #3b2716,inset 1px 1px 0 1px rgba(255,225,180,.16)}
+.piece.pw img{box-shadow:0 0 0 1px #2a1b10}
+.piece .candles{position:absolute;left:0;top:-33px}
+.piece .tag{position:absolute;left:50%;top:calc(100% + 10px);transform:translate(-50%,-4px);opacity:0;white-space:nowrap;pointer-events:none;z-index:3;text-align:center;
+  font:13px/1.25 "Fell",Georgia,serif;font-style:italic;color:#2a2119;background:#e9dfc6;padding:5px 9px 4px;
+  box-shadow:0 0 0 1px #6f6656,0 0 0 3px #e9dfc6,0 0 0 4px #6f6656,1px 3px 6px rgba(20,14,8,.25);transition:opacity .25s,transform .35s cubic-bezier(.25,.8,.25,1)}
+.piece .tag small{display:block;font:11px/1.3 "Fell SC",Georgia,serif;font-style:normal;letter-spacing:.06em;color:#5b5348}
+.piece.end .tag{left:auto;right:-6px;transform:translate(0,-4px)}
+.piece.start .tag{left:-6px;transform:translate(0,-4px)}
+.piece:hover{z-index:4}
+.piece:hover .tag{opacity:1;transform:translate(-50%,0)}
+.piece.end:hover .tag,.piece.start:hover .tag{transform:translate(0,0)}
 
 /* ---------- curtain layers ---------- */
 #rcloth,#rrod{position:fixed;inset:0;pointer-events:none}
