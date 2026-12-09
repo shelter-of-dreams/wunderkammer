@@ -51,24 +51,24 @@ html.roommode #bZoom{display:none}
 .nail{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#b39a6a,#4b3a22 60%,#1d150b);box-shadow:1px 2px 2px rgba(20,14,8,.4)}
 .hang{position:absolute;pointer-events:none;overflow:visible}
 
-#oAbout{left:186px;top:236px;width:156px;height:204px}
-#oHow{left:176px;top:520px;width:104px;height:132px}
+#oAbout{left:252px;top:292px;width:156px;height:204px}
+#oHow{left:166px;top:548px;width:104px;height:132px}
 #oHow .art{transform-origin:50% 4px}
-#oLoupe{left:286px;top:500px;width:96px;height:150px}
+#oLoupe{left:292px;top:540px;width:96px;height:150px}
 #oLoupe .art img{position:absolute;width:118px;left:-11px;top:22px;transform:rotate(166deg);transform-origin:50% 40%}
 #oLoupe.lifted .art{opacity:0;transform:translateY(-14px)}
-#oRoom{left:1092px;top:236px;width:186px;height:152px}
-#oKey{left:1098px;top:470px;width:46px;height:140px}
+#oRoom{left:1040px;top:332px;width:186px;height:152px}
+#oKey{left:1098px;top:530px;width:46px;height:140px}
 #oKey .art img{position:absolute;width:132px;left:-43px;top:52px;transform:rotate(-85deg)}
-#oBrush{left:1166px;top:452px;width:84px;height:170px}
+#oBrush{left:1166px;top:512px;width:84px;height:170px}
 #oBrush .art img{position:absolute;width:150px;left:-33px;top:58px;transform:rotate(-119deg)}
-#oSeal{left:1132px;top:676px;width:84px;height:58px}
+#oSeal{left:1132px;top:706px;width:84px;height:58px}
 #oSeal .art{transform-origin:50% 100%}
 #oSeal:hover .art,#oSeal:focus-visible .art{transform:translateY(-3px) rotate(-2deg)}
 #oBell{left:1290px;top:-420px;width:40px;height:1115px}
 #oBell:hover .art,#oBell:focus-visible .art{transform:none;animation:rswing 1.6s cubic-bezier(.3,.6,.3,1) 1}
 #oBell .tag{top:auto;bottom:-34px;left:-30px}
-.rshelf{position:absolute;left:1092px;top:732px;width:170px;height:46px;pointer-events:none}
+.rshelf{position:absolute;left:1092px;top:762px;width:170px;height:46px;pointer-events:none}
 @keyframes rswing{0%{transform:rotate(0)}18%{transform:rotate(1.1deg)}42%{transform:rotate(-.7deg)}66%{transform:rotate(.35deg)}84%{transform:rotate(-.12deg)}100%{transform:rotate(0)}}
 
 /* ---------- curtain layers ---------- */

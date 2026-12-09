@@ -10,6 +10,7 @@
   var reduced = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || qs.has('reduced');
   var KEY = 'curio-room-entered';
   var DW = 1440, DH = 900, ZMAX = 4;
+  var ARCH = { x0: 360, xt: 66, xb: 96 };   // tied-back curtain edge in room units: under the rod, at the cord, at the floor
   if (qs.has('fresh')) { try { localStorage.removeItem(KEY); } catch (e) {} }
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -25,8 +26,8 @@
   var OBJS =
     '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + RIP + '</defs></svg>' +
     // I. the printed title page: about the cabinet
-    '<i class="nail" style="left:261px;top:196px"></i>' +
-    '<svg class="hang" style="left:186px;top:198px" width="156" height="44"><path d="M78.5 2 L22 40 M78.5 2 L134 40" stroke="#3b2f22" stroke-width="1.1" fill="none"/></svg>' +
+    '<i class="nail" style="left:327px;top:252px"></i>' +
+    '<svg class="hang" style="left:252px;top:254px" width="156" height="44"><path d="M78.5 2 L22 40 M78.5 2 L134 40" stroke="#3b2f22" stroke-width="1.1" fill="none"/></svg>' +
     '<button class="obj" id="oAbout" data-act="about" aria-haspopup="dialog"><span class="art"><svg width="156" height="204" viewBox="0 0 156 204" aria-hidden="true">' +
       '<rect width="156" height="204" fill="#17100b"/><rect width="156" height="204" fill="url(#rrip)"/>' +
       '<rect x="6" y="6" width="144" height="192" fill="none" stroke="#3a2a1d" stroke-width="1.4"/><rect x="11" y="11" width="134" height="182" fill="url(#rrip)" stroke="#0b0705" stroke-width="1"/>' +
@@ -50,12 +51,12 @@
       '<circle cx="52" cy="8" r="3.4" fill="#5b4a33"/><circle cx="51" cy="7" r="1.2" fill="#b39a6a"/>' +
     '</svg></span><span class="tag">How to look</span></button>' +
     // III. the reading glass on a ribbon: take it to look closer
-    '<i class="nail" style="left:331px;top:470px"></i>' +
-    '<svg class="hang" style="left:300px;top:473px" width="80" height="60"><path d="M34.5 1 C30 10 26 18 22 28 M34.5 1 C34 10 31 19 27 30" stroke="#24382b" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>' +
+    '<i class="nail" style="left:337px;top:510px"></i>' +
+    '<svg class="hang" style="left:306px;top:513px" width="80" height="60"><path d="M34.5 1 C30 10 26 18 22 28 M34.5 1 C34 10 31 19 27 30" stroke="#24382b" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>' +
     '<button class="obj" id="oLoupe" data-act="loupe" aria-pressed="false"><span class="art" style="width:96px;height:150px"><img src="img/ui/loupe.png" alt="" draggable="false"></span><span class="tag">Look closer</span></button>' +
     // IV. the pattern board: dress the room
-    '<i class="nail" style="left:1182px;top:198px"></i>' +
-    '<svg class="hang" style="left:1092px;top:200px" width="186" height="40"><path d="M93.5 2 L26 38 M93.5 2 L160 38" stroke="#3b2f22" stroke-width="1.1" fill="none"/></svg>' +
+    '<i class="nail" style="left:1130px;top:292px"></i>' +
+    '<svg class="hang" style="left:1040px;top:294px" width="186" height="40"><path d="M93.5 2 L26 38 M93.5 2 L160 38" stroke="#3b2f22" stroke-width="1.1" fill="none"/></svg>' +
     '<button class="obj" id="oRoom" data-act="room" aria-haspopup="dialog"><span class="art"><svg width="186" height="152" viewBox="0 0 186 152" aria-hidden="true">' +
       '<rect width="186" height="152" fill="#17100b"/><rect width="186" height="152" fill="url(#rrip)"/>' +
       '<rect x="6" y="6" width="174" height="140" fill="none" stroke="#3a2a1d" stroke-width="1.4"/><rect x="11" y="11" width="164" height="130" fill="#d9ceb4" stroke="#0b0705"/><rect x="11" y="11" width="164" height="130" fill="url(#rhatch)" opacity=".2"/>' +
@@ -68,11 +69,11 @@
       '<rect x="46" y="116" width="94" height="17" fill="#ece4cf" stroke="#3b2f22" stroke-width=".6"/><text x="93" y="128" text-anchor="middle" font-family="Fell SC" font-size="8.6" letter-spacing=".8" fill="#2b2118">Papers &amp; Colours</text>' +
     '</svg></span><span class="tag">Dress the room</span></button>' +
     // V. the key on a brass hook: put everything back
-    '<svg class="hang" style="left:1112px;top:462px" width="20" height="30"><path d="M4 2 h12 v4 h-12z" fill="#5e4a2a"/><path d="M10 6 v10 c0 6 -6 6 -6 1" stroke="#7a6436" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>' +
+    '<svg class="hang" style="left:1112px;top:522px" width="20" height="30"><path d="M4 2 h12 v4 h-12z" fill="#5e4a2a"/><path d="M10 6 v10 c0 6 -6 6 -6 1" stroke="#7a6436" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>' +
     '<button class="obj" id="oKey" data-act="restore"><span class="art" style="width:46px;height:140px"><img src="img/ui/ui_rijks_bk-kog-2264.webp" alt="" draggable="false"></span><span class="tag">Restore the cabinet</span></button>' +
     // VI. the brush on a cord: sweep the shelves into the drawers
-    '<i class="nail" style="left:1205px;top:448px"></i>' +
-    '<svg class="hang" style="left:1196px;top:451px" width="30" height="30"><path d="M12.5 1 C9 6 9 12 12 16 M12.5 1 C16 6 16 12 13 16" stroke="#5a4a2e" stroke-width="1.2" fill="none"/></svg>' +
+    '<i class="nail" style="left:1205px;top:508px"></i>' +
+    '<svg class="hang" style="left:1196px;top:511px" width="30" height="30"><path d="M12.5 1 C9 6 9 12 12 16 M12.5 1 C16 6 16 12 13 16" stroke="#5a4a2e" stroke-width="1.2" fill="none"/></svg>' +
     '<button class="obj" id="oBrush" data-act="empty"><span class="art" style="width:84px;height:170px"><img src="img/ui/ui_rijks_bk-14913-ix-b.webp" alt="" draggable="false"></span><span class="tag">Empty the shelves</span></button>' +
     // VII. the seal on a small wall shelf: save the cabinet as a picture
     '<svg class="rshelf" viewBox="0 0 170 46" aria-hidden="true"><rect x="0" y="0" width="170" height="7" fill="#3a281b"/><rect x="0" y="0" width="170" height="2" fill="#6a4d38"/><rect x="0" y="7" width="170" height="2" fill="rgba(0,0,0,.3)"/>' +
@@ -172,6 +173,8 @@
     apply();
     if (curtain) {
       curtain.resize();
+      var b0 = base();   // the tied-back arch is drawn to the room: its top near the title, the cord low beside the wall objects
+      curtain.setTieShape({ x0: b0.tx + ARCH.x0 * s0, xt: b0.tx + ARCH.xt * s0, xb: b0.tx + ARCH.xb * s0 });
       var g = curtain.gather;
       footL.style.left = (g * 1.32 + 22) + 'px'; footR.style.right = (g * 1.32 + 22) + 'px';
       $('card').style.right = (g * 1.1 + 26) + 'px';

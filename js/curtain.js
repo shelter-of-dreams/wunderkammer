@@ -7,11 +7,11 @@
   'use strict';
 
   var K = 13;              // folds and rings per curtain
-  var COLS = 132, ROWS = 44;
+  var COLS = 132, ROWS = 64;
   var PR = 26;             // physics rows (spring chain)
   var WM = 56, WN = 26;    // wave field
   var FIXED = 1 / 240;
-  var TIEV = 0.6;          // height of the tieback cord, as a fraction of the drop
+  var TIEV = 0.56;         // height of the tieback cord, as a fraction of the drop
 
   var VS = [
     'attribute vec2 aPos; attribute vec4 aFab;',
@@ -24,7 +24,7 @@
     '#extension GL_OES_standard_derivatives : enable',
     'precision highp float;',
     'varying vec4 vFab;',            // u, v, compression, wave
-    'uniform float uDir, uK, uFabW, uFabH, uSeed, uTex; uniform vec2 uRes; uniform float uDpr;',
+    'uniform float uDir, uK, uFabW, uFabH, uSeed, uTex; uniform vec2 uRes; uniform float uDpr; uniform float uTie;',
     'uniform sampler2D uDam;',
     'float hash(float n){ return fract(sin(n) * 43758.5453123); }',
     'float hash2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
@@ -74,6 +74,15 @@
     '  col *= 1.12 - 0.30 * clamp(length((sp - vec2(0.32, 0.18)) * vec2(1.0, 1.25)), 0.0, 1.2);',
     '  col *= mix(0.50, 1.0, smoothstep(0.0, 46.0, topPx));',
     '  col *= mix(1.0, 0.72, smoothstep(0.55, 1.0, v));',
+    // tied back, the lining turns out along the leading edge, most where the cord gathers it
+    '  float tb = uTie * (1.5 + 14.0 * exp(-pow((v - 0.55) / 0.07, 2.0)) + 5.0 * smoothstep(0.56, 1.0, v));',
+    '  float lp = leadPx / max(c, 1.0);   // on screen, the squeezed cloth is narrower than the flat fabric',
+    '  if (uTie > 0.01 && lp < tb + 7.0) {',
+    '    float lw = 1.0 - smoothstep(tb + 5.5, tb + 7.0, lp);',
+    '    vec3 lin = vec3(0.58, 0.42, 0.37) * (0.32 + 0.80 * diff) * mix(1.0, ao, 0.6);',
+    '    lin *= 0.88 + 0.22 * vnoise(vec2(topPx * 0.06, leadPx * 0.25 + uSeed));',
+    '    col = mix(col, lin * mix(1.0, 0.72, smoothstep(0.55, 1.0, v)), lw);',
+    '  }',
     // leading edge: a narrow braided galloon
     '  if (leadPx < 7.0) {',
     '    float b = fract((topPx + leadPx * 1.2) / 5.0);',
@@ -233,9 +242,14 @@
   };
   // the tied-back shape: spread wide under the rod, pinched at the cord, flaring again to the floor
   Curtain.prototype.tieX = function (v) {
-    var g = this.gather, vt = TIEV, x0 = g * 2.3, xt = g * 0.8, xb = g * 1.32;
-    if (v < vt) return xt + (x0 - xt) * Math.pow(1 - v / vt, 1.7);
-    return xt + (xb - xt) * Math.pow((v - vt) / (1 - vt), 1.4);
+    // a tall arch: from near the middle of the rod almost straight down to the cord; the cloth droops a little over the cord,
+    // then falls nearly straight to the floor. The room may set the three widths (setTieShape) so the arch fits its walls.
+    var g = this.gather, t = this.tieShape || { x0: this.W * 0.25, xt: g * 0.66, xb: g * 0.95 }, vt = TIEV;
+    var pouf = (t.xt * 0.5) * Math.exp(-Math.pow((v - (vt - 0.035)) / 0.075, 2));
+    if (v < vt) return t.xt + (t.x0 - t.xt) * Math.pow(1 - v / vt, 0.85) + pouf;
+    return t.xt + (t.xb - t.xt) * Math.pow((v - vt) / (1 - vt), 1.3) + pouf;
+  };
+  Curtain.prototype.setTieShape = function (t) { this.tieShape = t; this.draw();
   };
   Curtain.prototype.freeEdge = function (s, v) {
     var f = v * (PR - 1), i = Math.min(PR - 2, Math.floor(f)), t = f - i;
@@ -324,7 +338,7 @@
     if (this.hasTex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.uniform1i(L.dam, 0); }
     // the right curtain overlaps the left at the seam
     [this.L, this.R].forEach(function (s) {
-      gl.uniform1f(L.dir, s.sign); gl.uniform1f(L.seed, s.seed);
+      gl.uniform1f(L.dir, s.sign); gl.uniform1f(L.seed, s.seed); gl.uniform1f(gl.getUniformLocation(self.prog, 'uTie'), clamp(s.tie, 0, 1));
       gl.bindBuffer(gl.ARRAY_BUFFER, self.vbo); gl.bufferData(gl.ARRAY_BUFFER, s.verts, gl.DYNAMIC_DRAW);
       self._attribs(gl);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, self.ibo);
