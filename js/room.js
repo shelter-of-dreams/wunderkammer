@@ -183,8 +183,8 @@
       $('rceil').style.background = 'linear-gradient(180deg,#120c08 ' + lt(0) + ',#21170f ' + lt(0.62) + ',#4a3626 ' + lt(0.70) +
         ',#2a1d13 ' + lt(0.78) + ',#18100a ' + lt(0.9) + ',#0e0905 ' + lt(1) + ')';
       $('rceil').style.boxShadow = '0 ' + (6 * s0).toFixed(1) + 'px ' + (8 * s0).toFixed(1) + 'px rgba(10,6,3,.4)';
-      footL.style.left = (b0.tx + g * 1.32 + 22) + 'px'; footR.style.right = (b0.tx + g * 1.32 + 22) + 'px';
-      $('card').style.right = (b0.tx + g * 1.1 + 26) + 'px';
+      footL.style.left = (g * 1.32 + 22) + 'px'; footR.style.right = (g * 1.32 + 22) + 'px';
+      $('card').style.right = (g * 1.1 + 26) + 'px';
     }
     placeIntro(lastO);
   }
@@ -252,7 +252,7 @@
   window.DAMASK = 'img/wall/bdamask.webp';
   curtain = new window.Curtain($('rcloth'), $('rrod'), {
     reduced: reduced,
-    frame: function () { var b = base(); return { x: b.tx, y: b.ty, w: DW, h: DH, s: s0 }; },   // one room's worth of curtain at any window size
+    frame: function () { var b = base(); return { x: 0, y: b.ty, w: (vw || window.innerWidth) / s0, h: DH, s: s0, cw: DW }; },   // at room scale, hung wall to wall: the outer edges meet the window's sides
     tieback: true,                                   // fully open, each curtain is tied back with a cord into the tall arch
     onProgress: function (o) {
       placeIntro(o);
@@ -427,7 +427,7 @@
     $('pKick').textContent = PAGES[a][0]; $('pTitle').textContent = PAGES[a][1];
     panel.querySelectorAll('.pg').forEach(function (p) { p.hidden = p.dataset.pg !== a; });
     $('pBody').scrollTop = 0;
-    var g = base().tx + curtain.gather * 1.1 * s0, w =Math.min(420, vw - 2 * g - 48);
+    var g = curtain.gather * 1.1 * s0, w = Math.min(420, vw - 2 * g - 48);
     panel.style.width = w + 'px';
     panel.hidden = false; scrim.hidden = false;
     var r = btn.getBoundingClientRect(), leftSide = r.left + r.width / 2 < vw / 2;
