@@ -1,17 +1,17 @@
 /* Curtain: two hanging cloths on a rod, drawn with WebGL.
    Each curtain is a mesh whose columns are fabric (u: 0 = outer edge, 1 = leading edge) and whose rows hang from the rod (v: 0 top, 1 hem).
-   The leading edge of every row is a node in a vertical spring chain, so a grip pulls the region around it and the hem lags and sways.
-   Rings slide on the rod and gather from the leading edge outward; fold depth comes from how much cloth is squeezed into each pixel.
-   A small wave field on each cloth carries the ripple when the pointer brushes past. Nothing animates when nothing touches it. */
+   The leading edge of every row follows its neighbour with a critically damped lag (see "motion model"), so a grip drags the
+   cloth around it, the hem comes last and nothing swings back. Rings slide on the rod with friction and gather from the leading
+   edge outward; fold depth comes from how much cloth is squeezed into each pixel. A brush of the pointer leaves a broad dent that
+   fades without travelling. Nothing animates when nothing touches it. */
 (function () {
   'use strict';
 
   var K = 13;              // folds and rings per curtain
-  var COLS = 132, ROWS = 64;
+  var COLS = 132, ROWS = 110;   // ~8 px per row at 900 px: the leading edge reads as a curve, not as straight pieces
   var PR = 26;             // physics rows (spring chain)
   var WM = 56, WN = 26;    // wave field
   var FIXED = 1 / 240;
-  var TIEV = 0.56;         // height of the tieback cord, as a fraction of the drop
 
   var VS = [
     'attribute vec2 aPos; attribute vec4 aFab;',
@@ -141,7 +141,6 @@
     this.sign = sign;          // +1 left, -1 right
     this.seed = seed;
     this.o = new Float32Array(PR); this.ov = new Float32Array(PR);
-    this.tie = 0; this.tieV = 0; this.tieT = 0;   // tieback: 0 hanging free, 1 tied back at the side
     this.target = 0;
     this.grab = null;          // {row, o0, x0}
     this.h = new Float32Array(WM * WN); this.hv = new Float32Array(WM * WN);
@@ -234,27 +233,7 @@
     this.draw();
   };
   Curtain.prototype.openL = function (v) { return this.gather * (1 + 0.34 * Math.pow(v, 1.5)); };
-  Curtain.prototype.edgeAt = function (s, v) { // local x of leading edge at height v
-    var f = v * (PR - 1), i = Math.min(PR - 2, Math.floor(f)), t = f - i;
-    var o = lerp(s.o[i], s.o[i + 1], t);
-    var E = lerp(this.closedL, this.openL(v), o);
-    return s.tie > 0.0005 ? lerp(E, this.tieX(v), s.tie) : E;
-  };
-  // the tied-back shape: spread wide under the rod, pinched at the cord, flaring again to the floor
-  Curtain.prototype.tieX = function (v) {
-    // a tall arch: from near the middle of the rod almost straight down to the cord; the cloth droops a little over the cord,
-    // then falls nearly straight to the floor. The room may set the three widths (setTieShape) so the arch fits its walls.
-    var g = this.gather, t = this.tieShape || { x0: this.W * 0.25, xt: g * 0.66, xb: g * 0.95 }, vt = TIEV;
-    var pouf = (t.xt * 0.5) * Math.exp(-Math.pow((v - (vt - 0.035)) / 0.075, 2));
-    if (v < vt) return t.xt + (t.x0 - t.xt) * Math.pow(1 - v / vt, 0.85) + pouf;
-    return t.xt + (t.xb - t.xt) * Math.pow((v - vt) / (1 - vt), 1.3) + pouf;
-  };
-  Curtain.prototype.setTieShape = function (t) { this.tieShape = t; this.draw();
-  };
-  Curtain.prototype.freeEdge = function (s, v) {
-    var f = v * (PR - 1), i = Math.min(PR - 2, Math.floor(f)), t = f - i;
-    return lerp(this.closedL, this.openL(v), lerp(s.o[i], s.o[i + 1], t));
-  };
+
   Curtain.prototype.toScreen = function (s, x) { return s.sign > 0 ? x : this.W - x; };
   Curtain.prototype.toLocal = function (s, X) { return s.sign > 0 ? X : this.W - X; };
 
@@ -265,40 +244,7 @@
     return lerp(lerp(h[j * WM + i], h[j * WM + i + 1], fx), lerp(h[(j + 1) * WM + i], h[(j + 1) * WM + i + 1], fx), fy);
   };
 
-  Curtain.prototype._build = function (s) {
-    var V = s.verts, row = new Float32Array(COLS), outer = this.outer, cw = this.closedW;
-    for (var i = 0; i < ROWS; i++) {
-      var v = i / (ROWS - 1);
-      var E = this.edgeAt(s, v);
-      s.edge[i] = E;
-      var cmin = (Math.min(this.openL(v), E) - outer) / cw;
-      var stackT = 0.30 + 0.55 * v;
-      for (var j = 0; j < COLS; j++) {
-        var u = j / (COLS - 1);
-        var a = outer + u * cw;
-        var b = E - (1 - u) * cw * cmin;
-        var xs = smin(a, b, 30);
-        var xu = outer + u * (E - outer);
-        row[j] = lerp(xs, xu, stackT);
-      }
-      for (j = 0; j < COLS; j++) {
-        u = j / (COLS - 1);
-        var dxdu = (row[Math.min(COLS - 1, j + 1)] - row[Math.max(0, j - 1)]) / ((Math.min(COLS - 1, j + 1) - Math.max(0, j - 1)) / (COLS - 1));
-        var comp = this.fabW / Math.max(dxdu, 1);
-        var w = this._waveAt(s, u, v);
-        var x = row[j] + w * (0.35 + 0.65 * u) * (0.3 + 0.7 * v);
-        var o = (i * COLS + j) * 6;
-        V[o] = this.toScreen(s, x); V[o + 1] = this.fabTop + v * this.fabH;
-        V[o + 2] = u; V[o + 3] = v; V[o + 4] = comp; V[o + 5] = w;
-        if (i === 0) s.topX[j] = x;
-      }
-      // cast shadow strip beside the leading edge
-      var so = i * 12, ex = row[COLS - 1] + this._waveAt(s, 1, v) * (0.3 + 0.7 * v);
-      var sw = 26 + 30 * v;
-      s.shadow[so] = this.toScreen(s, ex - 2); s.shadow[so + 1] = this.fabTop + v * this.fabH; s.shadow[so + 2] = 0; s.shadow[so + 3] = v; s.shadow[so + 4] = 0; s.shadow[so + 5] = 0;
-      s.shadow[so + 6] = this.toScreen(s, ex + sw); s.shadow[so + 7] = this.fabTop + v * this.fabH; s.shadow[so + 8] = 1; s.shadow[so + 9] = v; s.shadow[so + 10] = 0; s.shadow[so + 11] = 0;
-    }
-  };
+
 
   // ---------- drawing ----------
   Curtain.prototype.draw = function () {
@@ -338,7 +284,7 @@
     if (this.hasTex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.uniform1i(L.dam, 0); }
     // the right curtain overlaps the left at the seam
     [this.L, this.R].forEach(function (s) {
-      gl.uniform1f(L.dir, s.sign); gl.uniform1f(L.seed, s.seed); gl.uniform1f(gl.getUniformLocation(self.prog, 'uTie'), clamp(s.tie, 0, 1));
+      gl.uniform1f(L.dir, s.sign); gl.uniform1f(L.seed, s.seed); gl.uniform1f(gl.getUniformLocation(self.prog, 'uTie'), clamp(s.tie || 0, 0, 1));
       gl.bindBuffer(gl.ARRAY_BUFFER, self.vbo); gl.bufferData(gl.ARRAY_BUFFER, s.verts, gl.DYNAMIC_DRAW);
       self._attribs(gl);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, self.ibo);
@@ -385,7 +331,7 @@
     });
     var rrx = 5.2, rry = 9.5, rcy = y - 6 + rry - 1.3;
     function ringArc(X, near) {
-      var d = X < W / 2 ? 1 : -1, toward = near ? d : -d;           // +1: the arc on the ring's right-hand side
+      var d = X < W / 2 ? 1 : -1, toward = near ? d : -d;
       var a0 = toward > 0 ? -Math.PI / 2 : Math.PI / 2, a1 = a0 + Math.PI;
       x.lineWidth = 2.6; x.strokeStyle = near ? '#6a5430' : '#4a3a20';
       x.beginPath(); x.ellipse(X, rcy, rrx, rry, 0, a0, a1); x.stroke();
@@ -419,112 +365,49 @@
     rings.forEach(function (X) { ringArc(X, true); });
   };
 
-  // the tieback: a twisted cord from a hook in the wall, round the gathered cloth, with a tassel hanging in front
+  // The tieback that holds the tied shape: a twisted cord from a hook in the wall, round the gathered cloth at the tie height,
+  // with a tassel in front. It is drawn in as the tie takes hold and lets go as the cloth is taken in hand, so the tied shape
+  // is never held by something you cannot see.
   Curtain.prototype._drawTies = function (x) {
-    var self = this, y = this.fabTop + TIEV * this.fabH;
+    var self = this, tv = (Curtain.PHYSICS && Curtain.PHYSICS.tieV) || 0.6, y = this.fabTop + tv * this.fabH;
     this.sides.forEach(function (s) {
-      var a = clamp(s.tie, 0, 1); if (a < 0.02) return;
-      var d = s.sign, Xw = self.toScreen(s, -4), Xe = self.toScreen(s, self.edgeAt(s, TIEV) + 5);
-      var Xc = Xw + (Xe - Xw) * Math.min(1, a * 1.15);           // the cord is drawn round as the cloth comes in
-      x.save(); x.globalAlpha = Math.min(1, a * 1.6);
-      x.lineCap = 'round';
+      var a = clamp(s.tie || 0, 0, 1); if (a < 0.02) return;
+      var d = s.sign, Xw = self.toScreen(s, -4), Xe = self.toScreen(s, self.edgeAt(s, tv) + 5);
+      var Xc = Xw + (Xe - Xw) * Math.min(1, a * 1.15);
+      x.save(); x.globalAlpha = Math.min(1, a * 1.6); x.lineCap = 'round';
       x.strokeStyle = 'rgba(12,8,4,.35)'; x.lineWidth = 8;
       x.beginPath(); x.moveTo(Xw, y + 3); x.quadraticCurveTo((Xw + Xc) / 2, y + 10, Xc, y + 4); x.stroke();
       x.strokeStyle = '#26301f'; x.lineWidth = 6.5;
       x.beginPath(); x.moveTo(Xw, y); x.quadraticCurveTo((Xw + Xc) / 2, y + 7, Xc, y + 1); x.stroke();
-      // the twist of the cord
-      var n = Math.max(2, Math.floor(Math.abs(Xc - Xw) / 5));
+      var n = Math.max(2, Math.floor(Math.abs(Xc - Xw) / 5)), i;
       x.strokeStyle = 'rgba(150,132,84,.55)'; x.lineWidth = 1.1;
-      for (var i = 0; i < n; i++) {
-        var t = (i + 0.5) / n, px = Xw + (Xc - Xw) * t, py = y + 7 * 2 * t * (1 - t) + t;
+      for (i = 0; i < n; i++) {
+        var t = (i + 0.5) / n, px = Xw + (Xc - Xw) * t, py = y + 14 * t * (1 - t) + t;
         x.beginPath(); x.moveTo(px - 1.6 * d, py - 2.6); x.lineTo(px + 1.6 * d, py + 2.6); x.stroke();
       }
-      if (a > 0.6) {                                              // the tassel, hanging from the front of the knot
-        var ta = Math.min(1, (a - 0.6) / 0.3), tx = Xc - 7 * d, ty = y + 4, sw = Math.sin(performance.now() / 1000 * 0) * 0;
-        x.globalAlpha = ta;
-        x.strokeStyle = '#26301f'; x.lineWidth = 2;
-        x.beginPath(); x.moveTo(tx, ty); x.lineTo(tx, ty + 12); x.stroke();
-        var kg = x.createLinearGradient(tx - 6, 0, tx + 6, 0);
-        kg.addColorStop(0, '#1a140b'); kg.addColorStop(0.4, '#5d4a2b'); kg.addColorStop(1, '#17110a');
-        x.fillStyle = kg; x.beginPath(); x.ellipse(tx, ty + 18, 5.5, 7, 0, 0, Math.PI * 2); x.fill();
-        x.fillStyle = '#2b3524'; x.fillRect(tx - 6, ty + 24, 12, 4);
-        for (i = 0; i < 13; i++) {
-          var f = i / 12 - 0.5, len = 44 - Math.abs(f) * 10;
-          x.strokeStyle = i % 3 ? '#4f4426' : '#6d5d33'; x.lineWidth = 1.3;
-          x.beginPath(); x.moveTo(tx + f * 10, ty + 28); x.quadraticCurveTo(tx + f * 13, ty + 28 + len * 0.6, tx + f * 15 + sw, ty + 28 + len); x.stroke();
-        }
-        x.fillStyle = '#26301f'; x.fillRect(tx - 7, ty + 33, 14, 2.5);
-      }
+      if (a > 0.6) { x.globalAlpha = Math.min(1, (a - 0.6) / 0.3); tassel(x, Xc - 7 * d, y + 4); }
       x.restore();
     });
   };
+  function tassel(x, tx, ty) {         // knob, skirt band and fringe hanging from the cord
+    var i;
+    x.strokeStyle = '#26301f'; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(tx, ty); x.lineTo(tx, ty + 12); x.stroke();
+    // the knob in two flat fills (a gradient here made the first tied frame take 80-150 ms on this GPU)
+    x.fillStyle = '#1c150c'; x.beginPath(); x.ellipse(tx, ty + 18, 5.5, 7, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#4e3e24'; x.beginPath(); x.ellipse(tx - 1.2, ty + 17, 3, 5.4, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = 'rgba(150,124,74,.5)'; x.beginPath(); x.ellipse(tx - 1.8, ty + 15.5, 1.1, 2.4, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#2b3524'; x.fillRect(tx - 6, ty + 24, 12, 4);
+    for (i = 0; i < 13; i++) {
+      var fq = i / 12 - 0.5, len = 44 - Math.abs(fq) * 10;
+      x.strokeStyle = i % 3 ? '#4f4426' : '#6d5d33'; x.lineWidth = 1.3;
+      x.beginPath(); x.moveTo(tx + fq * 10, ty + 28); x.quadraticCurveTo(tx + fq * 13, ty + 28 + len * 0.6, tx + fq * 15, ty + 28 + len); x.stroke();
+    }
+    x.fillStyle = '#26301f'; x.fillRect(tx - 7, ty + 33, 14, 2.5);
+  }
 
   // ---------- physics ----------
-  Curtain.prototype._step = function (dt) {
-    var self = this, any = false; this.physMoving = false; this.carMoving = false;
-    this.sides.forEach(function (s) {
-      var o = s.o, ov = s.ov, kT = 9000, kS = 30, damp = 5.5;
-      if (self.reduced) damp = 40;
-      for (var i = 0; i < PR; i++) {
-        var f = 0;
-        if (i > 0) f += kT * (o[i - 1] - o[i]);
-        if (i < PR - 1) f += kT * (o[i + 1] - o[i]);
-        f += kS * (o[0] - o[i]);
-        f -= damp * ov[i];
-        if (i === 0) {
-          if (s.grab) f -= 26 * ov[i];                       // rings drag on the pole
-          else f = 0;                                          // released: the carriage below leads the rings
-        }
-        ov[i] += f * dt;
-      }
-      for (i = 0; i < PR; i++) o[i] += ov[i] * dt;
-      if (!s.grab) {                                         // rings run to the end of the pole: a damped spring, a little overshoot
-        var kD = self.reduced ? 400 : 46, cD = self.reduced ? 40 : 11.5;
-        var a = kD * (s.target - o[0]) - cD * ov[0];
-        ov[0] += a * dt; o[0] += ov[0] * dt;
-      }
-      if (Math.abs(o[0] - s.target) > 0.012 || Math.abs(ov[0]) > 0.06 || s.grab) self.carMoving = true;
-      if (s.grab) {
-        var g = s.grab, sig = 2.4;
-        for (i = 0; i < PR; i++) {
-          var wgt = Math.exp(-((i - g.row) * (i - g.row)) / (2 * sig * sig));
-          var prev = o[i];
-          o[i] = lerp(o[i], g.oT, wgt * 0.5);
-          ov[i] = lerp(ov[i], (o[i] - prev) / dt * 0.6 + ov[i] * 0.4, wgt);
-        }
-      }
-      // ends of travel: the rings stop at the finials and at the seam
-      for (i = 0; i < PR; i++) {
-        if (o[i] > 1.06) { o[i] = 1.06; if (ov[i] > 0) ov[i] *= -0.2; }
-        if (o[i] < -0.015) { o[i] = -0.015; if (ov[i] < 0) ov[i] *= -0.15; }
-      }
-      // wave field
-      if (s.energy > 1e-4) {
-        var h = s.h, hv = s.hv, c2 = 1100, wd = self.reduced ? 30 : 3.8, e = 0;
-        for (var y = 0; y < WN; y++) for (var x = 0; x < WM; x++) {
-          var id = y * WM + x, hc = h[id];
-          var lap = (x > 0 ? h[id - 1] : hc) + (x < WM - 1 ? h[id + 1] : hc) + (y > 0 ? h[id - WM] : hc) + (y < WN - 1 ? h[id + WM] : hc) - 4 * hc;
-          hv[id] += (c2 * lap * 0.6 - wd * hv[id] - 2.0 * hc) * dt;
-        }
-        for (id = 0; id < WM * WN; id++) { h[id] += hv[id] * dt; e += h[id] * h[id] + hv[id] * hv[id] * 0.002; }
-        s.energy = e; if (e > 0.02) any = true; else { h.fill(0); hv.fill(0); s.energy = 0; }
-      }
-      // tieback: once the rings reach the finial the cord takes the cloth; it lets go before the curtain is drawn or when it is taken in hand
-      if (s.grab || s.target < 1 || self.state === 'closing') s.tieT = 0;
-      else if (o[0] > 0.985 && Math.abs(ov[0]) < 0.35) s.tieT = 1;
-      if (self.reduced) { s.tie = s.tieT; s.tieV = 0; }
-      else {
-        var ta = (s.tieT ? 70 : 120) * (s.tieT - s.tie) - (s.tieT ? 8.5 : 22) * s.tieV;
-        s.tieV += ta * dt; s.tie += s.tieV * dt;
-        if (s.tie < 0) { s.tie = 0; s.tieV = 0; }
-        if (Math.abs(s.tie - s.tieT) < 0.001 && Math.abs(s.tieV) < 0.01) { s.tie = s.tieT; s.tieV = 0; } else any = true;
-      }
-      var moving = !!s.grab;
-      for (i = 0; i < PR && !moving; i++) if (Math.abs(ov[i]) > 0.002 || Math.abs(o[i] - s.target) > 0.0015) moving = true;
-      if (moving) { any = true; self.physMoving = true; } else if (!s.grab) { for (i = 0; i < PR; i++) { o[i] = s.target; ov[i] = 0; } }
-    });
-    return any;
-  };
+
 
   Curtain.prototype.wake = function () {
     if (this.awake) return;
@@ -549,30 +432,9 @@
   };
 
   // ---------- public controls ----------
-  Curtain.prototype.setOpen = function (v) {
-    var self = this;
-    this.sides.forEach(function (s) { s.target = v; s.o.fill(v); s.ov.fill(0); s.grab = null; s.tie = s.tieT = v ? 1 : 0; s.tieV = 0; });
-    this.state = v ? 'open' : 'closed';
-    this.draw(); this._report();
-    if (self.opts.onState) self.opts.onState(this.state);
-  };
-  Curtain.prototype.open = function (first) {
-    var self = this, a = first === 'R' ? this.R : this.L, b = a === this.L ? this.R : this.L;
-    this.state = 'opening'; if (this.opts.onState) this.opts.onState('opening');
-    a.target = 1; this.wake();
-    setTimeout(function () { b.target = 1; self.wake(); }, this.reduced ? 0 : 150);
-  };
-  Curtain.prototype.close = function () {
-    var self = this;
-    this.state = 'closing'; if (this.opts.onState) this.opts.onState('closing');
-    // the cords let go first, then the cloth runs along the pole
-    var tied = !this.reduced && (this.L.tie > 0.05 || this.R.tie > 0.05);
-    this.wake();
-    setTimeout(function () {
-      self.L.target = 0; self.wake();
-      setTimeout(function () { self.R.target = 0; self.wake(); }, self.reduced ? 0 : 110);
-    }, tied ? 360 : 0);
-  };
+
+
+
 
   // which cloth is under a screen point
   Curtain.prototype.hit = function (X, Y) {
@@ -584,77 +446,362 @@
     return null;
   };
 
-  Curtain.prototype.down = function (X, Y) {
-    var s = this.hit(X, Y); if (!s) return false;
-    var v = clamp((Y - this.fabTop) / this.fabH, 0, 1);
-    var E = this.edgeAt(s, v);
-    s.grab = { row: v * (PR - 1), x0: this.toLocal(s, X), E0: this.freeEdge(s, v), oT: this._oFor(s, this.freeEdge(s, v), v), t: performance.now(), hist: [] };
-    this.dragging = s;
-    if (this.state === 'closed' || this.state === 'open') { this.state = 'dragging'; if (this.opts.onState) this.opts.onState('dragging'); }
-    this.wake();
-    return true;
+
+  // ---------- motion model (drape-3) ----------
+  // An art-directed approximation, not a cloth solver. What is modelled and what is only drawn is written up in README.md.
+  // State per curtain: o[i] = how far the leading edge of physics row i has travelled (0 closed at the seam, 1 gathered at the
+  // finial) and ov[i], its rate. Every row is a critically damped follower, stepped with the exact solution, so no row can ring
+  // at any time step:
+  //   - the hand drives the rows it holds; rows above follow the row below them up to the rings, rows below follow the row above
+  //     down to the hem. With no hand the rings lead and every row follows the one above it.
+  //   - lags are given in seconds over the whole drop, not per row, so changing PR does not change how heavy the cloth feels.
+  // A chain of critically damped stages has a non-negative impulse response, so after any input the cloth only catches up: it
+  // cannot overshoot, swing back or bounce. The rings stop dead at the finial and at the seam. There are no springs that pull the
+  // cloth back to a shape, no forced sway and no vertical lift: every residual motion is the lag of a move that really happened.
+  // Stand-in constraints instead of collisions: the edge may not shear more than M.shear px per px of drop (the cloth does not
+  // stretch), the stack never packs tighter than openL(v) and the tied waist keeps M.tieWaist of the stack width (fold volume).
+  var M = {
+    gripLag: 0.035,      // s: the hand to the rows it holds
+    hand: 1.2,           // rows (sigma) held directly by the hand
+    lagDown: 0.22,       // s over the full drop: leading row to hem, growing toward the hem (the free cloth answers last)
+    lagUp: 0.12,         // s over the full drop: gripped row up to the rings
+    ringStick: 0.012,    // travel the cloth must pull before the rings slide (rod friction)
+    ringLag: 0.20,       // s: rings behind the hand once sliding (they are pulled through the cloth, not held)
+    ringW: 6.2,          // 1/s: rings running along the pole on their own (critically damped)
+    ringMax: 2.0,        // travel/s: top speed of the rings on the pole
+    shear: 1.5,          // max |dx| of the leading edge per px of drop (a safety stop; the S profile stays well inside it)
+    tieV: 0.56,          // tie height as a fraction of the drop (the room's tall arch is drawn to this height)
+    tieIn: 4.2, tieOut: 6,  // 1/s: gathering into the tie, letting go of it (about 0.45 s: the cord never flings the cloth)
+    tieWaist: 0.62,      // tied waist width / stack width at the top
+    wave: 0.10, waveMax: 4, waveD: 14, waveDecay: 7, // hover: a broad, overdamped bulge (no travelling ripples)
+    releaseWindow: 100, staleVelocity: 100, // ms: velocity samples older than this are ignored at release
+    flingFrac: 0.14,     // a fling must have moved at least this share of the row's travel (about 85 px at 1440, 80 at 1366)
+    flingSpeed: 1.1, openFraction: 0.30
   };
-  Curtain.prototype._oFor = function (s, E, v) {
-    var o = (this.closedL - E) / (this.closedL - this.openL(v));
-    if (o > 1) o = 1 + (o - 1) * 0.25;             // a little give past the finial
-    if (o < 0) o = o * 0.2;
-    return o;
+  Curtain.PHYSICS_VERSION = 'drape-3';
+  Curtain.PHYSICS = M;
+  function smooth01(a, b, x) { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
+  // exact step of x'' = -w^2 (x - target) - 2w x' over dt with the target held still
+  function follow(o, ov, i, target, w, dt) {
+    var d = o[i] - target, v = ov[i], e = Math.exp(-w * dt), q = (v + w * d) * dt;
+    o[i] = target + (d + q) * e; ov[i] = (v - w * q) * e;
+  }
+  // travel at height v between the physics rows, drawn as a curve rather than as a chain of straight pieces
+  function oAt(o, v) {
+    // monotone cubic (Fritsch-Carlson): smooth through every row, never overshoots between two rows and makes no flat spot
+    // or corner at a peak (the clamped Catmull-Rom it replaces did)
+    var f = clamp(v, 0, 1) * (PR - 1), i = Math.min(PR - 2, Math.floor(f)), t = f - i;
+    var p1 = o[i], p2 = o[i + 1], d = p2 - p1;
+    var dl = i > 0 ? p1 - o[i - 1] : d, dr = i + 2 < PR ? o[i + 2] - p2 : d;
+    var m1 = dl * d <= 0 ? 0 : 2 * dl * d / (dl + d), m2 = dr * d <= 0 ? 0 : 2 * dr * d / (dr + d);
+    var t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * p1 + (t3 - 2 * t2 + t) * m1 + (-2 * t3 + 3 * t2) * p2 + (t3 - t2) * m2;
+  }
+  var wDown = new Float64Array(PR), wUp = 2 / (M.lagUp / (PR - 1));
+  for (var ri0 = 0; ri0 < PR; ri0++) wDown[ri0] = 2 / (M.lagDown / (PR - 1) * (0.5 + ri0 / (PR - 1)));
+  var tieBuf = new Float64Array(2), tieRate = new Float64Array(2);
+  function prepare(s) {
+    if (s._drape3) return;
+    s._drape3 = true; s.meshX = new Float64Array(COLS);
+    s.tie = 0; s.tieRate = 0; s.tieEnabled = null; s.tieHold = false; s.pending = null;
+  }
+
+  // ---------- tied shape ----------
+  Curtain.prototype._tieGoal = function (s) {
+    var on = s.tieEnabled === null ? !!this.opts.tieback : s.tieEnabled;
+    return on && s.tieHold && s.target === 1 && !s.grab && s.pending === null ? 1 : 0;
   };
-  Curtain.prototype.move = function (X, Y, dx, dy) {
-    var s = this.dragging;
-    if (s) {
-      var g = s.grab, v = clamp(g.row / (PR - 1), 0, 1);
-      var E = g.E0 + (this.toLocal(s, X) - g.x0);
-      g.oT = this._oFor(s, E, v);
-      var now = performance.now(); g.hist.push([now, g.oT]); while (g.hist.length > 6) g.hist.shift();
-      g.row = lerp(g.row, clamp((Y - this.fabTop) / this.fabH, 0, 1) * (PR - 1), 0.15);
-      this.wake();
-      return true;
+  Curtain.prototype.setTieback = function (enabled, side) {
+    var self = this;
+    this.sides.forEach(function (s) {
+      if (side && (side === 'L') !== (s === self.L)) return;
+      prepare(s); s.tieEnabled = !!enabled;
+      if (self.reduced) { s.tie = self._tieGoal(s); s.tieRate = 0; }
+    });
+    if (this.reduced) this.draw(); else this.wake();
+  };
+  // Tied: the top stays on the rings (gather), the cloth is held at the waist with its folds' width kept, bulges a little
+  // between rod and cord where the gathered cloth has to go, and falls from the cord to the hem.
+  Curtain.prototype._tieEdge = function (v) {
+    var t = this.tieShape;
+    if (t) {
+      // the room's tall arch: from near the middle of the rod almost straight down to the cord; the cloth droops a little
+      // over the cord, then falls nearly straight to the floor (setTieShape gives the three widths so it fits the walls)
+      var vt = M.tieV, pouf = (t.xt * 0.5) * Math.exp(-Math.pow((v - (vt - 0.035)) / 0.075, 2));
+      if (v < vt) return t.xt + (t.x0 - t.xt) * Math.pow(1 - v / vt, 0.85) + pouf;
+      return t.xt + (t.xb - t.xt) * Math.pow((v - vt) / (1 - vt), 1.3) + pouf;
     }
+    var g = this.gather, pin = Math.max(56, g * M.tieWaist), hem = g * 1.42;
+    if (v < M.tieV) return lerp(g, pin, smooth01(0, M.tieV, v)) + g * 0.2 * Math.sin(Math.PI * v / M.tieV);
+    return lerp(pin, hem, smooth01(M.tieV, 1, v));
+  };
+  Curtain.prototype.setTieShape = function (t) { this.tieShape = t; this.draw(); };
+  Curtain.prototype._skirt = function (v) { return Math.pow(smooth01(M.tieV, 1, v), 1.25); };
+  Curtain.prototype._pointX = function (s, u, v, o) {
+    var outer = this.outer, cw = this.closedW, oL = this.openL(v), E = lerp(this.closedL, oL, o), cmin = (oL - outer) / cw;
+    var normal = lerp(smin(outer + u * cw, E - (1 - u) * cw * cmin, 30), outer + u * (E - outer), 0.30 + 0.55 * v);
+    return lerp(normal, outer + u * (this._tieEdge(v) - outer), s.tie);
+  };
+  // Tied, the cloth drawn sideways to the cord droops between the rings and the cord and its hem is taken up at the leading
+  // edge by the same cloth. Both follow the tie amount only, which changes smoothly.
+  Curtain.prototype._pointY = function (s, u, v) {
+    var upper = v < M.tieV ? Math.sin(Math.PI * v / M.tieV) : 0;
+    var sag = Math.min(39, this.fabH * 0.045) * upper * Math.pow(u, 1.4);
+    var hemUp = Math.min(34, this.fabH * 0.04) * this._skirt(v) * (0.25 + 0.75 * u);
+    return this.fabTop + v * this.fabH + s.tie * (sag - hemUp);
+  };
+  Curtain.prototype.edgeAt = function (s, v) {
+    prepare(s); return this._pointX(s, 1, v, oAt(s.o, v));
+  };
+
+  // ---------- mesh ----------
+  var colU = new Float64Array(COLS), colP14 = new Float64Array(COLS), colWave = new Float64Array(COLS);
+  for (var cj = 0; cj < COLS; cj++) { colU[cj] = cj / (COLS - 1); colP14[cj] = Math.pow(colU[cj], 1.4); colWave[cj] = 0.35 + 0.65 * colU[cj]; }
+  Curtain.prototype._build = function (s) {
+    prepare(s);
+    var V = s.verts, X = s.meshX, outer = this.outer, cw = this.closedW, tie = s.tie, fabW = this.fabW;
+    var sagMax = Math.min(39, this.fabH * 0.045), hemMax = Math.min(34, this.fabH * 0.04);
+    var waves = s.energy > 0, i, j, u;
+    for (i = 0; i < ROWS; i++) {
+      var v = i / (ROWS - 1), o = oAt(s.o, v);
+      var oL = this.openL(v), E = lerp(this.closedL, oL, o), cmin = (oL - outer) / cw, st = 0.30 + 0.55 * v;
+      var te = this._tieEdge(v), sk = this._skirt(v);
+      var upper = v < M.tieV ? Math.sin(Math.PI * v / M.tieV) : 0, sag = sagMax * upper, hem = hemMax * sk;
+      var y0 = this.fabTop + v * this.fabH;
+      // the hover bulge fades out toward the heading and where the cord holds the cloth
+      var wRow = (0.3 + 0.7 * v) * smooth01(0, 0.06, v) * (1 - tie * Math.exp(-0.5 * Math.pow((v - M.tieV) / 0.055, 2)));
+      for (j = 0; j < COLS; j++) {
+        u = colU[j];
+        var normal = lerp(smin(outer + u * cw, E - (1 - u) * cw * cmin, 30), outer + u * (E - outer), st);
+        X[j] = lerp(normal, outer + u * (te - outer), tie);
+      }
+      s.edge[i] = X[COLS - 1];
+      for (j = 0; j < COLS; j++) {
+        u = colU[j];
+        var a = j > 0 ? j - 1 : 0, b = j < COLS - 1 ? j + 1 : COLS - 1;
+        var dxdu = (X[b] - X[a]) / ((b - a) / (COLS - 1));
+        var w = waves ? this._waveAt(s, u, v) : 0;
+        var x = X[j] + w * colWave[j] * wRow, ix = (i * COLS + j) * 6;
+        V[ix] = this.toScreen(s, x);
+        V[ix + 1] = y0 + tie * (sag * colP14[j] - hem * (0.25 + 0.75 * u));
+        V[ix + 2] = u; V[ix + 3] = v; V[ix + 4] = fabW / Math.max(dxdu, 1); V[ix + 5] = w;
+        if (i === 0) s.topX[j] = x;
+      }
+      var so = i * 12, ex = V[(i * COLS + COLS - 1) * 6], ey = V[(i * COLS + COLS - 1) * 6 + 1], sw = 26 + 30 * v;
+      s.shadow[so] = ex - s.sign * 2; s.shadow[so + 1] = ey; s.shadow[so + 2] = 0; s.shadow[so + 3] = v; s.shadow[so + 4] = 0; s.shadow[so + 5] = 0;
+      s.shadow[so + 6] = ex + s.sign * sw; s.shadow[so + 7] = ey; s.shadow[so + 8] = 1; s.shadow[so + 9] = v; s.shadow[so + 10] = 0; s.shadow[so + 11] = 0;
+    }
+  };
+
+  // ---------- step ----------
+  Curtain.prototype._travel = function (i) { return this.closedL - this.openL(i / (PR - 1)); };
+  Curtain.prototype._step = function (dt) {
+    var self = this, any = false; this.physMoving = false; this.carMoving = false;
+    this.sides.forEach(function (s) { if (self._stepSide(s, dt)) any = true; });
+    return any;
+  };
+  Curtain.prototype._stepSide = function (s, dt) {
+    prepare(s);
+    var o = s.o, ov = s.ov, g = s.grab, i, r = 0, h;
+    if (s.pending === 0 && s.tie <= 0.12) { s.pending = null; s.target = 0; }   // closing waits for the cord to let go
+    if (g) {
+      r = clamp(Math.round(g.row), 0, PR - 1);
+      follow(o, ov, r, g.oT, 2 / M.gripLag, dt);
+      if (r > 0) {
+        // rings: dragged along the rod by the hand, behind it by the rod friction (they stick for small pulls)
+        var pull = g.oT - o[0], slip = Math.abs(pull) > M.ringStick ? pull - (pull > 0 ? M.ringStick : -M.ringStick) : 0;
+        // the shorter the cloth between rod and hand, the harder it pulls the rings: their lag scales with the grip height,
+        // so a grip near the top drags the rings almost at once instead of bending sharply under them
+        follow(o, ov, 0, o[0] + slip, 2 / (M.ringLag * clamp(g.v / 0.5, 0.12, 1)), dt);
+        // between the rings and the hand the edge is one even curve: a ring is a hinge, so the cloth may leave it at an angle,
+        // and it arrives at the hand hanging straight down. The bend is spread evenly over the span (constant curvature)
+        // instead of collecting under the rings, which is where an S that also leaves the rod vertically bends hardest
+        for (i = r - 1; i >= 1; i--) {
+          h = Math.exp(-(i - g.row) * (i - g.row) / (2 * M.hand * M.hand));
+          var t = i / r, sc = 1 - (1 - t) * (1 - t);
+          follow(o, ov, i, lerp(o[0] + (o[r] - o[0]) * sc, o[r], h), wUp, dt);
+        }
+      }
+      // the rows next to the hand follow the gripped row itself, never run ahead of it to where the hand is going
+      for (i = r + 1; i < PR; i++) {
+        h = Math.exp(-(i - g.row) * (i - g.row) / (2 * M.hand * M.hand));
+        // just under the hand the lag grows from almost nothing over three rows, so the edge leaves the hand bending gradually
+        // (no corner) and the full drag of the free cloth builds up further down
+        var ramp = Math.max(0.2, Math.min(1, (i - g.row) / 3));
+        follow(o, ov, i, lerp(o[i - 1], o[r], h), wDown[i] / ramp, dt);
+      }
+    } else {
+      var p0 = o[0], side0 = p0 - s.target;
+      follow(o, ov, 0, s.target, this.reduced ? 30 : M.ringW, dt);
+      var lim = M.ringMax * dt * (this.reduced ? 6 : 1);
+      if (Math.abs(o[0] - p0) > lim) { o[0] = p0 + (o[0] > p0 ? lim : -lim); ov[0] = clamp(ov[0], -M.ringMax, M.ringMax); }
+      if (side0 * (o[0] - s.target) < 0 || side0 === 0) { o[0] = s.target; ov[0] = 0; }   // rings stop at the end, no rebound
+      // a row the hand left ahead of the rings waits where it is (its own position as target only brakes it) instead of being
+      // pulled back to them: after a release nothing moves away from where the curtain is going
+      var up = s.target > 0.5;
+      for (i = 1; i < PR; i++) follow(o, ov, i, up ? Math.max(o[i - 1], o[i]) : Math.min(o[i - 1], o[i]), wDown[i], dt);
+    }
+    // the stack cannot pack tighter than openL, the cloth cannot pass the seam; a stop takes the speed into it away, never reverses it
+    for (i = 0; i < PR; i++) {
+      if (o[i] > 1) { o[i] = 1; if (ov[i] > 0) ov[i] = 0; }
+      if (o[i] < 0) { o[i] = 0; if (ov[i] < 0) ov[i] = 0; }
+    }
+    // the leading edge does not stretch: limit its slope between rows, working outward from the row that leads
+    var dyMax = this.fabH / (PR - 1) * M.shear, Ti, Tn, Ei, En;
+    for (i = r + 1; i < PR; i++) {
+      Tn = this._travel(i - 1); Ti = this._travel(i); En = Tn * o[i - 1]; Ei = Ti * o[i];
+      if (Math.abs(Ei - En) > dyMax) { o[i] = (En + (Ei > En ? dyMax : -dyMax)) / Ti; ov[i] = ov[i - 1] * Tn / Ti; }
+    }
+    for (i = r - 1; i >= 0; i--) {
+      Tn = this._travel(i + 1); Ti = this._travel(i); En = Tn * o[i + 1]; Ei = Ti * o[i];
+      if (Math.abs(Ei - En) > dyMax) { o[i] = (En + (Ei > En ? dyMax : -dyMax)) / Ti; ov[i] = ov[i + 1] * Tn / Ti; }
+    }
+    // settle: snap once everything is within a hair of rest
+    var moving = !!g;
+    for (i = 0; i < PR && !moving; i++) if (Math.abs(ov[i]) > 0.002 || Math.abs(o[i] - s.target) > 0.0015) moving = true;
+    if (!moving) { o.fill(s.target); ov.fill(0); if (s.target === 1 && s.pending === null) s.tieHold = true; }
+    if (Math.abs(o[0] - s.target) > 0.012 || Math.abs(ov[0]) > 0.06 || g || s.pending !== null) this.carMoving = true;
+    // the cord: gathers only once the cloth has come to rest fully open, lets go at once when the cloth is taken or closed
+    var goal = this._tieGoal(s);
+    if (this.reduced) { s.tie = goal; s.tieRate = 0; }
+    else if (s.tie !== goal || s.tieRate) {
+      tieBuf[0] = s.tie; tieRate[0] = s.tieRate;
+      follow(tieBuf, tieRate, 0, goal, goal > s.tie ? M.tieIn : M.tieOut, dt);
+      s.tie = clamp(tieBuf[0], 0, 1); s.tieRate = (s.tie === 0 || s.tie === 1) ? 0 : tieRate[0];
+      if (Math.abs(s.tie - goal) < 0.0005 && Math.abs(s.tieRate) < 0.002) { s.tie = goal; s.tieRate = 0; }
+      else moving = true;
+    }
+    // hover bulge: diffuses and fades, never travels or swings
+    if (s.energy > 0) {
+      var hh = s.h, tmp = s.hv, D = M.waveD * dt, k = 1 - M.waveDecay * dt, e = 0;
+      for (var y = 0; y < WN; y++) for (var x = 0; x < WM; x++) {
+        var id = y * WM + x, hc = hh[id];
+        var lap = (x > 0 ? hh[id - 1] : hc) + (x < WM - 1 ? hh[id + 1] : hc) + (y > 0 ? hh[id - WM] : hc) + (y < WN - 1 ? hh[id + WM] : hc) - 4 * hc;
+        tmp[id] = (hc + D * lap) * k;
+      }
+      for (id = 0; id < WM * WN; id++) { hh[id] = tmp[id]; if (Math.abs(hh[id]) > e) e = Math.abs(hh[id]); }
+      s.energy = e;
+      if (e > 0.04) moving = true; else { hh.fill(0); tmp.fill(0); s.energy = 0; }
+    }
+    if (moving) this.physMoving = true;
+    return moving;
+  };
+
+  // ---------- hover ----------
+  Curtain.prototype._hoverMove = function (X, Y, dx, dy) {
     if (this.reduced) return false;
     var h = this.hit(X, Y);
     if (h) {
       var vv = clamp((Y - this.fabTop) / this.fabH, 0, 1);
       var E2 = this.edgeAt(h, vv), lx = this.toLocal(h, X);
       var u = clamp((lx - this.outer) / (E2 - this.outer), 0, 1);
-      var push = clamp(dx * h.sign, -40, 40);
-      var entering = this.hover !== h;
       this.hover = h;
-      this._impulse(h, u, vv, push * 0.9 + (entering ? 7 * (push >= 0 ? 1 : -1) : 0), entering ? 6 : 2.2, entering);
+      this._impulse(h, u, vv, clamp(dx * h.sign, -40, 40) * M.wave);
       return true;
     }
     this.hover = null;
     return false;
   };
-  Curtain.prototype._impulse = function (s, u, v, amt, rad, cascade) {
+  // a brush of the hand dents a broad patch of the cloth (about 70 x 100 px); nothing is added on entering, nothing cascades
+  Curtain.prototype._impulse = function (s, u, v, amt) {
     if (!amt) return;
-    var cx = u * (WM - 1), cy = v * (WN - 1), hv = s.hv;
+    var cx = u * (WM - 1), cy = v * (WN - 1), hh = s.h, ru = 4, rv = 3;
     for (var y = 0; y < WN; y++) {
-      var dyy = (y - cy), fall = cascade ? Math.exp(-dyy * dyy / (2 * 64)) : Math.exp(-dyy * dyy / (2 * rad * rad));
-      if (fall < 0.02) continue;
+      var fy = Math.exp(-(y - cy) * (y - cy) / (2 * rv * rv)); if (fy < 0.02) continue;
       for (var x = 0; x < WM; x++) {
-        var dxx = x - cx, w = Math.exp(-dxx * dxx / (2 * rad * rad)) * fall;
-        if (w < 0.02) continue;
-        hv[y * WM + x] += amt * w * 1.7;
+        var w = Math.exp(-(x - cx) * (x - cx) / (2 * ru * ru)) * fy; if (w < 0.02) continue;
+        var id = y * WM + x; hh[id] = clamp(hh[id] + amt * w, -M.waveMax, M.waveMax);
       }
     }
     s.energy = Math.max(s.energy, 1);
     this.wake();
   };
-  Curtain.prototype.up = function () {
+
+  // ---------- hand ----------
+  Curtain.prototype._solveU = function (s, X, v) {
+    var lo = 0, hi = 1, o = oAt(s.o, v);
+    for (var n = 0; n < 22; n++) { var u = (lo + hi) / 2; if (this._pointX(s, u, v, o) < X) lo = u; else hi = u; }
+    return (lo + hi) / 2;
+  };
+  // travel that puts material point (g.u, g.v) of the untied cloth at local x; the stack limit (1) and the seam (0) bound it.
+  // The hand drives the untied shape: while the cord lets go the drawn cloth is a blend that can only lag the hand, never outrun it.
+  Curtain.prototype._solveO = function (s, g, targetX) {
+    var lo = 0, hi = 1, tie = s.tie; s.tie = 0;
+    for (var n = 0; n < 24; n++) { var mid = (lo + hi) / 2; if (this._pointX(s, g.u, g.v, mid) > targetX) lo = mid; else hi = mid; }
+    s.tie = tie; return (lo + hi) / 2;
+  };
+  Curtain.prototype.down = function (X, Y) {
+    var s = this.hit(X, Y); if (!s) return false; prepare(s);
+    this._transitionToken = (this._transitionToken || 0) + 1;
+    s.pending = null; s.tieHold = false;
+    var lx = this.toLocal(s, X), v = clamp((Y - this.fabTop) / this.fabH, 0.01, 1), u;
+    for (var i = 0; i < 5; i++) { u = this._solveU(s, lx, v); v = clamp(v + (Y - this._pointY(s, u, v)) / this.fabH, 0.01, 1); }
+    u = this._solveU(s, lx, v);
+    var row = v * (PR - 1), o = oAt(s.o, v), now = performance.now();
+    var tie = s.tie; s.tie = 0; var px = this._pointX(s, u, v, o); s.tie = tie;   // offset measured on the untied shape: no jump at the grab
+    // the held material point stays the same for the whole drag: moving the pointer up or down does not slide the grip
+    s.grab = { row: row, u: u, v: v, startX: lx, offsetX: lx - px, targetX: px, oT: o, hist: [[now, o]], lastMove: now, moved: 0 };
+    this.dragging = s; this.state = 'dragging'; if (this.opts.onState) this.opts.onState('dragging');
+    this.wake(); return true;
+  };
+  Curtain.prototype.move = function (X, Y, dx, dy) {
+    var s = this.dragging; if (!s) return this._hoverMove(X, Y, dx, dy);
+    var g = s.grab, lx = this.toLocal(s, X), now = performance.now();
+    g.targetX = lx - g.offsetX;
+    var next = this._solveO(s, g, g.targetX);
+    if (Math.abs(next - g.oT) > 1e-5) { g.lastMove = now; g.hist.push([now, next]); }
+    g.oT = next;
+    g.hist = g.hist.filter(function (p) { return now - p[0] <= M.releaseWindow; });
+    g.moved = Math.max(g.moved, Math.abs(lx - g.startX));
+    this.wake(); return true;
+  };
+  Curtain.prototype.up = function (cancelled) {
     var s = this.dragging; if (!s) return null;
-    var g = s.grab, vel = 0;
-    if (g.hist.length > 1) { var a = g.hist[0], b = g.hist[g.hist.length - 1]; if (b[0] - a[0] > 8) vel = (b[1] - a[1]) / ((b[0] - a[0]) / 1000); }
-    var o = (s.o[0] + s.o[PR >> 1] + g.oT) / 3;
-    var wasOpen = s.target === 1;
+    var g = s.grab, now = performance.now(), vel = 0;
+    var hist = g.hist.filter(function (p) { return now - p[0] <= M.releaseWindow; });
+    if (now - g.lastMove <= M.staleVelocity && hist.length > 1) {
+      var a = hist[0], b = hist[hist.length - 1];
+      if (b[0] - a[0] > 8) vel = (b[1] - a[1]) / ((b[0] - a[0]) / 1000);
+    }
+    var row = clamp(Math.round(g.row), 0, PR - 1), o = (s.o[0] + s.o[row] + g.oT) / 3, wasOpen = s.target === 1;
+    var fling = g.moved >= M.flingFrac * this._travel(row);
+    var openIt = cancelled ? wasOpen : (wasOpen ? !(o < 0.62 || (fling && vel < -1.4)) : (o > M.openFraction || (fling && vel > M.flingSpeed && o > 0.06)));
     s.grab = null; this.dragging = null;
-    var openIt;
-    if (wasOpen) openIt = !(o < 0.62 || vel < -1.4);
-    else openIt = o > 0.3 || (vel > 1.1 && o > 0.06);
-    if (openIt) { if (!wasOpen || this.state !== 'open') this.open(s === this.L ? 'L' : 'R'); else { s.target = 1; this.wake(); } }
+    if (openIt) this.open(s === this.L ? 'L' : 'R');
     else if (wasOpen) this.close();
-    else { s.target = 0; this.state = 'closed'; this.wake(); if (this.opts.onState) this.opts.onState('closed'); }
+    else { this._aim(s, 0); this.state = 'closed'; this.wake(); if (this.opts.onState) this.opts.onState('closed'); }
     return openIt;
+  };
+
+  // ---------- public controls ----------
+  Curtain.prototype._aim = function (s, v) {
+    prepare(s); s.tieHold = false;
+    if (v === 0 && s.tie > 0.12) s.pending = 0; else { s.pending = null; s.target = v; }
+  };
+  Curtain.prototype.open = function (first) {
+    if (this.reduced) { this.setOpen(1); return; }
+    var self = this, a = first === 'R' ? this.R : this.L, b = a === this.L ? this.R : this.L;
+    var token = this._transitionToken = (this._transitionToken || 0) + 1;
+    this.state = 'opening'; if (this.opts.onState) this.opts.onState('opening');
+    this._aim(a, 1); this.wake();
+    setTimeout(function () { if (self._transitionToken !== token) return; self._aim(b, 1); self.wake(); }, 120);
+  };
+  Curtain.prototype.close = function () {
+    if (this.reduced) { this.setOpen(0); return; }
+    var self = this, token = this._transitionToken = (this._transitionToken || 0) + 1;
+    this.state = 'closing'; if (this.opts.onState) this.opts.onState('closing');
+    this._aim(this.L, 0); this.wake();
+    setTimeout(function () { if (self._transitionToken !== token) return; self._aim(self.R, 0); self.wake(); }, 100);
+  };
+  Curtain.prototype.setOpen = function (v) {
+    this._transitionToken = (this._transitionToken || 0) + 1; this.dragging = null;
+    var self = this;
+    this.sides.forEach(function (s) {
+      prepare(s); s.target = v; s.pending = null; s.o.fill(v); s.ov.fill(0); s.grab = null;
+      s.tieHold = v === 1; s.tie = self._tieGoal(s); s.tieRate = 0;
+      s.h.fill(0); s.hv.fill(0); s.energy = 0;
+    });
+    this.state = v ? 'open' : 'closed'; this.draw(); this._report(); if (this.opts.onState) this.opts.onState(this.state);
   };
 
   window.Curtain = Curtain;

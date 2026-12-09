@@ -224,7 +224,9 @@
     lastO = o;
     var b0 = base(), it = $('introTitle');
     var rx = b0.tx + 500 * s0, ry = b0.ty + 40 * s0, rsc = s0;
-    var csc = Math.min(660, vw * 0.47) / 440, cx = vw / 2 - 220 * csc, cy = vh * 0.17;
+    var csc = Math.min(660, vw * 0.47) / 440, cx = vw / 2 - 220 * csc, cy = vh * 0.22;
+    // the invitation reads as the caption of the hanging title: a fixed gap under the title as it hangs on the closed curtain
+    $('invite').style.top = Math.round(cy + it.offsetHeight * csc + 56) + 'px';
     var t = reduced ? (o > 0.5 ? 1 : 0) : smooth(0.03, 0.8, o);
     var x = cx + (rx - cx) * t, y = cy + (ry - cy) * t, sc = csc + (rsc - csc) * t;
     it.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
@@ -243,6 +245,7 @@
   window.DAMASK = 'img/wall/bdamask.webp';
   curtain = new window.Curtain($('rcloth'), $('rrod'), {
     reduced: reduced,
+    tieback: true,                                   // fully open, each curtain is tied back with a cord into the tall arch
     onProgress: function (o) {
       placeIntro(o);
       var k = 1 - smooth(0.012, 0.11, o);
@@ -324,8 +327,13 @@
     if (pan) { if (pan.moved > 5) suppressClick = true; pan = null; room.classList.remove('panning'); }
   }
   addEventListener('pointerup', up);
-  addEventListener('pointercancel', up);
-  addEventListener('blur', up);
+  // a cancelled pointer or a lost window lets the curtain fall back to where it was: it never confirms an entrance
+  function cancel() {
+    if (curtain.dragging) { curtain.up(true); body.classList.remove('grabbing'); }
+    if (pan) { pan = null; room.classList.remove('panning'); }
+  }
+  addEventListener('pointercancel', cancel);
+  addEventListener('blur', cancel);
   document.addEventListener('mouseleave', function () { setCloth(false); });
   room.addEventListener('click', function (e) {
     if (suppressClick) { suppressClick = false; e.stopPropagation(); e.preventDefault(); return; }
