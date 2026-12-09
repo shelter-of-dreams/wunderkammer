@@ -135,7 +135,7 @@
       '<div class="pg" data-pg="room" hidden><div class="links" id="roomLinks"><button type="button" data-do="again">Draw the curtains again</button></div>' +
         '<p class="note">The papers are Cooper Hewitt wallpapers (CC0), drawn to the cabinet’s scale. Your choices are kept in this browser.</p></div>' +
     '</div>');
-  [room, el('canvas', { id: 'rcloth', 'aria-hidden': 'true' }), el('div', { id: 'topshade', 'aria-hidden': 'true' }), el('canvas', { id: 'rrod', 'aria-hidden': 'true' }), intro, footL, footR, scrim, panel].forEach(function (n) { body.appendChild(n); });
+  [room, el('div', { id: 'rceil', 'aria-hidden': 'true' }), el('canvas', { id: 'rcloth', 'aria-hidden': 'true' }), el('div', { id: 'topshade', 'aria-hidden': 'true' }), el('canvas', { id: 'rrod', 'aria-hidden': 'true' }), intro, footL, footR, scrim, panel].forEach(function (n) { body.appendChild(n); });
   // the page's own card, drawer tray and placing note float above the room
   ['card', 'tray', 'placenote'].forEach(function (id) { var n = $(id); if (n) body.appendChild(n); });
   // the about page takes the two paragraphs of the introduction and the credits; the room page takes the settings table
@@ -173,11 +173,18 @@
     apply();
     if (curtain) {
       curtain.resize();
-      var b0 = base();   // the tied-back arch is drawn to the room: its top near the title, the cord low beside the wall objects
-      curtain.setTieShape({ x0: b0.tx + ARCH.x0 * s0, xt: b0.tx + ARCH.xt * s0, xb: b0.tx + ARCH.xb * s0, pouf: ARCH.xt * 0.5 * s0, cord: ARCH.cord * s0 });
-      var g = curtain.gather;
-      footL.style.left = (g * 1.32 + 22) + 'px'; footR.style.right = (g * 1.32 + 22) + 'px';
-      $('card').style.right = (g * 1.1 + 26) + 'px';
+      // the curtains hang in the room's own units (frame), so the tied-back arch is given in room units too:
+      // its top near the title, the cord low beside the wall objects
+      curtain.setTieShape({ x0: ARCH.x0, xt: ARCH.xt, xb: ARCH.xb, pouf: ARCH.xt * 0.5, cord: ARCH.cord });
+      var b0 = base(), g = curtain.gather * s0;
+      // the lintel runs the full width of the window, and above a short room it closes off the top (the cords end at it)
+      var lt = function (f) { return (b0.ty + f * 34 * s0).toFixed(1) + 'px'; };
+      $('rceil').style.height = lt(1);
+      $('rceil').style.background = 'linear-gradient(180deg,#120c08 ' + lt(0) + ',#21170f ' + lt(0.62) + ',#4a3626 ' + lt(0.70) +
+        ',#2a1d13 ' + lt(0.78) + ',#18100a ' + lt(0.9) + ',#0e0905 ' + lt(1) + ')';
+      $('rceil').style.boxShadow = '0 ' + (6 * s0).toFixed(1) + 'px ' + (8 * s0).toFixed(1) + 'px rgba(10,6,3,.4)';
+      footL.style.left = (b0.tx + g * 1.32 + 22) + 'px'; footR.style.right = (b0.tx + g * 1.32 + 22) + 'px';
+      $('card').style.right = (b0.tx + g * 1.1 + 26) + 'px';
     }
     placeIntro(lastO);
   }
@@ -230,7 +237,7 @@
     var t = reduced ? (o > 0.5 ? 1 : 0) : smooth(0.03, 0.8, o);
     var x = cx + (rx - cx) * t, y = cy + (ry - cy) * t, sc = csc + (rsc - csc) * t;
     it.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
-    var hang = (y + 14 * sc - 20) / sc;
+    var hang = (y + 14 * sc - (b0.ty + 20 * s0)) / sc;   // the cords end at the rod, which hangs with the room
     it.querySelectorAll('.cord').forEach(function (c) { c.style.top = (-hang + 14) + 'px'; c.style.height = hang + 'px'; });
   }
   function setRoom(on) {
@@ -245,6 +252,7 @@
   window.DAMASK = 'img/wall/bdamask.webp';
   curtain = new window.Curtain($('rcloth'), $('rrod'), {
     reduced: reduced,
+    frame: function () { var b = base(); return { x: b.tx, y: b.ty, w: DW, h: DH, s: s0 }; },   // one room's worth of curtain at any window size
     tieback: true,                                   // fully open, each curtain is tied back with a cord into the tall arch
     onProgress: function (o) {
       placeIntro(o);
@@ -419,7 +427,7 @@
     $('pKick').textContent = PAGES[a][0]; $('pTitle').textContent = PAGES[a][1];
     panel.querySelectorAll('.pg').forEach(function (p) { p.hidden = p.dataset.pg !== a; });
     $('pBody').scrollTop = 0;
-    var g = curtain.gather * 1.1, w = Math.min(420, vw - 2 * g - 48);
+    var g = base().tx + curtain.gather * 1.1 * s0, w =Math.min(420, vw - 2 * g - 48);
     panel.style.width = w + 'px';
     panel.hidden = false; scrim.hidden = false;
     var r = btn.getBoundingClientRect(), leftSide = r.left + r.width / 2 < vw / 2;

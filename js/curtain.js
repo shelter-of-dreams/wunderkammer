@@ -218,9 +218,15 @@
   // ---------- geometry ----------
   Curtain.prototype.resize = function () {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var W = window.innerWidth, H = window.innerHeight;
-    this.W = W; this.H = H; this.dpr = dpr;
-    [this.c, this.rc].forEach(function (cv) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; });
+    // The curtains are an object of fixed size: the room may give a frame (left, top, width and height in its own units, and
+    // the scale of those units on screen), and everything here is laid out in those units. Without a frame they fill the window.
+    var f = this.opts.frame ? this.opts.frame() : { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight, s: 1 };
+    var W = f.w, H = f.h, k = f.s;
+    this.W = W; this.H = H; this.k = k; this.fx = f.x; this.fy = f.y; this.dpr = dpr * k;
+    [this.c, this.rc].forEach(function (cv) {
+      cv.width = Math.round(W * k * dpr); cv.height = Math.round(H * k * dpr);
+      cv.style.width = (W * k) + 'px'; cv.style.height = (H * k) + 'px'; cv.style.left = f.x + 'px'; cv.style.top = f.y + 'px';
+    });
     this.rodY = 19;
     this.fabTop = 33;
     this.bottom = H + 2;
@@ -444,7 +450,11 @@
 
 
   // which cloth is under a screen point
-  Curtain.prototype.hit = function (X, Y) {
+  // pointer positions arrive in window pixels; the cloth works in frame units
+  Curtain.prototype._ux = function (X) { return (X - (this.fx || 0)) / (this.k || 1); };
+  Curtain.prototype._uy = function (Y) { return (Y - (this.fy || 0)) / (this.k || 1); };
+  Curtain.prototype.hit = function (X, Y) { return this._hit(this._ux(X), this._uy(Y)); };
+  Curtain.prototype._hit = function (X, Y) {
     if (Y < this.fabTop - 14) return null;
     var v = clamp((Y - this.fabTop) / this.fabH, 0, 1);
     // right cloth is drawn on top at the seam
@@ -698,7 +708,7 @@
   // ---------- hover ----------
   Curtain.prototype._hoverMove = function (X, Y, dx, dy) {
     if (this.reduced) return false;
-    var h = this.hit(X, Y);
+    var h = this._hit(X, Y);
     if (h) {
       var vv = clamp((Y - this.fabTop) / this.fabH, 0, 1);
       var E2 = this.edgeAt(h, vv), lx = this.toLocal(h, X);
@@ -739,7 +749,8 @@
     s.tie = tie; return (lo + hi) / 2;
   };
   Curtain.prototype.down = function (X, Y) {
-    var s = this.hit(X, Y); if (!s) return false; prepare(s);
+    X = this._ux(X); Y = this._uy(Y);
+    var s = this._hit(X, Y); if (!s) return false; prepare(s);
     this._transitionToken = (this._transitionToken || 0) + 1;
     s.pending = null; s.tieHold = false;
     var lx = this.toLocal(s, X), v = clamp((Y - this.fabTop) / this.fabH, 0.01, 1), u;
@@ -753,6 +764,7 @@
     this.wake(); return true;
   };
   Curtain.prototype.move = function (X, Y, dx, dy) {
+    var k = this.k || 1; X = this._ux(X); Y = this._uy(Y); dx = (dx || 0) / k; dy = (dy || 0) / k;
     var s = this.dragging; if (!s) return this._hoverMove(X, Y, dx, dy);
     var g = s.grab, lx = this.toLocal(s, X), now = performance.now();
     g.targetX = lx - g.offsetX;

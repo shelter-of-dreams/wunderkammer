@@ -74,6 +74,7 @@ html.roommode #bZoom{display:none}
 /* ---------- curtain layers ---------- */
 #rcloth,#rrod{position:fixed;inset:0;pointer-events:none}
 #rcloth{z-index:10}
+#rceil{position:fixed;left:0;right:0;top:0;z-index:9;pointer-events:none;background:#120c08}
 #rrod{z-index:12}
 #topshade{position:fixed;left:0;right:0;top:0;height:120px;z-index:9;pointer-events:none;background:linear-gradient(180deg,rgba(20,14,8,.26),rgba(20,14,8,0))}
 
