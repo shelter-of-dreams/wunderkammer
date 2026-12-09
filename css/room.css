@@ -1,0 +1,150 @@
+/* The collector's room (wide screens with a mouse): the real cabinet stands in a room behind a pair of curtains.
+   Everything here applies only under html.roommode, which a small script in <head> sets; phones and touch keep the page as it was. */
+html.roommode,html.roommode body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.roommode body{background:#14100c}
+html.roommode body::after{display:none}
+html.roommode main,html.roommode #foot,html.roommode #dado{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- the room (one 1440 x 900 picture, scaled to the window, zoomed and moved as a whole) ---------- */
+#room{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:default;color:#211a13}
+#room.can-pan{cursor:grab}
+#room.panning,#room.panning *{cursor:grabbing!important}
+#world{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0}
+.rwall{position:absolute;left:-1600px;top:-1300px;width:4640px;height:2116px}
+html[data-wall="sage"] .rwall{background-attachment:scroll;background-position:1600px 1300px,0 0,0 0,0 0,0 0}
+.rwall::after{content:"";position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(180deg,transparent 1930px,rgba(30,24,14,.16) 2116px),
+  radial-gradient(ellipse 1300px 980px at 2200px 1520px,transparent 55%,rgba(28,22,12,.20) 100%)}
+.rskirt{position:absolute;left:-1600px;width:4640px;top:816px;height:36px;
+  background:linear-gradient(180deg,#1b120c 0,#4a3526 2px,#2a1c13 5px,#1d140e 9px,#2b1e15 10px,#24180f 30px,#140d08 36px)}
+.rfloor{position:absolute;left:-1600px;width:4640px;top:852px;height:1100px;
+  background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 14px),
+  repeating-linear-gradient(180deg,rgba(255,230,190,.05) 0 1px,transparent 1px 9px),
+  linear-gradient(180deg,#2c1f15,#1e150e 40px,#150e09)}
+
+/* the title scroll hangs from the rod on two cords */
+#rtitle{position:absolute;left:500px;top:40px;width:440px}
+html.roommode #rtitle .title svg,.intro-title svg{width:100%;height:auto;display:block;margin:0;overflow:visible}
+.cord{position:absolute;top:-460px;width:1.5px;height:476px;background:linear-gradient(90deg,#3a2a1a,#7b6343 60%,#2b1f14)}
+.cord.l{left:62px}.cord.r{right:62px}
+
+/* the real cabinet, standing on the floor */
+#rcab{position:absolute;left:425px;bottom:38px;width:590px}
+html.roommode .cab{max-width:none;width:100%;touch-action:none;filter:drop-shadow(0 18px 18px rgba(20,14,8,.22))}
+html.roommode body.zoomed .cab{filter:none}
+html.roommode .cabview{position:relative}
+html.roommode body.zoomed .cabview{position:relative;top:-130px;box-shadow:0 0 0 1px rgba(20,14,8,.3),0 20px 40px rgba(20,14,8,.35);background:var(--w2,#c1c6a4)}
+html.roommode #bZoom{display:none}
+
+/* ---------- wall objects ---------- */
+.obj{all:unset;position:absolute;cursor:pointer;display:block;-webkit-tap-highlight-color:transparent}
+.obj .art{display:block;position:relative;transform-origin:50% 0;transition:transform .55s cubic-bezier(.25,.8,.25,1),filter .4s;filter:drop-shadow(2px 6px 5px rgba(25,18,10,.35))}
+.obj:hover .art,.obj:focus-visible .art{transform:rotate(-1.4deg) translateY(-2px);filter:drop-shadow(4px 11px 9px rgba(25,18,10,.40))}
+.obj:focus-visible{outline:none}
+.obj:focus-visible .art{outline:1.5px dashed rgba(33,26,19,.7);outline-offset:7px}
+.obj .tag{position:absolute;left:50%;top:calc(100% + 12px);transform:translate(-50%,-4px);opacity:0;white-space:nowrap;pointer-events:none;z-index:2;
+  font:14px/1 "Fell SC",Georgia,serif;letter-spacing:.08em;color:#2a2119;background:#e9dfc6;padding:6px 10px 5px;
+  box-shadow:0 0 0 1px #6f6656,0 0 0 3px #e9dfc6,0 0 0 4px #6f6656,1px 3px 6px rgba(20,14,8,.25);transition:opacity .25s,transform .35s cubic-bezier(.25,.8,.25,1)}
+.obj:hover .tag,.obj:focus-visible .tag{opacity:1;transform:translate(-50%,0)}
+.obj img{display:block;-webkit-user-drag:none;user-select:none}
+.nail{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#b39a6a,#4b3a22 60%,#1d150b);box-shadow:1px 2px 2px rgba(20,14,8,.4)}
+.hang{position:absolute;pointer-events:none;overflow:visible}
+
+#oAbout{left:252px;top:292px;width:156px;height:204px}
+#oHow{left:166px;top:548px;width:104px;height:132px}
+#oHow .art{transform-origin:50% 4px}
+#oLoupe{left:292px;top:540px;width:96px;height:150px}
+#oLoupe .art img{position:absolute;width:118px;left:-11px;top:22px;transform:rotate(166deg);transform-origin:50% 40%}
+#oLoupe.lifted .art{opacity:0;transform:translateY(-14px)}
+#oRoom{left:1040px;top:332px;width:186px;height:152px}
+#oKey{left:1098px;top:530px;width:46px;height:140px}
+#oKey .art img{position:absolute;width:132px;left:-43px;top:52px;transform:rotate(-85deg)}
+#oBrush{left:1166px;top:512px;width:84px;height:170px}
+#oBrush .art img{position:absolute;width:150px;left:-33px;top:58px;transform:rotate(-119deg)}
+#oSeal{left:1132px;top:706px;width:84px;height:58px}
+#oSeal .art{transform-origin:50% 100%}
+#oSeal:hover .art,#oSeal:focus-visible .art{transform:translateY(-3px) rotate(-2deg)}
+#oBell{left:1290px;top:-420px;width:40px;height:1115px}
+#oBell:hover .art,#oBell:focus-visible .art{transform:none;animation:rswing 1.6s cubic-bezier(.3,.6,.3,1) 1}
+#oBell .tag{top:auto;bottom:-34px;left:-30px}
+.rshelf{position:absolute;left:1092px;top:762px;width:170px;height:46px;pointer-events:none}
+@keyframes rswing{0%{transform:rotate(0)}18%{transform:rotate(1.1deg)}42%{transform:rotate(-.7deg)}66%{transform:rotate(.35deg)}84%{transform:rotate(-.12deg)}100%{transform:rotate(0)}}
+
+/* ---------- curtain layers ---------- */
+#rcloth,#rrod{position:fixed;inset:0;pointer-events:none}
+#rcloth{z-index:10}
+#rceil{position:fixed;left:0;right:0;top:0;z-index:9;pointer-events:none;background:#120c08}
+#rrod{z-index:12}
+#topshade{position:fixed;left:0;right:0;top:0;height:120px;z-index:9;pointer-events:none;background:linear-gradient(180deg,rgba(20,14,8,.26),rgba(20,14,8,0))}
+
+/* ---------- the entrance ---------- */
+#intro{position:fixed;inset:0;z-index:20;pointer-events:none;transition:opacity .3s}
+#intro[hidden]{display:block;opacity:0;visibility:hidden}
+.intro-title{position:absolute;left:0;top:0;width:440px;margin:0;transform-origin:0 0}
+.invite{position:absolute;left:50%;top:57%;transform:translate(-50%,0);text-align:center;color:#efe5cc;transition:opacity .35s}
+.invite p{margin:0;font:italic 25px/1.3 "Fell",Georgia,serif;letter-spacing:.01em;text-shadow:0 1px 2px rgba(0,0,0,.65),0 0 18px rgba(0,0,0,.35)}
+.invite .fleuron{display:block;margin:12px auto 14px;width:120px;height:12px;opacity:.75}
+.enter{all:unset;cursor:pointer;pointer-events:auto;font:italic 17px/1.2 "Fell",Georgia,serif;color:#efe5cc;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:rgba(239,229,204,.55);text-shadow:0 1px 2px rgba(0,0,0,.7);padding:6px 4px}
+.enter:hover{text-decoration-color:#efe5cc}
+.enter:focus-visible{outline:1.5px dashed #efe5cc;outline-offset:4px}
+
+/* ---------- foot of the room ---------- */
+.rfoot{position:fixed;bottom:9px;z-index:15;display:flex;gap:18px;align-items:baseline;transition:opacity .3s;font:italic 15px/1 "Fell",Georgia,serif}
+.rfoot[hidden]{display:flex;opacity:0;visibility:hidden}
+.rfoot button{all:unset;cursor:pointer;color:#e7dcc0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(231,220,192,.45);padding:3px 2px;text-shadow:0 1px 2px rgba(0,0,0,.6);font:italic 15px/1 "Fell",Georgia,serif;border:0}
+.rfoot button:hover{text-decoration-color:#e7dcc0}
+.rfoot button:focus-visible{outline:1.5px dashed #e7dcc0;outline-offset:3px}
+.rfoot button[disabled]{opacity:.4;cursor:default;text-decoration:none}
+.rfoot .zl{color:rgba(231,220,192,.6);font:13px/1 "Fell SC",Georgia,serif;letter-spacing:.08em;min-width:34px}
+
+/* ---------- pages that come off the wall ---------- */
+#rscrim{position:fixed;inset:0;z-index:30;background:rgba(18,13,8,.30);opacity:0;transition:opacity .35s}
+#rscrim.on{opacity:1}
+#rscrim[hidden]{display:none}
+.rpanel{position:fixed;z-index:31;width:400px;max-height:min(84vh,690px);display:flex;flex-direction:column;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .42  0 0 0 0 .36  0 0 0 0 .26  0 0 0 .24 -.12'/%3E%3C/filter%3E%3Crect width='640' height='640' filter='url(%23m)'/%3E%3C/svg%3E"),var(--paper);
+  color:#1d1a16;border-radius:2px;box-shadow:0 0 0 1px #7c7468,0 0 0 5px var(--paper),0 0 0 6px #7c7468,4px 14px 30px rgba(15,10,5,.38)}
+.rpanel[hidden]{display:none}
+.rpanel .ph{padding:18px 22px 4px;text-align:center;position:relative}
+.rpanel .kick{font:13px/1 "Fell SC",Georgia,serif;letter-spacing:.12em;color:#5b5348}
+.rpanel h2{margin:8px 0 2px;font:400 25px/1.15 "Fell SC",Georgia,serif;letter-spacing:.04em}
+.rpanel .x{all:unset;position:absolute;right:12px;top:10px;cursor:pointer;font:italic 15px "Fell",Georgia,serif;color:#4a4238;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(74,66,56,.45);padding:4px}
+.rpanel .x:focus-visible{outline:1.5px dashed #2a2119;outline-offset:2px}
+.rpanel .rule{height:5px;margin:10px 22px 0;border-top:1px solid #7c7468;border-bottom:1px solid #7c7468}
+.rpanel .pb{overflow:auto;overscroll-behavior:contain;padding:14px 26px 22px;font-size:16px;line-height:1.55;scrollbar-width:thin;scrollbar-color:#9a907f transparent}
+.rpanel .pb p{margin:0 0 11px}
+.rpanel .pb .lede{color:inherit;font-size:16px;max-width:none;margin:0 0 11px}
+.rpanel .pb .lede2{font-style:italic;color:#4a4238}
+.rpanel .pg[hidden]{display:none}
+.rpanel ol.dir{list-style:none;padding:0;margin:0}
+.rpanel ol.dir li{display:grid;grid-template-columns:34px 1fr;margin:0 0 10px}
+.rpanel ol.dir li b{font:italic 400 16px "Fell",Georgia,serif;color:#6b5f4f}
+.rpanel .lead{display:flex;align-items:baseline;gap:6px;margin:0 0 4px;font-size:15.5px}
+.rpanel .lead span:first-child{font-family:"Fell SC";letter-spacing:.05em;color:#4a4238}
+.rpanel .lead i{flex:1;border-bottom:1px dotted #8c8273;transform:translateY(-4px)}
+.rpanel .note{font-size:13.5px;color:#5b5348;font-style:italic;margin-top:14px;border-top:1px solid #b5ab99;padding-top:10px}
+.rpanel .src{font-size:12.5px;line-height:1.5;color:#5b5348;margin-top:14px;border-top:1px solid #b5ab99;padding-top:10px}
+.rpanel .src a{color:#6b201c}
+.rpanel .keys kbd{font:13px "Fell SC",Georgia,serif;letter-spacing:.05em;border-bottom:1px solid #8c8273;padding:0 2px}
+/* the site's own room settings, moved onto the page */
+html.roommode .rpanel .room{margin:2px 0 0;--ink:#1d1a16;--mute:#4a4238}
+html.roommode .rpanel .room #viewRow{display:none}
+.rpanel .links{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:16px;border-top:1px solid #b5ab99;padding-top:12px}
+.rpanel .links button{all:unset;cursor:pointer;font:italic 16px "Fell",Georgia,serif;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(29,26,22,.4);padding:2px}
+.rpanel .links button:hover{text-decoration-color:#1d1a16}
+.rpanel .links button:focus-visible{outline:1.5px dashed #2a2119;outline-offset:3px}
+
+/* the catalogue card for an object: the site's own card, set as a page beside the cabinet */
+html.roommode aside#card{position:fixed;z-index:32;top:50%;transform:translateY(-50%);width:380px;max-height:min(86vh,720px);overflow:auto;overscroll-behavior:contain;margin:0!important;scrollbar-width:thin;
+  box-shadow:0 0 0 1px #7c7468,0 0 0 5px var(--paper),0 0 0 6px #7c7468,4px 14px 30px rgba(15,10,5,.38)}
+html.roommode aside#card:not(.has){display:none}
+html.roommode .tray{z-index:33}
+html.roommode .placenote{z-index:45}
+
+@media (prefers-reduced-motion: reduce){
+  .obj .art,.obj .tag,#rscrim,.invite,#intro,.rfoot{transition-duration:.01s!important}
+  #oBell:hover .art,#oBell:focus-visible .art{animation:none}
+}
+body.over-cloth,body.over-cloth *{cursor:grab!important}
+body.grabbing,body.grabbing *{cursor:grabbing!important}
