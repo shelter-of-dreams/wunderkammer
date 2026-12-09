@@ -372,16 +372,23 @@
     var self = this, tv = (Curtain.PHYSICS && Curtain.PHYSICS.tieV) || 0.6, y = this.fabTop + tv * this.fabH;
     this.sides.forEach(function (s) {
       var a = clamp(s.tie || 0, 0, 1); if (a < 0.02) return;
-      var d = s.sign, Xw = self.toScreen(s, -4), Xe = self.toScreen(s, self.edgeAt(s, tv) + 5);
+      // the cord shows only round the front of the gathered waist: it comes out from between the folds a short way in from the
+      // leading edge (the room sets that length, t.cord); without it, it runs from the wall hook at the window edge
+      var eL = self.edgeAt(s, tv) + 5, span = self.tieShape && self.tieShape.cord ? self.tieShape.cord : eL + 4;
+      var tucked = eL - span > -4, d = s.sign, Xw = self.toScreen(s, Math.max(-4, eL - span)), Xe = self.toScreen(s, eL);
       var Xc = Xw + (Xe - Xw) * Math.min(1, a * 1.15);
       x.save(); x.globalAlpha = Math.min(1, a * 1.6); x.lineCap = 'round';
-      x.strokeStyle = 'rgba(12,8,4,.35)'; x.lineWidth = 8;
+      function fade(c0, c1) {        // tucked in, the cord darkens into the fold it comes out of
+        if (!tucked) return c1;
+        var gr = x.createLinearGradient(Xw, 0, Xw + 22 * d, 0); gr.addColorStop(0, c0); gr.addColorStop(1, c1); return gr;
+      }
+      x.strokeStyle = fade('rgba(12,8,4,0)', 'rgba(12,8,4,.35)'); x.lineWidth = 8;
       x.beginPath(); x.moveTo(Xw, y + 3); x.quadraticCurveTo((Xw + Xc) / 2, y + 10, Xc, y + 4); x.stroke();
-      x.strokeStyle = '#26301f'; x.lineWidth = 6.5;
+      x.strokeStyle = fade('rgba(14,16,10,.9)', '#26301f'); x.lineWidth = 6.5;
       x.beginPath(); x.moveTo(Xw, y); x.quadraticCurveTo((Xw + Xc) / 2, y + 7, Xc, y + 1); x.stroke();
       var n = Math.max(2, Math.floor(Math.abs(Xc - Xw) / 5)), i;
       x.strokeStyle = 'rgba(150,132,84,.55)'; x.lineWidth = 1.1;
-      for (i = 0; i < n; i++) {
+      for (i = tucked ? Math.ceil(n * 0.2) : 0; i < n; i++) {
         var t = (i + 0.5) / n, px = Xw + (Xc - Xw) * t, py = y + 14 * t * (1 - t) + t;
         x.beginPath(); x.moveTo(px - 1.6 * d, py - 2.6); x.lineTo(px + 1.6 * d, py + 2.6); x.stroke();
       }

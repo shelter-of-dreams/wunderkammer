@@ -10,7 +10,7 @@
   var reduced = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || qs.has('reduced');
   var KEY = 'curio-room-entered';
   var DW = 1440, DH = 900, ZMAX = 4;
-  var ARCH = { x0: 360, xt: 66, xb: 96 };   // tied-back curtain edge in room units: under the rod, at the cord, at the floor
+  var ARCH = { x0: 360, xt: 66, xb: 96, cord: 120 };   // tied-back curtain edge in room units: under the rod, at the cord, at the floor
   if (qs.has('fresh')) { try { localStorage.removeItem(KEY); } catch (e) {} }
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -174,7 +174,7 @@
     if (curtain) {
       curtain.resize();
       var b0 = base();   // the tied-back arch is drawn to the room: its top near the title, the cord low beside the wall objects
-      curtain.setTieShape({ x0: b0.tx + ARCH.x0 * s0, xt: b0.tx + ARCH.xt * s0, xb: b0.tx + ARCH.xb * s0, pouf: ARCH.xt * 0.5 * s0 });
+      curtain.setTieShape({ x0: b0.tx + ARCH.x0 * s0, xt: b0.tx + ARCH.xt * s0, xb: b0.tx + ARCH.xb * s0, pouf: ARCH.xt * 0.5 * s0, cord: ARCH.cord * s0 });
       var g = curtain.gather;
       footL.style.left = (g * 1.32 + 22) + 'px'; footR.style.right = (g * 1.32 + 22) + 'px';
       $('card').style.right = (g * 1.1 + 26) + 'px';
