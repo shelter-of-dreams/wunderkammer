@@ -374,18 +374,31 @@
     x.fillStyle = lg; x.fillRect(0, 0, W, 34);
     var sh = x.createLinearGradient(0, 34, 0, 44); sh.addColorStop(0, 'rgba(10,6,3,.45)'); sh.addColorStop(1, 'rgba(10,6,3,0)');
     x.fillStyle = sh; x.fillRect(0, 34, W, 10);
-    // rings and their hooks, behind the front of the pole
+    // rings: each hangs round the pole with its inner top resting on it. The far half is drawn before the pole and the
+    // near half after, so the pole passes through the ring. Seen from the middle of the room, a ring's near side faces the centre.
+    var rings = [];
     this.sides.forEach(function (s) {
       for (var k = 0; k < K; k++) {
         var u = (k + 0.25) / K, f = u * (COLS - 1), j = Math.min(COLS - 2, Math.floor(f)), t = f - j;
-        var lx = lerp(s.topX[j], s.topX[j + 1], t), X = self.toScreen(s, lx);
-        x.strokeStyle = 'rgba(30,22,12,.8)'; x.lineWidth = 1.2;
-        x.beginPath(); x.moveTo(X, y + 8); x.lineTo(X, self.fabTop + 3); x.stroke();
-        x.lineWidth = 2.4; x.strokeStyle = '#4a3a20';
-        x.beginPath(); x.ellipse(X, y, 5.2, 10, 0, 0, Math.PI * 2); x.stroke();
-        x.lineWidth = 1; x.strokeStyle = 'rgba(196,168,104,.55)';
-        x.beginPath(); x.ellipse(X - 0.6, y, 5.2, 10, 0, Math.PI * 0.75, Math.PI * 1.35); x.stroke();
+        rings.push(self.toScreen(s, lerp(s.topX[j], s.topX[j + 1], t)));
       }
+    });
+    var rrx = 5.2, rry = 9.5, rcy = y - 6 + rry - 1.3;
+    function ringArc(X, near) {
+      var d = X < W / 2 ? 1 : -1, toward = near ? d : -d;           // +1: the arc on the ring's right-hand side
+      var a0 = toward > 0 ? -Math.PI / 2 : Math.PI / 2, a1 = a0 + Math.PI;
+      x.lineWidth = 2.6; x.strokeStyle = near ? '#6a5430' : '#4a3a20';
+      x.beginPath(); x.ellipse(X, rcy, rrx, rry, 0, a0, a1); x.stroke();
+      if (near) {
+        x.lineWidth = 0.9; x.strokeStyle = 'rgba(206,178,112,.6)';
+        x.beginPath(); x.ellipse(X - d * 0.4, rcy, rrx, rry, 0, a0 + 0.5, a0 + 1.4); x.stroke();
+      }
+    }
+    rings.forEach(function (X) {
+      x.strokeStyle = 'rgba(30,22,12,.8)'; x.lineWidth = 1.2;      // the eye below the ring and the hook down into the heading
+      x.beginPath(); x.moveTo(X, rcy + rry); x.lineTo(X, self.fabTop + 3); x.stroke();
+      x.fillStyle = '#4a3a20'; x.beginPath(); x.arc(X, rcy + rry + 1.4, 1.7, 0, Math.PI * 2); x.fill();
+      ringArc(X, false);
     });
     this._drawTies(x);
     // pole: dark walnut, turned finials at both ends, small brackets
@@ -403,6 +416,7 @@
       x.beginPath(); x.ellipse(cx - d * 11, y, 3.5, 8, 0, 0, Math.PI * 2); x.fill();
       x.beginPath(); x.ellipse(cx + d * 5, y - 12, 4, 3, 0, 0, Math.PI * 2); x.fill();
     });
+    rings.forEach(function (X) { ringArc(X, true); });
   };
 
   // the tieback: a twisted cord from a hook in the wall, round the gathered cloth, with a tassel hanging in front
