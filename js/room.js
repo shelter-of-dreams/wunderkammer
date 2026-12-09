@@ -174,7 +174,7 @@
     if (curtain) {
       curtain.resize();
       var b0 = base();   // the tied-back arch is drawn to the room: its top near the title, the cord low beside the wall objects
-      curtain.setTieShape({ x0: b0.tx + ARCH.x0 * s0, xt: b0.tx + ARCH.xt * s0, xb: b0.tx + ARCH.xb * s0 });
+      curtain.setTieShape({ x0: b0.tx + ARCH.x0 * s0, xt: b0.tx + ARCH.xt * s0, xb: b0.tx + ARCH.xb * s0, pouf: ARCH.xt * 0.5 * s0 });
       var g = curtain.gather;
       footL.style.left = (g * 1.32 + 22) + 'px'; footR.style.right = (g * 1.32 + 22) + 'px';
       $('card').style.right = (g * 1.1 + 26) + 'px';

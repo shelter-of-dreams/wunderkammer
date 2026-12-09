@@ -527,7 +527,8 @@
     if (t) {
       // the room's tall arch: from near the middle of the rod almost straight down to the cord; the cloth droops a little
       // over the cord, then falls nearly straight to the floor (setTieShape gives the three widths so it fits the walls)
-      var vt = M.tieV, pouf = (t.xt * 0.5) * Math.exp(-Math.pow((v - (vt - 0.035)) / 0.075, 2));
+      // the droop over the cord is sized by the room (t.pouf), not by xt, which includes the margin beside the room on wide screens
+      var vt = M.tieV, pouf = (t.pouf != null ? t.pouf : t.xt * 0.5) *Math.exp(-Math.pow((v - (vt - 0.035)) / 0.075, 2));
       if (v < vt) return t.xt + (t.x0 - t.xt) * Math.pow(1 - v / vt, 0.85) + pouf;
       return t.xt + (t.xb - t.xt) * Math.pow((v - vt) / (1 - vt), 1.3) + pouf;
     }
