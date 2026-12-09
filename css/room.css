@@ -54,14 +54,14 @@ html.roommode #bZoom{display:none}
 #oAbout{left:252px;top:292px;width:156px;height:204px}
 #oHow{left:166px;top:548px;width:104px;height:132px}
 #oHow .art{transform-origin:50% 4px}
-#oLoupe{left:292px;top:540px;width:96px;height:150px}
-#oLoupe .art img{position:absolute;width:118px;left:-11px;top:22px;transform:rotate(166deg);transform-origin:50% 40%}
+#oLoupe{left:292px;top:540px;width:96px;height:98px}
+#oLoupe .art img{position:absolute;width:84px;left:6.8px;top:14px;transform:rotate(180deg)}   /* hangs straight down from its ribbon, handle up */
 #oLoupe.lifted .art{opacity:0;transform:translateY(-14px)}
 #oRoom{left:1040px;top:332px;width:186px;height:152px}
-#oKey{left:1098px;top:530px;width:46px;height:140px}
-#oKey .art img{position:absolute;width:132px;left:-43px;top:52px;transform:rotate(-85deg)}
-#oBrush{left:1166px;top:512px;width:84px;height:170px}
-#oBrush .art img{position:absolute;width:150px;left:-33px;top:58px;transform:rotate(-119deg)}
+#oKey{left:1098px;top:530px;width:46px;height:102px}
+#oKey .art img{position:absolute;width:92px;left:-23px;top:38.9px;transform:rotate(-85deg)}
+#oBrush{left:1166px;top:512px;width:84px;height:140px}
+#oBrush .art img{position:absolute;width:105px;left:-10.5px;top:45.9px;transform:rotate(-119deg)}
 #oSeal{left:1132px;top:706px;width:84px;height:58px}
 #oSeal .art{transform-origin:50% 100%}
 #oSeal:hover .art,#oSeal:focus-visible .art{transform:translateY(-3px) rotate(-2deg)}

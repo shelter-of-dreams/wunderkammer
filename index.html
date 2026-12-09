@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cabinet of Curiosities</title>
-<script>/* wide screens with a mouse enter the cabinet through a room behind curtains (css/room.css, js/room.js); ?flat keeps the plain page */window.ROOM_MQ='(min-width:1024px) and (min-height:600px) and (hover:hover) and (pointer:fine)';try{var q=new URLSearchParams(location.search);if(!q.has('flat')&&(q.has('room')||matchMedia(ROOM_MQ).matches))document.documentElement.classList.add('roommode');}catch(e){}</script>
+<script>/* wide screens with a mouse enter the cabinet through a room behind curtains (css/room.css, js/room.js); ?flat keeps the plain page */window.ROOM_MQ='(min-width:900px) and (min-height:560px) and (hover:hover) and (pointer:fine)';try{var q=new URLSearchParams(location.search);if(!q.has('flat')&&(q.has('room')||matchMedia(ROOM_MQ).matches))document.documentElement.classList.add('roommode');/* a window resized across the line (either way) starts the page afresh in the other mode */if(!q.has('flat')&&!q.has('room')){var m=matchMedia(ROOM_MQ);if(m.addEventListener)m.addEventListener('change',function(){location.reload();});}}catch(e){}</script>
 <link rel="stylesheet" href="css/room.css">
 
 <style>

@@ -52,8 +52,8 @@
     '</svg></span><span class="tag">How to look</span></button>' +
     // III. the reading glass on a ribbon: take it to look closer
     '<i class="nail" style="left:337px;top:510px"></i>' +
-    '<svg class="hang" style="left:306px;top:513px" width="80" height="60"><path d="M34.5 1 C30 10 26 18 22 28 M34.5 1 C34 10 31 19 27 30" stroke="#24382b" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>' +
-    '<button class="obj" id="oLoupe" data-act="loupe" aria-pressed="false"><span class="art" style="width:96px;height:150px"><img src="img/ui/loupe.png" alt="" draggable="false"></span><span class="tag">Look closer</span></button>' +
+    '<svg class="hang" style="left:306px;top:513px" width="80" height="60"><path d="M34.5 1 C31.5 14 31.5 30 33.5 43 M34.5 1 C37.5 14 37.5 30 35.5 43" stroke="#24382b" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>' +
+    '<button class="obj" id="oLoupe" data-act="loupe" aria-pressed="false"><span class="art" style="width:96px;height:98px"><img src="img/ui/loupe.png" alt="" draggable="false"></span><span class="tag">Look closer</span></button>' +
     // IV. the pattern board: dress the room
     '<i class="nail" style="left:1130px;top:292px"></i>' +
     '<svg class="hang" style="left:1040px;top:294px" width="186" height="40"><path d="M93.5 2 L26 38 M93.5 2 L160 38" stroke="#3b2f22" stroke-width="1.1" fill="none"/></svg>' +
@@ -70,11 +70,11 @@
     '</svg></span><span class="tag">Dress the room</span></button>' +
     // V. the key on a brass hook: put everything back
     '<svg class="hang" style="left:1112px;top:522px" width="20" height="30"><path d="M4 2 h12 v4 h-12z" fill="#5e4a2a"/><path d="M10 6 v10 c0 6 -6 6 -6 1" stroke="#7a6436" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>' +
-    '<button class="obj" id="oKey" data-act="restore"><span class="art" style="width:46px;height:140px"><img src="img/ui/ui_rijks_bk-kog-2264.webp" alt="" draggable="false"></span><span class="tag">Restore the cabinet</span></button>' +
+    '<button class="obj" id="oKey" data-act="restore"><span class="art" style="width:46px;height:102px"><img src="img/ui/ui_rijks_bk-kog-2264.webp" alt="" draggable="false"></span><span class="tag">Restore the cabinet</span></button>' +
     // VI. the brush on a cord: sweep the shelves into the drawers
     '<i class="nail" style="left:1205px;top:508px"></i>' +
     '<svg class="hang" style="left:1196px;top:511px" width="30" height="30"><path d="M12.5 1 C9 6 9 12 12 16 M12.5 1 C16 6 16 12 13 16" stroke="#5a4a2e" stroke-width="1.2" fill="none"/></svg>' +
-    '<button class="obj" id="oBrush" data-act="empty"><span class="art" style="width:84px;height:170px"><img src="img/ui/ui_rijks_bk-14913-ix-b.webp" alt="" draggable="false"></span><span class="tag">Empty the shelves</span></button>' +
+    '<button class="obj" id="oBrush" data-act="empty"><span class="art" style="width:84px;height:140px"><img src="img/ui/ui_rijks_bk-14913-ix-b.webp" alt="" draggable="false"></span><span class="tag">Empty the shelves</span></button>' +
     // VII. the seal on a small wall shelf: save the cabinet as a picture
     '<svg class="rshelf" viewBox="0 0 170 46" aria-hidden="true"><rect x="0" y="0" width="170" height="7" fill="#3a281b"/><rect x="0" y="0" width="170" height="2" fill="#6a4d38"/><rect x="0" y="7" width="170" height="2" fill="rgba(0,0,0,.3)"/>' +
       '<path d="M20 9 h10 v4 c0 14 -6 24 -10 30 z" fill="#2c1e14"/><path d="M150 9 h-10 v4 c0 14 6 24 10 30 z" fill="#2c1e14"/></svg>' +
@@ -479,7 +479,7 @@
   // the page measured its cabinet before it was moved into the room: let it measure again
   requestAnimationFrame(function () { dispatchEvent(new Event('resize')); });
   // crossing the line between the room and the plain page (a window made narrow, a tablet turned) starts the page afresh
-  var mq = matchMedia(window.ROOM_MQ);
-  if (mq.addEventListener) mq.addEventListener('change', function () { location.reload(); });
+
+  // (the reload on crossing that line is set up in index.html's head, so a page that opened plain also comes back to the room)
   window.__room = { curtain: curtain, replay: replay, enter: enter, view: function () { return { z: z, tx: tx, ty: ty, s0: s0, lift: lift }; }, zoomTo: zoomTo, wholeView: wholeView, openPanel: function (a) { openPanel(a, document.querySelector('.obj[data-act="' + a + '"]')); } };
 })();
