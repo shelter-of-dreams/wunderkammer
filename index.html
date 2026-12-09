@@ -102,16 +102,18 @@ body.trayon{padding-bottom:190px}
 .placenote b{font:400 15px "Fell SC",Georgia,serif;font-style:normal;letter-spacing:.02em}
 .placenote button{all:unset;cursor:pointer;flex:none;border-bottom:1px solid currentColor;padding:6px 0;line-height:1}
 .placenote button:focus-visible{outline:2px solid #2a2119;outline-offset:3px}
-/* a small row of plain words under the cabinet: the glass doors, and on a phone a closer look */
+/* a small row of plain words under the cabinet: the glass doors and a closer look */
 .cabctl{display:flex;justify-content:center;gap:22px;margin:10px 0 0;flex-wrap:wrap}
 .cabctl button,.vw button{all:unset;cursor:pointer;font:italic 15px "Fell",Georgia,serif;color:var(--ink);border-bottom:1px solid currentColor;padding:8px 0 2px;line-height:1.1}
 #viewRow{display:none}.vw{display:grid;grid-template-columns:subgrid;grid-column:2/4;align-items:baseline;justify-items:start}.vw button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .cabctl button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-#bZoom{display:none}
-.cabview{position:relative}
-body.zoomed .cabview{overflow:auto;height:min(64svh,600px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-shadow:inset 0 0 0 1px rgba(40,32,24,.4);border-radius:2px;scrollbar-width:thin}
-body.zoomed .cab{width:250%;max-width:none;touch-action:pan-x pan-y}
-body.zoomed .it{touch-action:pan-x pan-y}
+html{overflow-x:clip}.cabview{position:relative}
+/* a closer look: a brass reading glass laid over the cabinet. The glass shows a live copy, larger; the rim and handle let taps through */
+.loupe{position:absolute;z-index:12;pointer-events:none}.loupe[hidden]{display:none}
+.lens{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:auto;cursor:grab;touch-action:none;background:var(--w2,var(--bg))}
+.loupe.moving .lens{cursor:grabbing}.lens:focus-visible{outline:2px solid var(--ink);outline-offset:6px}
+.lcopy{position:absolute;left:0;top:0;margin:0!important;max-width:none!important;transform-origin:0 0;pointer-events:none}
+.lframe{position:absolute;max-width:none;transform:rotate(-45deg);pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;filter:drop-shadow(1px 3px 3px rgba(30,22,14,.3))}
 .stick{position:sticky;top:16px}aside{position:relative;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17  0 0 0 0 .13  0 0 0 0 .09  0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42  0 0 0 0 .35  0 0 0 0 .24  0 0 0 .32 -.12'/%3E%3C/filter%3E%3Crect width='640' height='640' filter='url(%23m)'/%3E%3C/svg%3E"),var(--paper);background-attachment:local;color:#1d1a16;border-radius:2px;padding:22px 22px 20px;box-shadow:0 0 0 1px #7c7468,0 0 0 5px var(--paper),0 0 0 6px #7c7468;max-height:calc(100svh - 32px);overflow:auto}
 aside .no{font:400 22px "Pinyon",cursive;color:#5b5348;display:flex;justify-content:space-between;align-items:center}
 aside .x{width:44px;height:44px;margin:-12px -12px -12px 0;border:0;background:none;font-size:26px;cursor:pointer;color:#4a443b;display:none}
@@ -194,7 +196,7 @@ footer a{color:#cfc6b8}
  aside.has{transform:none}
  body.placing aside.has{transform:translateY(105%)}
  .lede{line-height:1.45}.lede2{line-height:1.42}
- #bZoom{display:inline-block}.cabctl{display:none}#viewRow{display:contents}.room{margin-top:14px}
+ .cabctl{display:none}#viewRow{display:contents}.room{margin-top:14px}
  .cab{max-width:none}#trayHint{display:none}.tray{width:100vw}.tit{flex-basis:84px;height:100px}
 }
 @media(prefers-reduced-motion:reduce){.door{transition:none}.it .ob,.it .top,.it .bot,.it .wl,.it .wr{animation:none!important}}
@@ -283,6 +285,7 @@ html[data-wall="sage"] .btn:hover{background:rgba(255,255,248,.8)}
       <div class="layer" id="drawers"></div>
       <div class="doors" id="doors"></div>
     </div>
+    <div class="loupe" id="loupe" hidden><div class="lens" id="lens" tabindex="0" role="img" aria-label="Reading glass over the shelves. Drag it, or move it with the arrow keys; Escape puts it away."></div><img class="lframe" id="lframe" src="img/ui/loupe.png" alt="" draggable="false"></div>
     </div>
     <div class="cabctl"><button type="button" id="bZoom" aria-pressed="false">Look closer</button><button type="button" id="bDoors">Close the glass doors</button></div>
     <div class="placenote" id="placenote" role="status" hidden><span><b id="pnT"></b> · <span id="pnH">choose a lit shelf</span></span><button type="button" id="pnX">Cancel</button></div>
@@ -308,7 +311,7 @@ html[data-wall="sage"] .btn:hover{background:rgba(255,255,248,.8)}
       <h2>Touch any object</h2>
       <p>Its particulars appear here, with the museum that keeps it and whether it is on view today. Some lift their lids, spread their wings, or roll their eyes.</p>
       <p>Open a drawer below to see what is stored there. Drag an object onto a shelf, or tap it and then tap one of the lit shelves; Cancel or Escape stops. Drag a displayed object off the shelves to put it away again.</p>
-      <p>The words under the cabinet close and open the glass doors; tapping the glass opens them too. On a phone, ‘Look closer’ enlarges the shelves for small pieces.</p>
+      <p>The words under the cabinet close and open the glass doors; tapping the glass opens them too. ‘Look closer’ lays a reading glass over the shelves for small pieces: drag it about, and tap through the glass to touch what it shows.</p>
       <p>Your arrangement is kept in this browser. To share it, press the seal and save it as a picture for your phone or desktop.</p>
     </div>
     
@@ -592,7 +595,7 @@ function showDrawer(i){openDrawer=i;document.querySelectorAll('.dr').forEach(d=>
  trow.querySelectorAll('.tit').forEach(t=>watchImg(t.querySelector('img'),t));
  tray.classList.add('show');document.body.classList.add('trayon');
  // keep the shelves in view above the docked drawer: bring the cabinet's glass part up if it sits too low
- if(!zoomed)requestAnimationFrame(()=>{const r=cab.getBoundingClientRect(),shelvesTop=r.top+r.height*.12,room=innerHeight-tray.offsetHeight;if(shelvesTop<0||r.top+r.height*.645>room)scrollBy({top:Math.min(shelvesTop-8,r.top+r.height*.645-room+6),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});}
+ requestAnimationFrame(()=>{const r=cab.getBoundingClientRect(),shelvesTop=r.top+r.height*.12,room=innerHeight-tray.offsetHeight;if(shelvesTop<0||r.top+r.height*.645>room)scrollBy({top:Math.min(shelvesTop-8,r.top+r.height*.645-room+6),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});}
 document.getElementById('trayX').onclick=()=>showDrawer(-1);
 // the docked drawer sits under the cabinet column, not across the side panel
 const dockTray=()=>{if(innerWidth<=900){tray.style.left='';tray.style.width='';return;}const r=cab.getBoundingClientRect();tray.style.left=(r.left+r.width/2)+'px';tray.style.width=Math.max(420,r.width)+'px';};
@@ -644,7 +647,7 @@ document.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.pid)retur
  if(armed){if(armed===d.id){disarm();toast('Left where it was');return;}const c=cellAt(e.clientX,e.clientY);if(c)dropArmed(c,e.clientX);return;}
  select(d.id,true);});
 document.addEventListener('pointercancel',()=>{if(drag){drag.ghost&&drag.ghost.remove();drag.fromEl.style.opacity='';drag.over&&drag.over.classList.remove('over');if(!armed)cab.classList.remove('picking');drag=null;}});
-itemsEl.addEventListener('pointerdown',e=>{const it=e.target.closest('.it');if(!it||!cab.classList.contains('open'))return;if(e.pointerType!=='touch'||!zoomed)e.preventDefault();startDrag(e,it.dataset.id,it);});
+itemsEl.addEventListener('pointerdown',e=>{const it=e.target.closest('.it');if(!it||!cab.classList.contains('open'))return;e.preventDefault();startDrag(e,it.dataset.id,it);});
 trow.addEventListener('pointerdown',e=>{const t=e.target.closest('.tit');if(!t)return;e.preventDefault();startDrag(e,t.dataset.id,t);});
 trow.addEventListener('keydown',e=>{const t=e.target.closest('.tit');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(armed===t.dataset.id)disarm();else arm(t.dataset.id);}});
 // ---------- placing: one piece taken up, shelves lit, a label saying so, until it is set down or cancelled ----------
@@ -670,21 +673,44 @@ cellsEl.addEventListener('click',e=>{const c=e.target.closest('.cell-hit');if(!c
 cellsEl.addEventListener('pointerdown',e=>{if(armed&&e.pointerType==='mouse')e.preventDefault();});// no focus jump on click
 cellsEl.addEventListener('keydown',e=>{const c=e.target.closest('.cell-hit');if(c&&armed&&(e.key==='Enter'||e.key===' ')){e.preventDefault();dropArmed(c,null);}});
 $('#pnX').onclick=()=>{disarm();toast('Placing cancelled');};
-document.addEventListener('click',e=>{if(armed&&!e.target.closest('.cab')&&!e.target.closest('.tit')&&!e.target.closest('[data-a="move"]')&&!e.target.closest('.cabctl')&&!e.target.closest('.vw')&&!e.target.closest('.placenote'))disarm(true);});
+document.addEventListener('click',e=>{if(armed&&!e.target.closest('.cab')&&!e.target.closest('.loupe')&&!e.target.closest('.tit')&&!e.target.closest('[data-a="move"]')&&!e.target.closest('.cabctl')&&!e.target.closest('.vw')&&!e.target.closest('.placenote'))disarm(true);});
 itemsEl.addEventListener('keydown',e=>{const it=e.target.closest('.it');if(it&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(armed){if(armed===it.dataset.id){disarm();return;}const r=it.getBoundingClientRect(),c=cellAt(r.left+r.width/2,r.bottom-2);if(c)dropArmed(c,null);return;}select(it.dataset.id,true);}});
 
-// ---------- a closer look (phones): the cabinet is drawn larger inside a window you can pan ----------
-const cabview=$('#cabview'),bZoom=$('#bZoom'),ZF=2.5;
+// ---------- a closer look: a brass reading glass laid over the cabinet ----------
+// The glass holds a live copy of the cabinet drawn larger. Drag the glass to move it; a tap in the glass
+// touches whatever it shows at that spot. The rim and handle let taps through to what lies under them.
+const bZoom=$('#bZoom'),loupe=$('#loupe'),lens=$('#lens'),lframe=$('#lframe');
 // on a phone the two cabinet controls sit as the first row of the room settings, on their label grid
 const bDoorsEl=$('#bDoors'),mqPhone=matchMedia('(max-width:900px)'),seatCtl=()=>{(mqPhone.matches?$('#vw'):$('.cabctl')).append(bZoom,bDoorsEl);};mqPhone.addEventListener('change',seatCtl);seatCtl();
-function setZoom(on,fx,fy){on=!!on&&innerWidth<=900;if(on===zoomed)return;
- const keepX=fx??.5,keepY=fy??.32;zoomed=on;document.body.classList.toggle('zoomed',on);bZoom.textContent=on?'Whole cabinet':'Look closer';bZoom.setAttribute('aria-pressed',on);
- setTopRoom();
- if(on){requestAnimationFrame(()=>{const cw=cab.offsetWidth,ch=cab.offsetHeight;cabview.scrollLeft=Math.max(0,cw*keepX-cabview.clientWidth/2);cabview.scrollTop=Math.max(0,cab.offsetTop+ch*keepY-cabview.clientHeight/2);
-  const r=cabview.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)scrollBy({top:r.top-8,behavior:'auto'});});}
- else requestAnimationFrame(()=>{const r=cabview.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)cabview.scrollIntoView({block:'start'});});}
+const LG={cx:620.5,cy:366.5,r:293,w:1254};// centre and radius of the glass inside the frame picture (px)
+const lensD=()=>mqPhone.matches?Math.min(document.documentElement.clientWidth*.86,360):Math.min(420,cab.offsetWidth*.62),lensZ=()=>mqPhone.matches?2.5:2;
+let lz={fx:.5,fy:.3},lclone=null,lq=0,lp=null;
+function layLoupe(){if(!zoomed)return;const D=lensD(),Z=lensZ(),cw=cab.offsetWidth,ch=cab.offsetHeight,cx=cab.offsetLeft+lz.fx*cw,cy=cab.offsetTop+lz.fy*ch,s=D/(2*LG.r);
+ Object.assign(loupe.style,{left:cx-D/2+'px',top:cy-D/2+'px',width:D+'px',height:D+'px'});
+ Object.assign(lframe.style,{width:LG.w*s+'px',left:D/2-LG.cx*s+'px',top:D/2-LG.cy*s+'px',transformOrigin:`${LG.cx*s}px ${LG.cy*s}px`});
+ if(lclone){lclone.style.width=cw+'px';lclone.style.transform=`translate(${D/2-Z*lz.fx*cw}px,${D/2-Z*lz.fy*ch}px) scale(${Z})`;}}
+function recloneLens(){lq=0;if(!zoomed)return;const c=cab.cloneNode(true);c.removeAttribute('id');c.classList.add('lcopy');c.setAttribute('aria-hidden','true');c.inert=true;
+ if(lclone)lclone.replaceWith(c);else lens.append(c);lclone=c;layLoupe();}
+const lensSync=new MutationObserver(()=>{if(zoomed&&!lq)lq=requestAnimationFrame(recloneLens);});
+function setZoom(on){on=!!on;if(on===zoomed)return;zoomed=on;document.body.classList.toggle('zoomed',on);bZoom.textContent=on?'Put the lens away':'Look closer';bZoom.setAttribute('aria-pressed',on);loupe.hidden=!on;
+ if(on){lensSync.observe(cab,{subtree:true,childList:true,attributes:true,characterData:true});recloneLens();
+  requestAnimationFrame(()=>{const r=lens.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)scrollBy({top:r.top-24,behavior:'auto'});});}
+ else{lensSync.disconnect();if(lq){cancelAnimationFrame(lq);lq=0;}lp=null;loupe.classList.remove('moving');if(lclone){lclone.remove();lclone=null;}}}
 bZoom.onclick=()=>setZoom(!zoomed);
-addEventListener('resize',()=>{if(zoomed&&innerWidth>900)setZoom(false);});
+addEventListener('resize',layLoupe);
+const moveLoupe=(fx,fy)=>{lz.fx=Math.min(1,Math.max(0,fx));lz.fy=Math.min(.97,Math.max(0,fy));layLoupe();};
+lens.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();lens.setPointerCapture(e.pointerId);lp={id:e.pointerId,x:e.clientX,y:e.clientY,fx:lz.fx,fy:lz.fy,moved:false};});
+lens.addEventListener('pointermove',e=>{if(!lp||e.pointerId!==lp.id)return;const dx=e.clientX-lp.x,dy=e.clientY-lp.y;if(!lp.moved&&Math.hypot(dx,dy)<6)return;
+ lp.moved=true;loupe.classList.add('moving');moveLoupe(lp.fx+dx/cab.offsetWidth,lp.fy+dy/cab.offsetHeight);});
+const lensUp=e=>{if(!lp||e.pointerId!==lp.id)return;const p=lp;lp=null;loupe.classList.remove('moving');if(!p.moved&&e.type==='pointerup')lensTap(e.clientX,e.clientY);};
+lens.addEventListener('pointerup',lensUp);lens.addEventListener('pointercancel',lensUp);
+// a tap in the glass is passed to the cabinet at the spot the glass is showing
+function lensTap(x,y){const r=lens.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,Z=lensZ(),tx=cx+(x-cx)/Z,ty=cy+(y-cy)/Z;
+ lens.style.pointerEvents='none';const el=document.elementFromPoint(tx,ty);lens.style.pointerEvents='';if(!el||!cab.contains(el))return;
+ const o={bubbles:true,cancelable:true,composed:true,clientX:tx,clientY:ty,pointerId:7001,pointerType:'mouse',isPrimary:true,button:0};
+ el.dispatchEvent(new PointerEvent('pointerdown',{...o,buttons:1}));el.dispatchEvent(new PointerEvent('pointerup',{...o,buttons:0}));el.dispatchEvent(new MouseEvent('click',{...o,buttons:0,detail:1}));}
+lens.addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(k){e.preventDefault();moveLoupe(lz.fx+k[0]*.04,lz.fy+k[1]*.04);}else if(e.key==='Escape'&&!armed){e.preventDefault();setZoom(false);bZoom.focus();}});
 
 // ---------- card ----------
 const card=$('#card'),cBody=$('#cBody');let sel=null;
