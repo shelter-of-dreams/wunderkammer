@@ -691,8 +691,7 @@
     ringW: 6.2,          // 1/s: rings running along the pole on their own (critically damped)
     ringMax: 2.0,        // travel/s: top speed of the rings on the pole
     shear: 1.5,          // max |dx| of the leading edge per px of drop (a safety stop; the S profile stays well inside it)
-    bend: 0.32,          // bending stiffness of the velvet: share of a corner taken out per 60 Hz frame
-    bendFree: 3.5,       // px of curvature per row (second difference) the cloth takes freely; only sharper bends are relaxed
+    bendRadius: 0.28,   // minimum bend radius as a fraction of the drop; geometric, independent of render resolution
     tieV: 0.56,          // tie height as a fraction of the drop (the room's tall arch is drawn to this height)
     tieIn: 4.2, tieOut: 6,  // 1/s: gathering into the tie, letting go of it (about 0.45 s: the cord never flings the cloth)
     tieWaist: 0.62,      // tied waist width / stack width at the top
@@ -703,7 +702,7 @@
     tasselDrive: 0.55,   // share of the cord end's acceleration that reaches the tassel (it lies against the gathered cloth)
     tasselBrush: 0.10    // share of a passing hand's speed given to a tassel it brushes (matched, not added: 40 px/s about 3.5 deg, 900 px/s about 26 deg)
   };
-  Curtain.PHYSICS_VERSION = 'drape-3';
+  Curtain.PHYSICS_VERSION = 'drape-3-continuous';
   Curtain.PHYSICS = M;
   function smooth01(a, b, x) { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
   // exact step of x'' = -w^2 (x - target) - 2w x' over dt with the target held still
@@ -713,15 +712,17 @@
   }
   // travel at height v between the physics rows, drawn as a curve rather than as a chain of straight pieces
   function oAt(o, v) {
-    // monotone cubic (Fritsch-Carlson): smooth through every row, never overshoots between two rows and makes no flat spot
-    // or corner at a peak (the clamped Catmull-Rom it replaces did)
+    // Uniform cubic B-spline: C2 across the physics rows. Interpolating every control point
+    // preserves the sharp knee of a shear-limited chain, even with a C1 monotone cubic.
+    // Extrapolated end controls preserve the ring and hem positions exactly. Sampling this
+    // same curve for picking and rendering keeps a re-grab on the visible cloth.
     var f = clamp(v, 0, 1) * (PR - 1), i = Math.min(PR - 2, Math.floor(f)), t = f - i;
-    var p1 = o[i], p2 = o[i + 1], d = p2 - p1;
-    var dl = i > 0 ? p1 - o[i - 1] : d, dr = i + 2 < PR ? o[i + 2] - p2 : d;
-    var m1 = dl * d <= 0 ? 0 : 2 * dl * d / (dl + d), m2 = dr * d <= 0 ? 0 : 2 * dr * d / (dr + d);
+    var a = i ? o[i - 1] : 2 * o[0] - o[1], b = o[i], c = o[i + 1];
+    var d = i + 2 < PR ? o[i + 2] : 2 * o[PR - 1] - o[PR - 2];
     var t2 = t * t, t3 = t2 * t;
-    return (2 * t3 - 3 * t2 + 1) * p1 + (t3 - 2 * t2 + t) * m1 + (-2 * t3 + 3 * t2) * p2 + (t3 - t2) * m2;
-  }
+    return ((1 - 3*t + 3*t2 - t3)*a + (4 - 6*t2 + 3*t3)*b + (1 + 3*t + 3*t2 - 3*t3)*c + t3*d) / 6;
+  };
+
   var wDown = new Float64Array(PR), wUp = 2 / (M.lagUp / (PR - 1));
   // The lag of each row grows toward the hem as x^1.5 (it grew in a straight line before). A chain of followers with equal steps
   // drags behind rings running at a steady speed as a straight slant; growing steps make the trailing edge a curve, the cloth near
@@ -886,24 +887,47 @@
       Tn = this._travel(i + 1); Ti = this._travel(i); En = Tn * o[i + 1]; Ei = Ti * o[i];
       if (Math.abs(Ei - En) > dyMax) { o[i] = (En + (Ei > En ? dyMax : -dyMax)) / Ti; ov[i] = ov[i + 1] * Tn / Ti; }
     }
-    // bending: heavy velvet will not fold to a corner along its leading edge. Bends sharper than M.bendFree are relaxed toward
-    // their neighbours (the rings and the held row stay where they are; the hem is free, so it continues the line above it).
-    // Above a hand the edge is already drawn as one even curve from the rings, so only the cloth below the hand is relaxed then.
-    // Gentle curves are left alone, so the lag of the free cloth still shows as a curve.
+    // Limit turning angle, not merely horizontal shear. Shear alone allows an abrupt
+    // transition from a vertical section to a straight diagonal. Project across the whole
+    // chain, including above a low grip; the ring and held row are pinned. The radius is
+    // measured in drop units so the same cloth shape survives a phone/desktop resize.
     if (!this.reduced) {
-      var EB = s._eb || (s._eb = new Float64Array(PR)), DB = s._db || (s._db = new Float64Array(PR)), kB = 1 - Math.pow(1 - M.bend, dt * 60);
-      for (i = 0; i < PR; i++) EB[i] = this._travel(i) * o[i];
-      for (var it = 0; it < 2; it++) {
-        var i0 = g ? r + 1 : 1;
-        for (i = 1; i < PR; i++) DB[i] = 0;
-        for (i = i0; i < PR; i++) {
-          var lap = i < PR - 1 ? EB[i - 1] + EB[i + 1] - 2 * EB[i] : 2 * EB[i - 1] - EB[i - 2] - EB[i];
-          var ex = Math.abs(lap) - M.bendFree;
-          DB[i] = ex > 0 ? (lap > 0 ? ex : -ex) * kB * (i < PR - 1 ? 0.5 : 1) : 0;
+      var EB = s._eb || (s._eb = new Float64Array(PR));
+      var VB = s._vb || (s._vb = new Float64Array(PR));
+      var drop = this.fabH / (PR - 1), turnMax = 1 / ((PR - 1) * M.bendRadius);
+      for (i = 0; i < PR; i++) { EB[i] = this.closedL - this._travel(i) * o[i]; VB[i] = -this._travel(i) * ov[i]; }
+      for (var it = 0; it < 32; it++) {
+        var adjusted = false;
+        // Alternate sweeps so neither the top nor the hem gets a directional bias.
+        for (var j = 1; j < PR - 1; j++) {
+          i = it % 2 ? PR - 1 - j : j;
+          var dl = EB[i] - EB[i - 1], dr = EB[i + 1] - EB[i];
+          var angle = Math.atan2(dr, drop) - Math.atan2(dl, drop);
+          var excess = Math.abs(angle) - turnMax;
+          if (excess <= 0.0001) continue;
+          adjusted = true;
+          var ga = drop / (drop * drop + dl * dl), gc = drop / (drop * drop + dr * dr), gb = -ga - gc;
+          var wa = i - 1 !== 0 && (!g || i - 1 !== r) ? 1 : 0;
+          var wb = !g || i !== r ? 1 : 0, wc = !g || i + 1 !== r ? 1 : 0;
+          var norm = wa*ga*ga + wb*gb*gb + wc*gc*gc;
+          if (!norm) continue;
+          var correction = -(angle < 0 ? -excess : excess) / norm * 0.8;
+          EB[i - 1] += wa * ga * correction; EB[i] += wb * gb * correction; EB[i + 1] += wc * gc * correction;
+          // Remove only velocity that tightens an active bend. Never turn the position
+          // correction into delta/dt velocity: that would inject energy at a fast reversal.
+          var speed = ga*VB[i - 1] + gb*VB[i] + gc*VB[i + 1];
+          if (speed * angle > 0) {
+            var impulse = -speed / norm;
+            VB[i - 1] += wa*ga*impulse; VB[i] += wb*gb*impulse; VB[i + 1] += wc*gc*impulse;
+          }
         }
-        for (i = 1; i < PR; i++) EB[i] += DB[i];
+        if (!adjusted) break;
       }
-      for (i = g ? r + 1 : 1; i < PR; i++) o[i] = clamp(EB[i] / this._travel(i), 0, 1);
+      for (i = 1; i < PR; i++) {
+        o[i] = clamp((this.closedL - EB[i]) / this._travel(i), 0, 1);
+        ov[i] = -VB[i] / this._travel(i);
+        if ((o[i] === 0 && ov[i] < 0) || (o[i] === 1 && ov[i] > 0)) ov[i] = 0;
+      }
     }
     // settle: snap once everything is within a hair of rest
     var moving = !!g;

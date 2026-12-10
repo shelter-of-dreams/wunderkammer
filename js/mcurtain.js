@@ -17,7 +17,8 @@
   css.textContent =
     '#mcur{position:fixed;inset:0;z-index:200;touch-action:none;-webkit-user-select:none;user-select:none;overflow:hidden}' +
     '#mcur canvas{position:absolute;pointer-events:none}' +
-    '#mcloth{z-index:1}#mrod{z-index:3}' +
+    '#mcloth{z-index:1}#mrod{z-index:3;transition:transform .7s cubic-bezier(.55,0,.75,.35) .08s}' +
+    '#mcur.gone #mrod{transform:translateY(-100%)}' +
     '#mcur .half{position:absolute;top:0;height:100%;z-index:2;transition:transform .85s cubic-bezier(.55,0,.75,.35);will-change:transform}' +
     '#mcur.gone .half.l{transform:translateX(-102%)}#mcur.gone .half.r{transform:translateX(102%)}' +
     '#mcur .mt{position:absolute;left:50%;width:min(86vw,420px);transform:translateX(-50%);z-index:2;transition:opacity .3s;pointer-events:none}' +
@@ -50,7 +51,10 @@
     tieback: false,
     frame: function () { return { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight + 30, s: 1 }; },   // the fringe hangs just below the screen: the page must not show through it
     onProgress: function (o) { box.classList.toggle('moving', o > 0.015); },
-    onState: function (st) { if (st === 'opening' || (st === 'open' && !leaving)) watch(); }
+    onState: function (st) {
+      if (st === 'dragging' || st === 'closed' || st === 'closing') { watching = leaving = false; watchToken++; }
+      else if (st === 'opening' || st === 'open') watch();
+    }
   });
 
   // title hangs from the rod on two cords, the invitation under it
@@ -65,12 +69,13 @@
   var rz = 0;
   addEventListener('resize', function () { if (done) return; cancelAnimationFrame(rz); rz = requestAnimationFrame(function () { cur.resize(); lay(); }); });
 
-  // once both cloths are gathered and still, cut the picture in two at the middle and slide each half away
-  var watching = false, t0 = 0;
+  // Once gathered, only the cloth splits sideways; the uncut rod canvas rises above the viewport.
+  var watching = false, t0 = 0, watchToken = 0;
   function watch() {
     if (watching) return; watching = true; leaving = true; t0 = performance.now();
+    var token = ++watchToken;
     (function tick() {
-      if (done) return;
+      if (done || token !== watchToken) return;
       var settled = !cur.awake && cur.openness() > 0.95, late = performance.now() - t0 > 3200;
       if (settled || late) { part(); return; }
       requestAnimationFrame(tick);
@@ -83,7 +88,6 @@
     c.style.left = side === 'l' ? '0' : '50%';
     var g = c.getContext('2d'), sx = side === 'l' ? 0 : W - w;
     g.drawImage(cloth, sx, 0, w, H, 0, 0, w, H);
-    g.drawImage(rod, sx, 0, w, H, 0, 0, w, H);
     return c;
   }
   function part() {
@@ -91,7 +95,7 @@
     cur.draw();   // the GL picture is only readable in the same task it was drawn in
     var l = half('l'), r = half('r');
     box.appendChild(l); box.appendChild(r);
-    cloth.style.display = rod.style.display = 'none';
+    cloth.style.display = 'none';   // the rod, rings and brackets stay in one independent canvas
     html.classList.remove('mcur-on');
     box.style.pointerEvents = 'none';
     try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
@@ -108,7 +112,7 @@
     if (done || pid !== null || e.target.closest('button')) return;
     pid = e.pointerId; sx = e.clientX; sy = e.clientY; pulled = false;
     try { box.setPointerCapture(pid); } catch (err) {}
-    if (cur.state !== 'opening' && cur.state !== 'open') pulled = !!cur.down(e.clientX, e.clientY);
+    pulled = !!cur.down(e.clientX, e.clientY);   // a moving cloth can be caught again before the exit begins
   });
   box.addEventListener('pointermove', function (e) {
     if (e.pointerId !== pid) return;
@@ -122,6 +126,7 @@
   }
   box.addEventListener('pointerup', function (e) { end(e, false); });
   box.addEventListener('pointercancel', function (e) { end(e, true); });
+  addEventListener('blur', function () { if (pid !== null) { pid = null; if (pulled) { pulled = false; cur.up(true); } } });
   mi.querySelector('button').addEventListener('click', function () { if (!done) cur.open('L'); });
   addEventListener('keydown', function (e) { if (!done && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape')) { e.preventDefault(); cur.open('L'); } });
 })();
