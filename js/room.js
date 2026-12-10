@@ -82,7 +82,7 @@
     '</svg></span><span class="tag">Draw the curtains again</span></button>';
 
   // ---------- the collection hung on the walls around the cabinet ----------
-  // [image, frame width in cm (0 = hung bare), frame kind, cm (longest side), width/height, left, top, label, source, extra]
+  // [image, frame width in cm (0 = hung bare), frame kind, cm (longest side), width/height, left, top, label, holding institution or documented location, extra, image extension]
   // One true scale for the whole wall, 2.4 px to the cm (the cabinet, 590 px, stands about 2.4 m wide), so a shield is
   // always larger than the reading glass. Prints without a recorded size are given the usual size of their plates.
   // Frames follow the gallery pictures of Frans Francken and Willem van Haecht: rippled ebony with a gilt sight edge for
@@ -96,45 +96,50 @@
     '<g stroke="#2a2018" stroke-width="1" stroke-linecap="round"><path d="M7.8 7.6 v-4.4"/><path d="M62 9.1 v-3.6"/></g></svg>';
   var HANG = [
     // left wall, the top corner behind the curtain first
-    ['pd_7c3af191', 2.5, 'pw', 67, 1.328, 8, 275, 'Nautilus shell · Orra White Hitchcock, 1828–40', 'Public Domain Image Archive'],
-    ['pd_a71a89e7', 6, 'gi', 69.6, .812, 104, 55, 'Vase of Flowers · Jan Davidsz de Heem, c. 1660', 'Public Domain Image Archive'],
+    ['pd_7c3af191', 2.5, 'pw', 67, 1.328, 8, 275, 'Nautilus shell · Orra White Hitchcock, 1828–40', 'Amherst College Archives'],
+    ['pd_a71a89e7', 6, 'gi', 69.6, .812, 104, 55, 'Vase of Flowers · Jan Davidsz de Heem, c. 1660', 'National Gallery of Art, Washington'],
     ['met_24670', 0, '', 27.9, 2.485, 330, 553, 'Powder horn · 1770', 'The Met'],
-    ['wc_43853297', 0, '', 115, .557, 294, 152, 'Twelve-point stag · Schloss Rotenstein', 'Wikimedia Commons'],
-    ['pd_970804cd', 4, 'pw', 48, .687, 208, 286, 'Metamorphosis of the insects of Surinam · Maria Sibylla Merian, 1705', 'Public Domain Image Archive'],
-    ['pd_9da070e0', 4, 'pw', 48, .711, 36, 430, 'Ivory-billed woodpecker · Mark Catesby, 1731', 'Public Domain Image Archive'],
+    ['wc_43853297', 0, '', 115, .557, 294, 152, 'Mounted stag head', 'Schloss Rothestein · documented 2013'],
+    ['pd_970804cd', 4, 'pw', 48, .687, 208, 286, 'Metamorphosis of the insects of Surinam · Maria Sibylla Merian, 1705', 'Smithsonian Libraries and Archives'],
+    ['pd_9da070e0', 4, 'pw', 48, .711, 36, 430, 'Ivory-billed woodpecker · Mark Catesby, 1731', 'Smithsonian Libraries and Archives'],
     ['met_9628', 0, '', 17.8, .693, 348, 606, 'Wall pocket · c. 1745', 'The Met'],
-    ['pd_312ea94f', 2.5, 'pw', 17, .75, 460, 124, 'Peacock · Jacques de Fornazeris, 1594', 'Public Domain Image Archive'],
-    ['pd_bd71a947', 4, 'pw', 34, 1.356, 240, 438, 'Ferrante Imperato’s museum · 1599', 'Public Domain Image Archive'],
-    ['pd_75d896b1', 2.5, 'pw', 17, .753, 460, 55, 'Barn owl · Jacques de Fornazeris, 1594', 'Public Domain Image Archive'],
+    ['pd_312ea94f', 2.5, 'pw', 17, .75, 460, 124, 'Peacock · Jacques de Fornazeris, 1594', 'Rijksmuseum'],
+    ['pd_bd71a947', 4, 'pw', 34, 1.356, 240, 438, 'Ferrante Imperato’s museum · 1599', 'Wellcome Collection'],
+    ['pd_75d896b1', 2.5, 'pw', 17, .753, 460, 55, 'Barn owl · Jacques de Fornazeris, 1594', 'Rijksmuseum'],
     ['met_461607', 0, '', 54.5, .738, 1027, 676, 'Mirror frame · c. 1480', 'The Met'],
-    ['pd_71cd4c17', 4, 'pw', 38, 1.117, 104, 576, 'Ole Worm’s museum · 1655', 'Public Domain Image Archive'],
+    ['pd_71cd4c17', 4, 'pw', 38, 1.117, 104, 576, 'Ole Worm’s museum · 1655', 'Smithsonian Libraries and Archives'],
     ['met_684911', 0, '', 49, .993, 115, 689, 'Shield · 17th century', 'The Met'],
     ['cma_329319', 4, 'gi', 32, .683, 153, 464, 'Study of a Tulip · c. 1645', 'Cleveland Museum of Art'],
     ['met_438543', 6, 'eb', 59.4, 1.261, 244, 666, 'Still Life with Shells · late 1620s', 'The Met'],
     // right wall
     ['met_257613', 0, '', 28.3, .46, 965, 63, 'Mask of Pan · 1st century', 'The Met'],
-    ['pd_a64decca', 6, 'eb', 82.6, .655, 1027, 55, 'Vanitas Still Life · Jacques de Gheyn II, 1603', 'Public Domain Image Archive'],
-    ['pd_e56c17d3', 4, 'pw', 40, .719, 1198, 55, 'Fishes of the Moluccas · Louis Renard, 1754', 'Public Domain Image Archive'],
-    ['pd_fb7d1a74', 4, 'pw', 40, .72, 1198, 187, 'Fishes and a crab · Louis Renard, 1754', 'Public Domain Image Archive'],
+    ['pd_a64decca', 6, 'eb', 82.6, .655, 1027, 55, 'Vanitas Still Life · Jacques de Gheyn II, 1603', 'The Met'],
+    ['pd_e56c17d3', 4, 'pw', 40, .719, 1198, 55, 'Fishes of the Moluccas · Louis Renard, 1754', 'Ernst Mayr Library, Harvard'],
+    ['pd_fb7d1a74', 4, 'pw', 40, .72, 1198, 187, 'Fishes and a crab · Louis Renard, 1754', 'Ernst Mayr Library, Harvard'],
     ['met_189747', 0, '', 29.2, 1.257, 1147, 335, 'Two-light wall bracket · c. 1810', 'The Met', CANDLES],
     ['met_25415', 0, '', 56.5, .989, 1027, 394, 'Shield · c. 1560', 'The Met'],
     ['met_27218', 0, '', 48.3, .968, 1174, 390, 'Shield · first half 17th century', 'The Met'],
-    ['pd_682f05f1', 2.5, 'pw', 40, 1.458, 1178, 520, 'A mermaid · Louis Renard, 1754', 'Public Domain Image Archive'],
-    ['pd_aa48095e', 3, 'pw', 33, .752, 1212, 614, 'Great Barrier Reef fishes · William Saville-Kent, 1893', 'Public Domain Image Archive'],
-    ['pd_888f3c82', 2.5, 'gi', 14.2, .804, 961, 144, 'Stag beetle · Albrecht Dürer, 1505', 'Public Domain Image Archive'],
-    ['pd_a870edd8', 2.5, 'gi', 16.6, .664, 1238, 327, 'Dragonfly, pear and carnation · Joris Hoefnagel, 1561–96', 'Public Domain Image Archive'],
+    ['pd_682f05f1', 2.5, 'pw', 40, 1.458, 1178, 520, 'A mermaid · Louis Renard, 1754', 'Ernst Mayr Library, Harvard'],
+    ['pd_aa48095e', 3, 'pw', 33, .752, 1212, 614, 'Great Barrier Reef fishes · William Saville-Kent, 1893', 'Collection not identified'],
+    ['pd_888f3c82', 2.5, 'gi', 14.2, .804, 961, 144, 'Stag beetle · Albrecht Dürer, 1505', 'J. Paul Getty Museum'],
+    ['pd_a870edd8', 2.5, 'gi', 16.6, .664, 1238, 327, 'Dragonfly, pear and carnation · Joris Hoefnagel, 1561–96', 'J. Paul Getty Museum'],
     ['met_454718', 3, 'pw', 53.7, 1.451, 1141, 712, 'Two sides of a Bengal river fish · c. 1804', 'The Met'],
     // behind the right curtain, beyond the bell-pull
     ['met_206967', 0, '', 116.2, .292, 1334, 53, 'Wall barometer-thermometer · c. 1760', 'The Met'],
     ['met_629573', 0, '', 106.7, .292, 1338, 331, 'Wheel barometer · c. 1841–45', 'The Met'],
     ['met_697703', 3, 'pw', 38.7, .761, 1335, 588, 'Gloriosa superba · c. 1810', 'The Met'],
-    ['met_366733', 3, 'pw', 38.6, .777, 1334, 699, 'A poppy in three stages of flowering · late 17th century', 'The Met']
+    ['met_366733', 3, 'pw', 38.6, .777, 1334, 699, 'A poppy in three stages of flowering · late 17th century', 'The Met'],
+    // Additional pieces on the outer wall; narrow views reveal less behind the curtains.
+    ['met_436976', 4, 'eb', 68.3, .77, -58, 612, 'Still Life with Poppy, Insects, and Reptiles · Otto Marseus van Schrieck, c. 1670', 'The Met'],
+    ['rijks_bk-16896-a', 0, '', 81.6, .624, -105, 400, 'Gilt-bronze wall light · c. 1750–60', 'Rijksmuseum'],
+    ['rijks_bk-1980-26-a', 0, '', 75, .531, 1436, 398, 'Gilt-limewood wall light · c. 1755–70', 'Rijksmuseum'],
+    ['rijks_bk-15782-b', 0, '', 60.4, .633, 1436, 610, 'Silver wall sconce · Hendrik Swierinck, 1745', 'Rijksmuseum']
   ];
   var HANG_HTML = HANG.map(function (h) {
     var L = h[3] * PXCM, w = h[4] >= 1 ? L : L * h[4], ht = h[4] >= 1 ? L / h[4] : L, f = h[1] * PXCM;
     var edge = h[5] + w + 2 * f > 1240 ? ' end' : h[5] < 200 ? ' start' : '';   // labels near a curtain open away from it
     return '<div class="piece' + (f ? ' framed ' + h[2] : '') + edge + '" style="left:' + h[5] + 'px;top:' + h[6] + 'px' + (f ? ';padding:' + f.toFixed(1) + 'px' : '') + '" role="img" aria-label="' + h[7] + ', ' + h[8] + '">' + (h[9] || '') +
-      '<img src="img/hang/' + h[0] + '.webp" alt="" draggable="false" style="width:' + w.toFixed(1) + 'px;height:' + ht.toFixed(1) + 'px">' +
+      '<img src="img/hang/' + h[0] + '.' + (h[10] || 'webp') + '" alt="" draggable="false" style="width:' + w.toFixed(1) + 'px;height:' + ht.toFixed(1) + 'px">' +
       '<span class="tag">' + h[7] + '<small>' + h[8] + '</small></span></div>';
   }).join('');
 
@@ -193,7 +198,7 @@
   about.insertAdjacentHTML('beforeend',
     '<div class="lead"><span>Objects</span><i></i><span>166</span></div><div class="lead"><span>Museums</span><i></i><span>8</span></div>' +
     '<p style="margin-top:12px">The title page on the wall bears the Met’s nautilus cup of 1602, a shell from the Indian Ocean set in gilded silver: the kind of marvel such rooms were made to hold.</p>' +
-    '<p>The pictures and objects hung around the walls come from the Met and the Cleveland Museum of Art (CC0), Wikimedia Commons and the Public Domain Image Archive; hold the pointer over one to read its label.</p>');
+    '<p>Hold the pointer over a wall object to read its title and holding collection. The book illustrations are labelled with the library holding the reproduced volume; an unidentified collection is marked as such.</p>');
   var src = el('div', { class: 'src' }); src.innerHTML = $('foot').innerHTML; about.appendChild(src);
   var roomPg = panel.querySelector('[data-pg="room"]');
   roomPg.insertBefore(document.querySelector('.room'), roomPg.firstChild);
