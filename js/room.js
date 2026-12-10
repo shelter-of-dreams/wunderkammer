@@ -72,14 +72,8 @@
     '<svg class="hang" style="left:30px;top:-1px" width="30" height="30"><path d="M12.5 1 C9 6 9 12 12 16 M12.5 1 C16 6 16 12 13 16" stroke="#5a4a2e" stroke-width="1.2" fill="none"/></svg>' +
     '<img src="img/ui/ui_rijks_bk-14913-ix-b.webp" alt="" draggable="false"></span><span class="tag" id="brushTag"><a class="act" href="#" tabindex="-1">Empty</a><em>Sweep every shelf back into the drawers</em></span></div>' +
     // VIII. the bell-pull beside the curtain: draw them again
-    '<button class="obj" id="oBell" data-act="replay" aria-label="Draw the curtains again"><span class="art"><svg width="40" height="1115" viewBox="0 0 40 1115" aria-hidden="true">' +
-      '<defs><pattern id="rbraid" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#1d3326"/><path d="M0 0 L9 4.5 L0 9" fill="#2f4a37"/><path d="M0 0 L9 4.5 L0 9" fill="none" stroke="#0e1a12" stroke-width=".8"/><path d="M1 1.5 L7 4.5" stroke="rgba(170,150,95,.55)" stroke-width=".8"/></pattern>' +
-      '<linearGradient id="rknob" x1="0" x2="1"><stop offset="0" stop-color="#1a110b"/><stop offset=".35" stop-color="#6b4c35"/><stop offset=".6" stop-color="#3a281b"/><stop offset="1" stop-color="#120b07"/></linearGradient></defs>' +
-      '<rect x="16" y="0" width="9" height="1000" fill="url(#rbraid)"/><rect x="16" y="0" width="9" height="1000" fill="none" stroke="rgba(0,0,0,.35)" stroke-width=".6"/>' +
-      '<path d="M12 1000 h17 l-2 8 h-13z" fill="#5e4a2a"/><path d="M11 1008 C11 1022 14 1030 20.5 1034 C27 1030 30 1022 30 1008 Z" fill="url(#rknob)"/><ellipse cx="20.5" cy="1036" rx="8" ry="3" fill="#4a3920"/>' +
-      '<g stroke-width="1.2" stroke-linecap="round"><path d="M14 1038 C13 1060 12 1080 11 1098" stroke="#5a4a24"/><path d="M16 1038 C15.5 1060 15 1082 14.5 1102" stroke="#6e5a2c"/><path d="M18 1038 V1106" stroke="#55441f"/><path d="M20.5 1038 V1108" stroke="#7a6432"/><path d="M23 1038 V1106" stroke="#5c4a22"/><path d="M25 1038 C25.5 1060 26 1082 26.5 1102" stroke="#6b572a"/><path d="M27 1038 C28 1060 29 1080 30 1098" stroke="#544421"/></g>' +
-      '<path d="M12 1046 H29" stroke="#2c4433" stroke-width="3"/>' +
-    '</svg></span><span class="tag">Draw the curtains again</span></button>';
+    '<button class="obj" id="oBell" data-act="replay" aria-label="Draw the curtains again"><span class="art"><i class="bellrope"></i><canvas class="belltas" width="180" height="384" aria-hidden="true"></canvas>' +
+    '</span><span class="tag">Draw the curtains again</span></button>';
 
   // ---------- the collection hung on the walls around the cabinet ----------
   // [image, frame width in cm (0 = hung bare), frame kind, cm (longest side), width/height, left, top, label, holding institution or documented location, extra, image extension]
@@ -102,14 +96,14 @@
     ['wc_43853297', 0, '', 115, .557, 294.44, 175, 'Mounted stag head', 'Schloss Rothestein · documented 2013'],
     ['pd_970804cd', 4, 'pw', 48, .687, 208.53, 662, 'Metamorphosis of the insects of Surinam · Maria Sibylla Merian, 1705', 'Smithsonian Libraries and Archives'],
     ['pd_9da070e0', 4, 'pw', 48, .711, 97.42, 555.78, 'Ivory-billed woodpecker · Mark Catesby, 1731', 'Smithsonian Libraries and Archives'],
-    ['met_9628', 0, '', 17.8, .693, 278.44, 55, 'Wall pocket · c. 1745', 'The Met'],
+    ['met_9628', 0, '', 17.8, .693, 368, 586, 'Wall pocket · c. 1745', 'The Met'],
     ['pd_312ea94f', 2.5, 'pw', 17, .75, 460, 117.8, 'Peacock · Jacques de Fornazeris, 1594', 'Rijksmuseum'],
     ['pd_bd71a947', 4, 'pw', 34, 1.356, 97.42, 700.18, 'Ferrante Imperato’s museum · 1599', 'Wellcome Collection'],
     ['pd_75d896b1', 2.5, 'pw', 17, .753, 460, 55, 'Barn owl · Jacques de Fornazeris, 1594', 'Rijksmuseum'],
     ['met_461607', 0, '', 54.5, .738, 1192, 534.92, 'Mirror frame · c. 1480', 'The Met'],
     ['pd_71cd4c17', 4, 'pw', 38, 1.117, 316.87, 662, 'Ole Worm’s museum · 1655', 'Smithsonian Libraries and Archives'],
     ['met_684911', 0, '', 49, .993, -58, 55, 'Shield · 17th century', 'The Met'],
-    ['cma_329319', 4, 'gi', 32, .683, -58, 182.6, 'Study of a Tulip · c. 1645', 'Cleveland Museum of Art'],
+    ['cma_329319', 4, 'gi', 32, .683, 212, 382, 'Study of a Tulip · c. 1645', 'Cleveland Museum of Art'],
     ['met_438543', 6, 'eb', 59.4, 1.261, 23.2, 260.84, 'Still Life with Shells · late 1620s', 'The Met'],
     // Right block (one botanical print fills a gap in the left block).
     ['met_257613', 0, '', 28.3, .46, 965, 55, 'Mask of Pan · 1st century', 'The Met'],
@@ -122,7 +116,7 @@
     ['pd_682f05f1', 2.5, 'pw', 40, 1.458, 1027, 704, 'A mermaid · Louis Renard, 1754', 'Ernst Mayr Library, Harvard'],
     ['pd_aa48095e', 3, 'pw', 33, .752, 1200.31, 305.4, 'Great Barrier Reef fishes · William Saville-Kent, 1893', 'Collection not identified'],
     ['pd_888f3c82', 2.5, 'gi', 14.2, .804, 965, 132.92, 'Stag beetle · Albrecht Dürer, 1505', 'J. Paul Getty Museum'],
-    ['pd_a870edd8', 2.5, 'gi', 16.6, .664, 278.44, 107.72, 'Dragonfly, pear and carnation · Joris Hoefnagel, 1561–96', 'J. Paul Getty Museum'],
+    ['pd_a870edd8', 2.5, 'gi', 16.6, .664, 291, 480, 'Dragonfly, pear and carnation · Joris Hoefnagel, 1561–96', 'J. Paul Getty Museum'],
     ['met_454718', 3, 'pw', 53.7, 1.451, 1145, 704.78, 'Two sides of a Bengal river fish · c. 1804', 'The Met'],
     // Barometers beyond the bell-pull; the botanical prints finish both blocks.
     ['met_206967', 0, '', 116.2, .292, 1334, 55, 'Wall barometer-thermometer · c. 1760', 'The Met'],
@@ -134,15 +128,15 @@
     ['rijks_bk-16896-a', 0, '', 81.6, .624, -105, 400, 'Gilt-bronze wall light · c. 1750–60', 'Rijksmuseum'],
     ['rijks_bk-1980-26-a', 0, '', 75, .531, 1436, 398, 'Gilt-limewood wall light · c. 1755–70', 'Rijksmuseum'],
     ['rijks_bk-15782-b', 0, '', 60.4, .633, 1436, 610, 'Silver wall sconce · Hendrik Swierinck, 1745', 'Rijksmuseum'],
-    // Small objects fill the spaces between larger anchors, at the same 2.4 px/cm.
-    ['met_190455', 0, '', 12.7, 0.393, 246.52, 412.69, 'Key with a crowned cipher · c. 1808–13', 'The Met'],
+    // Small objects, one to a gap between the larger pieces (never in a group), at the same 2.4 px/cm.
+    ['met_190455', 0, '', 12.7, 0.393, 214, 594, 'Key with a crowned cipher · c. 1808–13', 'The Met'],
     ['met_186982', 0, '', 14, 3.432, 1042, 666, 'Key · c. 1600–1620', 'The Met'],
     ['cma_94392', 0, '', 7, 2.2, 1192, 675.72, 'Winged pectoral scarab · Egypt, 664–525 BCE', 'Cleveland Museum of Art'],
-    ['met_226426', 0, '', 15.9, 0.695, 210, 412.69, 'Charles I · Wenceslaus Hollar, 1650–70', 'The Met'],
-    ['met_193696', 0, '', 13.7, 0.602, 268.5, 412.69, 'Portrait of a lady · 1560–80', 'The Met'],
-    ['cma_140480', 0, '', 5.6, 0.424, 208.53, 555.78, 'Spoon with Saint Paul as an athlete · 350–400', 'Cleveland Museum of Art'],
-    ['cma_152340', 0, '', 5.8, 0.833, 208.53, 599.97, 'Seal of Doge Michele Steno · 1400–09', 'Cleveland Museum of Art'],
-    ['cma_154774', 0, '', 12, 2.679, 208.53, 579.22, 'Powder horn · 17th–18th century', 'Cleveland Museum of Art']
+    ['met_226426', 0, '', 15.9, 0.695, 229, 492, 'Charles I · Wenceslaus Hollar, 1650–70', 'The Met'],
+    ['met_193696', 0, '', 13.7, 0.602, 1158, 322, 'Portrait of a lady · 1560–80', 'The Met'],
+    ['cma_140480', 0, '', 5.6, 0.424, 366, 776, 'Spoon with Saint Paul as an athlete · 350–400', 'Cleveland Museum of Art'],
+    ['cma_152340', 0, '', 5.8, 0.833, 430, 88, 'Seal of Doge Michele Steno · 1400–09', 'Cleveland Museum of Art'],
+    ['cma_154774', 0, '', 12, 2.679, 1062, 792, 'Powder horn · 17th–18th century', 'Cleveland Museum of Art']
   ];
   var HANG_HTML = HANG.map(function (h) {
     var L = h[3] * PXCM, w = h[4] >= 1 ? L : L * h[4], ht = h[4] >= 1 ? L / h[4] : L, f = h[1] * PXCM;
@@ -155,6 +149,15 @@
 
   var room = el('div', { id: 'room', 'aria-label': "The collector's room" });
   var world = el('div', { id: 'world' }, '<div class="rwall"></div><div class="rskirt"></div><div class="rfloor"></div><div id="rtitle"><i class="cord l"></i><i class="cord r"></i></div><div id="rcab"></div>' + HANG_HTML + OBJS);
+  // the hanging cords (the title's and the bell-pull) in the same twisted gilt rope as the curtain ties, and the bell-pull's tassel
+  function dressCords() {
+    var PM = window.Passementerie; if (!PM) return;
+    var url = 'url(' + PM.ropeVertical() + ')';
+    document.querySelectorAll('.cord, .bellrope').forEach(function (c) { c.style.backgroundImage = url; c.classList.add('roped'); });
+    var cv = world.querySelector('.belltas'); if (!cv) return;
+    var g = cv.getContext('2d'), k = cv.width / 60; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, 60, 128);
+    g.translate(30, 3); g.scale(1.35, 1.35); PM.drawTassel(g, 0, 0, 0, 0);
+  }
   room.appendChild(world);
   body.appendChild(room);
   var title = document.querySelector('h1.title');
@@ -200,6 +203,7 @@
         '<p class="note">The papers are Cooper Hewitt wallpapers (CC0), drawn to the cabinet’s scale. Your choices are kept in this browser.</p></div>' +
     '</div>');
   [room, el('div', { id: 'rceil', 'aria-hidden': 'true' }), el('canvas', { id: 'rcloth', 'aria-hidden': 'true' }), el('div', { id: 'topshade', 'aria-hidden': 'true' }), el('canvas', { id: 'rrod', 'aria-hidden': 'true' }), intro, footL, footR, scrim, panel].forEach(function (n) { body.appendChild(n); });
+  try { dressCords(); } catch (e) { }
   // the page's own card, drawer tray and placing note float above the room
   ['card', 'tray', 'placenote'].forEach(function (id) { var n = $(id); if (n) body.appendChild(n); });
   // the about page takes the two paragraphs of the introduction and the credits; the room page takes the settings table
@@ -214,7 +218,7 @@
   roomPg.insertBefore(document.querySelector('.room'), roomPg.firstChild);
 
   // ---------- view ----------
-  var vw = 0, vh = 0, s0 = 1, z = 1, zT = 1, tx = 0, ty = 0, anchor = null, zAnim = 0, inRoom = false, lift = 0;
+  var vw = 0, vh = 0, s0 = 1, z = 1, zT = 1, tx = 0, ty = 0, anchor = null, zAnim = 0, inRoom = false;
   function base() { return { tx: (vw - DW * s0) / 2, ty: (vh - DH * s0) / 2 }; }
   function clampPan() {
     var S = s0 * z, w = DW * S, h = DH * S, cx = (vw - w) / 2, cy = (vh - h) / 2;
@@ -223,7 +227,7 @@
   }
   function apply() {
     clampPan();
-    world.style.transform = 'translate(' + tx.toFixed(2) + 'px,' + (ty - lift).toFixed(2) + 'px) scale(' + (s0 * z).toFixed(5) + ')';
+    world.style.transform = 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + (s0 * z).toFixed(5) + ')';
     $('zLvl').textContent = (Math.round(z * 10) / 10).toFixed(1).replace('.0', '') + '×';
     $('zOut').disabled = z <= 1.001; $('zAll').disabled = z <= 1.001; $('zIn').disabled = z >= ZMAX - 0.001;
     room.classList.toggle('can-pan', inRoom && z > 1.001);
@@ -276,19 +280,8 @@
       if (t < 1) requestAnimationFrame(f); else if (done) done();
     })(t0);
   }
-  // an open drawer tray covers the foot of the window: the room rises just enough to keep the shelves in sight above it
+  // an open drawer tray floats over the foot of the window: the room itself never moves for it
   var tray = $('tray');
-  function setLift() {
-    var want = 0;
-    if (tray && tray.classList.contains('show')) {
-      var r = $('cab').getBoundingClientRect(), shelves = r.top + r.height * 0.645 + lift;
-      want = Math.max(0, shelves - (vh - tray.offsetHeight - 8));
-    }
-    if (Math.abs(want - lift) < 1) return;
-    if (!reduced) { world.style.transition = 'transform .45s cubic-bezier(.3,.7,.3,1)'; setTimeout(function () { world.style.transition = ''; }, 480); }
-    lift = want; apply();
-  }
-  if (tray && window.MutationObserver) new MutationObserver(function () { requestAnimationFrame(setLift); }).observe(tray, { attributes: true, attributeFilter: ['class'] });
 
   // ---------- the curtain and the way in ----------
   // The title hangs large on the closed curtain and settles into its place above the cabinet as the curtains part.
@@ -586,5 +579,5 @@
   // crossing the line between the room and the plain page (a window made narrow, a tablet turned) starts the page afresh
 
   // (the reload on crossing that line is set up in index.html's head, so a page that opened plain also comes back to the room)
-  window.__room = { curtain: curtain, replay: replay, enter: enter, view: function () { return { z: z, tx: tx, ty: ty, s0: s0, lift: lift }; }, zoomTo: zoomTo, wholeView: wholeView, openPanel: function (a) { openPanel(a, document.querySelector('.obj[data-act="' + a + '"]')); } };
+  window.__room = { curtain: curtain, replay: replay, enter: enter, view: function () { return { z: z, tx: tx, ty: ty, s0: s0 }; }, zoomTo: zoomTo, wholeView: wholeView, openPanel: function (a) { openPanel(a, document.querySelector('.obj[data-act="' + a + '"]')); } };
 })();

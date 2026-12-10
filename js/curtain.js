@@ -388,35 +388,181 @@
         if (!tucked) return c1;
         var gr = x.createLinearGradient(Xw, 0, Xw + 22 * d, 0); gr.addColorStop(0, c0); gr.addColorStop(1, c1); return gr;
       }
-      x.strokeStyle = fade('rgba(12,8,4,0)', 'rgba(12,8,4,.35)'); x.lineWidth = 8;
-      x.beginPath(); x.moveTo(Xw, y + 3); x.quadraticCurveTo((Xw + Xc) / 2, y + 10, Xc, y + 4); x.stroke();
-      x.strokeStyle = fade('rgba(14,16,10,.9)', '#26301f'); x.lineWidth = 6.5;
-      x.beginPath(); x.moveTo(Xw, y); x.quadraticCurveTo((Xw + Xc) / 2, y + 7, Xc, y + 1); x.stroke();
-      var n = Math.max(2, Math.floor(Math.abs(Xc - Xw) / 5)), i;
-      x.strokeStyle = 'rgba(150,132,84,.55)'; x.lineWidth = 1.1;
-      for (i = tucked ? Math.ceil(n * 0.2) : 0; i < n; i++) {
-        var t = (i + 0.5) / n, px = Xw + (Xc - Xw) * t, py = y + 14 * t * (1 - t) + t;
-        x.beginPath(); x.moveTo(px - 1.6 * d, py - 2.6); x.lineTo(px + 1.6 * d, py + 2.6); x.stroke();
-      }
-      if (a > 0.6) { x.globalAlpha = Math.min(1, (a - 0.6) / 0.3); tassel(x, Xc - 7 * d, y + 4); }
+      // the cord's shadow on the cloth, then the cord itself: a twisted gilt rope laid along the curve slice by slice
+      x.strokeStyle = fade('rgba(12,8,4,0)', 'rgba(12,8,4,.32)'); x.lineWidth = 8;
+      x.beginPath(); x.moveTo(Xw, y + 3.5); x.quadraticCurveTo((Xw + Xc) / 2, y + 10.5, Xc, y + 4.5); x.stroke();
+      var kx = (Xw + Xc) / 2, ky = y + 7;
+      drawCord(x, function (t) { var mt = 1 - t; return [mt * mt * Xw + 2 * mt * t * kx + t * t * Xc, mt * mt * y + 2 * mt * t * ky + t * t * (y + 1)]; },
+        tucked ? 18 : 0, d);
+      if (a > 0.6) { x.globalAlpha = Math.min(1, (a - 0.6) / 0.3); drawTassel(x, Xc - 6 * d, y + 2, s.tasselA || 0, s.fringeA || 0); }
       x.restore();
     });
   };
-  function tassel(x, tx, ty) {         // knob, skirt band and fringe hanging from the cord
-    var i;
-    x.strokeStyle = '#26301f'; x.lineWidth = 2;
-    x.beginPath(); x.moveTo(tx, ty); x.lineTo(tx, ty + 12); x.stroke();
-    // the knob in two flat fills (a gradient here made the first tied frame take 80-150 ms on this GPU)
-    x.fillStyle = '#1c150c'; x.beginPath(); x.ellipse(tx, ty + 18, 5.5, 7, 0, 0, Math.PI * 2); x.fill();
-    x.fillStyle = '#4e3e24'; x.beginPath(); x.ellipse(tx - 1.2, ty + 17, 3, 5.4, 0, 0, Math.PI * 2); x.fill();
-    x.fillStyle = 'rgba(150,124,74,.5)'; x.beginPath(); x.ellipse(tx - 1.8, ty + 15.5, 1.1, 2.4, 0, 0, Math.PI * 2); x.fill();
-    x.fillStyle = '#2b3524'; x.fillRect(tx - 6, ty + 24, 12, 4);
-    for (i = 0; i < 13; i++) {
-      var fq = i / 12 - 0.5, len = 44 - Math.abs(fq) * 10;
-      x.strokeStyle = i % 3 ? '#4f4426' : '#6d5d33'; x.lineWidth = 1.3;
-      x.beginPath(); x.moveTo(tx + fq * 10, ty + 28); x.quadraticCurveTo(tx + fq * 13, ty + 28 + len * 0.6, tx + fq * 15, ty + 28 + len); x.stroke();
+
+  // ---------- cord and tassel: antique gilt passementerie ----------
+  // Painted once into sprites, from height fields lit from the upper left (like the frames on the walls): a three-ply rope whose
+  // strands are each spun of fine threads, and a tassel in separate parts (knot and netted head on one pivot, the fringe on a second
+  // pivot at the skirt) so each can be swung on its own. Old gold, not bright: dull threads, dirt in the grooves, a soft sheen.
+  var PASS = null, PS = 4;   // sprites at 4 px per room px
+  var GOLDP = [[0, 30, 22, 10], [0.3, 82, 62, 28], [0.56, 138, 108, 54], [0.8, 186, 154, 92], [1, 226, 202, 146]];
+  function goldAt(b, out) {
+    b = clamp(b, 0, 1);
+    for (var i = 1; i < GOLDP.length; i++) if (b <= GOLDP[i][0]) {
+      var A = GOLDP[i - 1], B = GOLDP[i], k = (b - A[0]) / (B[0] - A[0]);
+      out[0] = A[1] + (B[1] - A[1]) * k; out[1] = A[2] + (B[2] - A[2]) * k; out[2] = A[3] + (B[3] - A[3]) * k; return out;
     }
-    x.fillStyle = '#26301f'; x.fillRect(tx - 7, ty + 33, 14, 2.5);
+    return out;
+  }
+  function hsh(x, y) { var h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+  var LX = -0.34, LY = -0.78, LZ = 0.52, LN = Math.hypot(LX, LY, LZ); LX /= LN; LY /= LN; LZ /= LN;
+  var HX = LX, HY = LY, HZ = LZ + 1, HN = Math.hypot(HX, HY, HZ); HX /= HN; HY /= HN; HZ /= HN;
+  function shadeGold(nx, ny, nz, ao, fib, out, green) {
+    var df = Math.max(0, nx * LX + ny * LY + nz * LZ), sp = Math.pow(Math.max(0, nx * HX + ny * HY + nz * HZ), 18);
+    goldAt((0.1 + 0.72 * Math.pow(df, 1.25)) * ao * fib + 0.28 * sp * ao, out);
+    if (green) { var g = green; out[0] += (26 * (0.4 + df) - out[0]) * g; out[1] += (44 * (0.4 + df) - out[1]) * g; out[2] += (30 * (0.4 + df) - out[2]) * g; }
+    return out;
+  }
+  function makePass() {
+    if (PASS) return PASS;
+    PASS = {};
+    // the rope: one repeat of the twist, seamless along its length
+    var D = 6.2, P = 8.4, w = Math.round(P * PS), h = Math.round(D * PS) + 2, c = document.createElement('canvas');
+    c.width = w; c.height = h; var g = c.getContext('2d'), im = g.createImageData(w, h), dd = im.data, col = [0, 0, 0];
+    var H = new Float32Array(w * h), S = new Float32Array(w * h), X, Y, i;
+    for (Y = 0; Y < h; Y++) for (X = 0; X < w; X++) {
+      var yy = ((Y + 0.5) / h) * 2 - 1, cyl = 1 - yy * yy; i = Y * w + X;
+      if (cyl <= 0) { H[i] = -1; continue; }
+      var u = 3 * (X + 0.5) / w + yy * 0.95, uf = u - Math.floor(u), lobe = Math.sqrt(Math.max(0, 1 - Math.pow(2 * uf - 1, 2)));
+      H[i] = Math.sqrt(cyl) * (0.72 + 0.28 * lobe); S[i] = lobe + 0.001 * Math.floor(u);
+    }
+    for (Y = 1; Y < h - 1; Y++) for (X = 0; X < w; X++) {
+      i = Y * w + X; if (H[i] < 0) continue;
+      var xl = Y * w + (X + w - 1) % w, xr = Y * w + (X + 1) % w, hu = H[i - w] < 0 ? 0 : H[i - w], hd = H[i + w] < 0 ? 0 : H[i + w];
+      var nx = -(H[xr] - H[xl]) * PS * 0.9, ny = -(hd - hu) * PS * 0.9, nn = Math.hypot(nx, ny, 1);
+      var lobe2 = S[i] - Math.floor(S[i] * 1000) / 1000, uq = 3 * (X + 0.5) / w + (((Y + 0.5) / h) * 2 - 1) * 0.95;
+      // threads within a strand run along it: fine stripes across the strand's own direction
+      var fib = 0.8 + 0.28 * hsh(Math.floor((uq - Math.floor(uq)) * 14) + Math.floor(uq) * 31, 7) * (0.6 + 0.4 * Math.sin((uq - Math.floor(uq)) * 44));
+      var ao = 0.45 + 0.55 * Math.pow(Math.min(1, S[i] % 1 + 0.0001), 0.7);
+      shadeGold(nx / nn, ny / nn, 1 / nn, ao, fib, col);
+      var al = clamp((1 - Math.abs(((Y + 0.5) / h) * 2 - 1)) * h * 0.5, 0, 1), j = i * 4;
+      dd[j] = col[0]; dd[j + 1] = col[1]; dd[j + 2] = col[2]; dd[j + 3] = 255 * al;
+    }
+    g.putImageData(im, 0, 0);
+    PASS.rope = c; PASS.ropeP = P; PASS.ropeD = D;
+
+    // knot and head, on one sprite hung from its top centre: a rope knot, a bead, the netted bulb, a ring and the bullion skirt
+    var TW = 22, TH = 34, tw = TW * PS, th = TH * PS, hc = document.createElement('canvas'); hc.width = tw; hc.height = th;
+    var hg = hc.getContext('2d'), him = hg.createImageData(tw, th), hd2 = him.data;
+    // radius of the surface of revolution at height yy (room px from the pivot), and which part it is
+    function prof(yy) {
+      if (yy < 0) return [0, 0];
+      if (yy < 5.6) return [Math.sqrt(Math.max(0, 1 - Math.pow((yy - 2.8) / 2.8, 2))) * 3.3, 1];   // the knot
+      if (yy < 7.2) return [1.5, 2];                                                                   // neck
+      if (yy < 9.6) return [Math.sqrt(Math.max(0, 1 - Math.pow((yy - 8.4) / 1.2, 2))) * 2.4 + 0.8, 3];  // bead
+      if (yy < 21.5) { var t = (yy - 9.6) / 11.9; return [1.4 + 5.0 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.8)), 0.9) * (0.75 + 0.25 * t), 4]; } // netted bulb
+      if (yy < 23.6) return [5.9 + 0.9 * Math.sqrt(Math.max(0, 1 - Math.pow((yy - 22.55) / 1.05, 2))), 5];  // ring
+      if (yy < 33.2) { var q = (yy - 23.6) / 9.6; return [5.7 + 3.3 * Math.pow(Math.sin(q * Math.PI / 2), 1.3), 6]; }   // bell-shaped              // bullion skirt
+      return [0, 0];
+    }
+    for (Y = 0; Y < th; Y++) {
+      var wy = (Y + 0.5) / PS, pr = prof(wy), r = pr[0], part = pr[1];
+      if (!part) continue;
+      var r1 = prof(wy - 0.25)[0], r2 = prof(wy + 0.25)[0], dr = (r2 - r1) / 0.5;
+      for (X = 0; X < tw; X++) {
+        var wx = (X + 0.5) / PS - TW / 2, ax = Math.abs(wx);
+        if (ax >= r) continue;
+        var sn = wx / r, cz = Math.sqrt(1 - sn * sn), phi = Math.asin(sn);
+        var nx2 = sn, ny2 = -dr * cz, nz2 = cz, fib2 = 1, ao2 = 1, grn = 0, bump = 0;
+        if (part === 1) {   // the knot: three crossing turns of rope
+          var kn = Math.sin(phi * 3 + wy * 1.9), kn2 = Math.sin(-phi * 3 + wy * 1.9);
+          bump = Math.max(kn, kn2); ao2 = 0.6 + 0.4 * (bump * 0.5 + 0.5); fib2 = 0.85 + 0.2 * Math.sin(wy * 9 + phi * 6);
+        } else if (part === 4) {   // a net of gilt cord over a thread-wound bulb (the wound bulb shows dark green between)
+          var na = (phi * 4.4 + wy * 0.62), nb = (phi * 4.4 - wy * 0.62);
+          var la = Math.abs(na - Math.round(na)), lb = Math.abs(nb - Math.round(nb)), net = Math.max(0, 1 - Math.min(la, lb) / 0.12);
+          var wound = 0.82 + 0.18 * Math.sin(wy * PS * 2.1);
+          bump = net; ao2 = 0.62 + 0.38 * net; fib2 = net > 0.05 ? 0.95 : wound; grn = net > 0.05 ? 0 : 0.62;
+        } else if (part === 6) {   // bullion: coiled loops hanging side by side
+          var lp = phi * 11, lf = lp - Math.floor(lp), loop = Math.sqrt(Math.max(0, 1 - Math.pow(2 * lf - 1, 2)));
+          if (wy > 31.4 + 1.8 * loop) continue;   // each loop hangs lowest at its middle: a scalloped hem
+          bump = loop; ao2 = 0.4 + 0.6 * loop; fib2 = 0.8 + 0.25 * Math.sin(wy * PS * 2.6 + lf * 3);
+          nx2 = sn * 0.6 + (lf - 0.5) * 0.9 * cz;
+        } else if (part === 5 || part === 3) { fib2 = 0.92 + 0.12 * Math.sin(phi * 30); }
+        else fib2 = 0.9;
+        var nn2 = Math.hypot(nx2, ny2, nz2);
+        shadeGold(nx2 / nn2, ny2 / nn2, nz2 / nn2, ao2 * (0.7 + 0.3 * cz), fib2 * (0.9 + 0.1 * bump), col, grn);
+        var edge = clamp((r - ax) * PS, 0, 1), j2 = (Y * tw + X) * 4;
+        hd2[j2] = col[0]; hd2[j2 + 1] = col[1]; hd2[j2 + 2] = col[2]; hd2[j2 + 3] = 255 * edge;
+      }
+    }
+    hg.putImageData(him, 0, 0);
+    PASS.head = hc; PASS.headW = TW; PASS.headH = TH; PASS.skirtY = 32.4;
+
+    // the fringe: a back layer in shadow, then the front threads; gilt with some dark green silk among them, uneven ends
+    var FW = 26, FH = 50, fc = document.createElement('canvas'); fc.width = FW * PS; fc.height = FH * PS;
+    var fg = fc.getContext('2d'); fg.scale(PS, PS); fg.lineCap = 'round';
+    for (var layer = 0; layer < 2; layer++) {
+      var n = layer ? 58 : 40;
+      for (i = 0; i < n; i++) {
+        var q2 = (i + hsh(i, 3 + layer) * 0.8) / n - 0.5, top = FW / 2 + q2 * 16.5, bot = FW / 2 + q2 * 23 + (hsh(i, 9 + layer) - 0.5) * 2.2;
+        var len = FH - 4 - Math.abs(q2) * 7 - Math.pow(hsh(i, 5 + layer), 2) * 6, green = hsh(i, 11 + layer) < 0.22;
+        var lit = layer ? 0.3 + 0.42 * (0.5 - q2) * (0.6 + 0.4 * hsh(i, 13)) : 0.1 + 0.1 * hsh(i, 15);
+        goldAt(lit, col); if (green) { col[0] = 22 + 30 * lit; col[1] = 40 + 46 * lit; col[2] = 28 + 30 * lit; }
+        fg.strokeStyle = 'rgb(' + (col[0] | 0) + ',' + (col[1] | 0) + ',' + (col[2] | 0) + ')'; fg.lineWidth = layer ? 0.5 : 0.7;
+        var wob = (hsh(i, 21 + layer) - 0.5) * 1.6;   // threads are not combed straight
+        fg.beginPath(); fg.moveTo(top, 0); fg.bezierCurveTo(top + q2 * 2 + wob, len * 0.35, bot - q2 * 1.5 - wob, len * 0.7, bot, len); fg.stroke();
+        if (layer && !green) {   // a glint down each lit thread
+          goldAt(Math.min(1, lit + 0.3), col); fg.strokeStyle = 'rgba(' + (col[0] | 0) + ',' + (col[1] | 0) + ',' + (col[2] | 0) + ',.55)'; fg.lineWidth = 0.25;
+          fg.beginPath(); fg.moveTo(top - 0.1, len * 0.05); fg.bezierCurveTo(top + q2 * 2 - 0.1, len * 0.35, bot - q2 * 1.5 - 0.1, len * 0.6, bot - 0.1, len * 0.8); fg.stroke();
+        }
+      }
+    }
+    // a band of shadow just under the skirt, where the threads crowd in
+    var sg = fg.createLinearGradient(0, 0, 0, 6); sg.addColorStop(0, 'rgba(15,10,4,.55)'); sg.addColorStop(1, 'rgba(15,10,4,0)');
+    fg.globalCompositeOperation = 'source-atop'; fg.fillStyle = sg; fg.fillRect(0, 0, FW, 6); fg.globalCompositeOperation = 'source-over';
+    PASS.fringe = fc; PASS.fringeW = FW; PASS.fringeH = FH;
+    return PASS;
+  }
+  // the same rope stood upright (lit from the left), for cords that hang straight down: the room's title and the bell-pull
+  var ropeUp = null;
+  function ropeVertical() {
+    if (ropeUp) return ropeUp;
+    var P = makePass(), c = document.createElement('canvas'); c.width = P.rope.height; c.height = P.rope.width;
+    var g = c.getContext('2d'); g.translate(0, c.height); g.rotate(-Math.PI / 2); g.drawImage(P.rope, 0, 0);
+    ropeUp = c.toDataURL('image/png'); return ropeUp;
+  }
+  window.Passementerie = { ropeVertical: ropeVertical, drawTassel: function (x, tx, ty, a, f) { drawTassel(x, tx, ty, a, f); }, size: function () { var P = makePass(); return { headW: P.headW, skirtY: P.skirtY, fringeW: P.fringeW, fringeH: P.fringeH }; } };
+  // lay the rope along a curve, one thin slice per room px; `fadeIn` px at the start darken into the fold the cord comes out of
+  function drawCord(x, at, fadeIn, d) {
+    var P = makePass(), B = x.getTransform ? x.getTransform() : null, len = 0, pts = [], k, N = 48;
+    for (k = 0; k <= N; k++) pts.push(at(k / N));
+    for (k = 1; k <= N; k++) len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+    var steps = Math.max(2, Math.ceil(len / 0.9)), D = P.ropeD, tw = P.rope.width, th = P.rope.height, per = P.ropeP, sw = 0.9 / per * tw;
+    var dark = x.globalAlpha;
+    for (k = 0; k < steps; k++) {
+      var t = (k + 0.5) / steps, p = at(t), q = at(Math.min(1, t + 0.01)), r0 = at(Math.max(0, t - 0.01));
+      var ang = Math.atan2(q[1] - r0[1], q[0] - r0[0]), s0 = ((k * 0.9 * d) % per + per) % per / per * tw;
+      var ca = Math.cos(ang), sa = Math.sin(ang);
+      if (B) x.setTransform(B.a * ca + B.c * sa, B.b * ca + B.d * sa, -B.a * sa + B.c * ca, -B.b * sa + B.d * ca, B.a * p[0] + B.c * p[1] + B.e, B.b * p[0] + B.d * p[1] + B.f);
+      else { x.save(); x.translate(p[0], p[1]); x.rotate(ang); }
+      var along = t * len;
+      x.globalAlpha = dark * (fadeIn ? clamp(along / fadeIn, 0, 1) * 0.85 + 0.15 : 1);
+      x.drawImage(P.rope, Math.min(tw - sw, s0), 0, sw, th, -0.55, -D / 2, 1.1, D);
+      if (fadeIn && along < fadeIn) { x.globalAlpha = dark * (1 - along / fadeIn) * 0.8; x.fillStyle = '#0c0804'; x.fillRect(-0.55, -D / 2, 1.1, D); }
+      if (!B) x.restore();
+    }
+    if (B) x.setTransform(B); x.globalAlpha = dark;
+  }
+  // the tassel hangs from (tx, ty): ang swings the knot and head about that point, fang the fringe about the skirt
+  function drawTassel(x, tx, ty, ang, fang) {
+    var P = makePass();
+    x.save(); x.translate(tx, ty); x.rotate(ang || 0);
+    // its soft shadow on the cloth behind
+    x.fillStyle = 'rgba(10,7,3,.22)'; x.beginPath(); x.ellipse(2.2, 46, 9, 34, 0, 0, Math.PI * 2); x.fill();
+    x.save(); x.translate(0, P.skirtY); x.rotate(fang || 0);
+    x.drawImage(P.fringe, -P.fringeW / 2, -1.2, P.fringeW, P.fringeH);
+    x.restore();
+    x.drawImage(P.head, -P.headW / 2, 0, P.headW, P.headH);
+    x.restore();
   }
 
   // ---------- physics ----------
@@ -487,6 +633,8 @@
     ringW: 6.2,          // 1/s: rings running along the pole on their own (critically damped)
     ringMax: 2.0,        // travel/s: top speed of the rings on the pole
     shear: 1.5,          // max |dx| of the leading edge per px of drop (a safety stop; the S profile stays well inside it)
+    bend: 0.32,          // bending stiffness of the velvet: share of a corner taken out per 60 Hz frame
+    bendFree: 3.5,       // px of curvature per row (second difference) the cloth takes freely; only sharper bends are relaxed
     tieV: 0.56,          // tie height as a fraction of the drop (the room's tall arch is drawn to this height)
     tieIn: 4.2, tieOut: 6,  // 1/s: gathering into the tie, letting go of it (about 0.45 s: the cord never flings the cloth)
     tieWaist: 0.62,      // tied waist width / stack width at the top
@@ -515,7 +663,10 @@
     return (2 * t3 - 3 * t2 + 1) * p1 + (t3 - 2 * t2 + t) * m1 + (-2 * t3 + 3 * t2) * p2 + (t3 - t2) * m2;
   }
   var wDown = new Float64Array(PR), wUp = 2 / (M.lagUp / (PR - 1));
-  for (var ri0 = 0; ri0 < PR; ri0++) wDown[ri0] = 2 / (M.lagDown / (PR - 1) * (0.5 + ri0 / (PR - 1)));
+  // The lag of each row grows toward the hem as x^1.5 (it grew in a straight line before). A chain of followers with equal steps
+  // drags behind rings running at a steady speed as a straight slant; growing steps make the trailing edge a curve, the cloth near
+  // the rings close behind them and the hem swinging wide. The steps still add up to M.lagDown, so the cloth weighs the same.
+  for (var ri0 = 0; ri0 < PR; ri0++) wDown[ri0] = 2 / (M.lagDown / (PR - 1) * (0.2 + 1.6 * Math.pow(ri0 / (PR - 1), 1.5)) / 0.84);
   var tieBuf = new Float64Array(2), tieRate = new Float64Array(2);
   function prepare(s) {
     if (s._drape3) return;
@@ -673,6 +824,25 @@
     for (i = r - 1; i >= 0; i--) {
       Tn = this._travel(i + 1); Ti = this._travel(i); En = Tn * o[i + 1]; Ei = Ti * o[i];
       if (Math.abs(Ei - En) > dyMax) { o[i] = (En + (Ei > En ? dyMax : -dyMax)) / Ti; ov[i] = ov[i + 1] * Tn / Ti; }
+    }
+    // bending: heavy velvet will not fold to a corner along its leading edge. Bends sharper than M.bendFree are relaxed toward
+    // their neighbours (the rings and the held row stay where they are; the hem is free, so it continues the line above it).
+    // Above a hand the edge is already drawn as one even curve from the rings, so only the cloth below the hand is relaxed then.
+    // Gentle curves are left alone, so the lag of the free cloth still shows as a curve.
+    if (!this.reduced) {
+      var EB = s._eb || (s._eb = new Float64Array(PR)), DB = s._db || (s._db = new Float64Array(PR)), kB = 1 - Math.pow(1 - M.bend, dt * 60);
+      for (i = 0; i < PR; i++) EB[i] = this._travel(i) * o[i];
+      for (var it = 0; it < 2; it++) {
+        var i0 = g ? r + 1 : 1;
+        for (i = 1; i < PR; i++) DB[i] = 0;
+        for (i = i0; i < PR; i++) {
+          var lap = i < PR - 1 ? EB[i - 1] + EB[i + 1] - 2 * EB[i] : 2 * EB[i - 1] - EB[i - 2] - EB[i];
+          var ex = Math.abs(lap) - M.bendFree;
+          DB[i] = ex > 0 ? (lap > 0 ? ex : -ex) * kB * (i < PR - 1 ? 0.5 : 1) : 0;
+        }
+        for (i = 1; i < PR; i++) EB[i] += DB[i];
+      }
+      for (i = g ? r + 1 : 1; i < PR; i++) o[i] = clamp(EB[i] / this._travel(i), 0, 1);
     }
     // settle: snap once everything is within a hair of rest
     var moving = !!g;
