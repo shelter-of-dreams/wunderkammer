@@ -438,5 +438,101 @@
     },
     "display_method": "Original museum JPEG, unchanged, embedded in an SVG with native clipping paths.",
     "note": "The official record uses a photograph of a pair. The right-hand sconce is shown; the photograph does not identify which side is A or B. The display label deliberately omits the suffix."
+  },
+  {
+    "id": "met_190455",
+    "title": "Key with a crowned cipher · c. 1808–13",
+    "holding_institution": "The Metropolitan Museum of Art",
+    "display_collection": "The Met",
+    "holding_status": "identified",
+    "object_record_url": "https://www.metmuseum.org/art/collection/search/190455",
+    "image_source_url": "https://www.metmuseum.org/art/collection/search/190455",
+    "licence": "CC0 (Met Open Access)",
+    "checked_on": "2026-12-10",
+    "note": "mobile salon wall, small filler (cut-out from museum photo)"
+  },
+  {
+    "id": "met_186982",
+    "title": "Key · c. 1600–1620",
+    "holding_institution": "The Metropolitan Museum of Art",
+    "display_collection": "The Met",
+    "holding_status": "identified",
+    "object_record_url": "https://www.metmuseum.org/art/collection/search/186982",
+    "image_source_url": "https://www.metmuseum.org/art/collection/search/186982",
+    "licence": "CC0 (Met Open Access)",
+    "checked_on": "2026-12-10",
+    "note": "mobile salon wall, small filler (cut-out from museum photo)"
+  },
+  {
+    "id": "cma_94392",
+    "title": "Winged pectoral scarab · Egypt, 664–525 BCE",
+    "holding_institution": "Cleveland Museum of Art",
+    "display_collection": "Cleveland Museum of Art",
+    "holding_status": "identified",
+    "object_record_url": "https://clevelandart.org/art/1914.766",
+    "image_source_url": "https://clevelandart.org/art/1914.766",
+    "licence": "CC0 (CMA Open Access)",
+    "checked_on": "2026-12-10",
+    "note": "mobile salon wall, small filler (cut-out from museum photo)"
+  },
+  {
+    "id": "met_226426",
+    "title": "Charles I · Wenceslaus Hollar, 1650–70",
+    "holding_institution": "The Metropolitan Museum of Art",
+    "display_collection": "The Met",
+    "holding_status": "identified",
+    "object_record_url": "https://www.metmuseum.org/art/collection/search/226426",
+    "image_source_url": "https://www.metmuseum.org/art/collection/search/226426",
+    "licence": "CC0 (Met Open Access)",
+    "checked_on": "2026-12-10",
+    "note": "mobile salon wall, small filler (cut-out from museum photo)"
+  },
+  {
+    "id": "met_193696",
+    "title": "Portrait of a lady · 1560–80",
+    "holding_institution": "The Metropolitan Museum of Art",
+    "display_collection": "The Met",
+    "holding_status": "identified",
+    "object_record_url": "https://www.metmuseum.org/art/collection/search/193696",
+    "image_source_url": "https://www.metmuseum.org/art/collection/search/193696",
+    "licence": "CC0 (Met Open Access)",
+    "checked_on": "2026-12-10",
+    "note": "mobile salon wall, small filler (cut-out from museum photo)"
+  },
+  {
+    "id": "cma_140480",
+    "title": "Spoon with Saint Paul as an athlete · 350–400",
+    "holding_institution": "Cleveland Museum of Art",
+    "display_collection": "Cleveland Museum of Art",
+    "holding_status": "identified",
+    "object_record_url": "https://clevelandart.org/art/1964.39",
+    "image_source_url": "https://clevelandart.org/art/1964.39",
+    "licence": "CC0 (CMA Open Access)",
+    "checked_on": "2026-12-10",
+    "note": "mobile salon wall, small filler (cut-out from museum photo)"
+  },
+  {
+    "id": "cma_152340",
+    "title": "Seal of Doge Michele Steno · 1400–09",
+    "holding_institution": "Cleveland Museum of Art",
+    "display_collection": "Cleveland Museum of Art",
+    "holding_status": "identified",
+    "object_record_url": "https://clevelandart.org/art/1985.198",
+    "image_source_url": "https://clevelandart.org/art/1985.198",
+    "licence": "CC0 (CMA Open Access)",
+    "checked_on": "2026-12-10",
+    "note": "mobile salon wall, small filler (cut-out from museum photo)"
+  },
+  {
+    "id": "cma_154774",
+    "title": "Powder horn · 17th–18th century",
+    "holding_institution": "Cleveland Museum of Art",
+    "display_collection": "Cleveland Museum of Art",
+    "holding_status": "identified",
+    "object_record_url": "https://clevelandart.org/art/1989.351",
+    "image_source_url": "https://clevelandart.org/art/1989.351",
+    "licence": "CC0 (CMA Open Access)",
+    "checked_on": "2026-12-10",
+    "note": "mobile salon wall, small filler (cut-out from museum photo)"
   }
 ]

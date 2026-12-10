@@ -140,6 +140,7 @@
     var edge = h[5] + w + 2 * f > 1240 ? ' end' : h[5] < 200 ? ' start' : '';   // labels near a curtain open away from it
     return '<div class="piece' + (f ? ' framed ' + h[2] : '') + edge + '" style="left:' + h[5] + 'px;top:' + h[6] + 'px' + (f ? ';padding:' + f.toFixed(1) + 'px' : '') + '" role="img" aria-label="' + h[7] + ', ' + h[8] + '">' + (h[9] || '') +
       '<img src="img/hang/' + h[0] + '.' + (h[10] || 'webp') + '" alt="" draggable="false" style="width:' + w.toFixed(1) + 'px;height:' + ht.toFixed(1) + 'px">' +
+      (window.candlesFor ? window.candlesFor(h[0], w, ht, PXCM) : '') +
       '<span class="tag">' + h[7] + '<small>' + h[8] + '</small></span></div>';
   }).join('');
 

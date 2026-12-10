@@ -86,7 +86,7 @@ body.trayon{padding-bottom:190px}
 .tray-h b{font:400 18px "Fell SC",Georgia,serif;letter-spacing:.03em;color:#ece6da}
 .tray-h span{font-size:13.5px;color:#b9b0a2}
 .trow{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:4px;scrollbar-width:thin}
-.tit{position:relative;flex:0 0 96px;height:118px;border-radius:2px;background:#221a13;box-shadow:inset 0 0 0 1px #33261b;cursor:grab;touch-action:none;padding:8px 8px 26px}
+.tit{position:relative;flex:0 0 96px;height:118px;border-radius:2px;background:#221a13;box-shadow:inset 0 0 0 1px #33261b;cursor:grab;touch-action:pan-x;padding:8px 8px 26px}
 .tit img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(3px 4px 3px rgba(0,0,0,.6));pointer-events:none}
 .tit small{position:absolute;left:6px;right:6px;bottom:4px;font-size:12px;line-height:1.3;color:#cfc6b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tit.used{opacity:.38}
@@ -636,7 +636,7 @@ const cellAt=(x,y)=>{for(const el of cellsEl.children){const r=el.getBoundingCli
 let drag=null;
 function startDrag(e,id,fromEl){drag={id,x:e.clientX,y:e.clientY,moved:false,fromEl,pid:e.pointerId,ghost:null,over:null};}
 document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- if(!drag.moved&&Math.hypot(dx,dy)>7){drag.moved=true;const o=BY[drag.id];const g=document.createElement('div');g.className='ghost';const r=drag.fromEl.getBoundingClientRect();g.style.width=Math.max(60,r.width)+'px';g.style.height=Math.max(60,r.height)+'px';g.innerHTML=`<img src="${esc(o.img)}" alt="">`;document.body.append(g);drag.ghost=g;cab.classList.add('picking');drag.fromEl.style.opacity=.3;}
+ if(!drag.moved&&Math.hypot(dx,dy)>7){if(e.pointerType==='touch'&&drag.fromEl.classList.contains('tit')&&Math.abs(dx)>Math.abs(dy)){drag=null;return;}drag.moved=true;const o=BY[drag.id];const g=document.createElement('div');g.className='ghost';const r=drag.fromEl.getBoundingClientRect();g.style.width=Math.max(60,r.width)+'px';g.style.height=Math.max(60,r.height)+'px';g.innerHTML=`<img src="${esc(o.img)}" alt="">`;document.body.append(g);drag.ghost=g;cab.classList.add('picking');drag.fromEl.style.opacity=.3;}
  if(drag.moved){drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';const c=cellAt(e.clientX,e.clientY);if(drag.over!==c){drag.over&&drag.over.classList.remove('over');c&&c.classList.add('over');drag.over=c;}}});
 document.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;if(!armed)cab.classList.remove('picking');
  if(d.ghost){d.ghost.remove();d.fromEl.style.opacity='';d.over&&d.over.classList.remove('over');
@@ -650,7 +650,8 @@ document.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.pid)retur
  select(d.id,true);});
 document.addEventListener('pointercancel',()=>{if(drag){drag.ghost&&drag.ghost.remove();drag.fromEl.style.opacity='';drag.over&&drag.over.classList.remove('over');if(!armed)cab.classList.remove('picking');drag=null;}});
 itemsEl.addEventListener('pointerdown',e=>{const it=e.target.closest('.it');if(!it||!cab.classList.contains('open'))return;if(e.pointerType!=='touch'||!zoomed)e.preventDefault();startDrag(e,it.dataset.id,it);});
-trow.addEventListener('pointerdown',e=>{const t=e.target.closest('.tit');if(!t)return;e.preventDefault();startDrag(e,t.dataset.id,t);});
+// touch: a sideways swipe scrolls the drawer (the browser takes it and cancels the drag); lifting a piece upward drags it
+trow.addEventListener('pointerdown',e=>{const t=e.target.closest('.tit');if(!t)return;if(e.pointerType!=='touch')e.preventDefault();startDrag(e,t.dataset.id,t);});
 trow.addEventListener('keydown',e=>{const t=e.target.closest('.tit');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(armed===t.dataset.id)disarm();else arm(t.dataset.id);}});
 // ---------- placing: one piece taken up, shelves lit, a label saying so, until it is set down or cancelled ----------
 const placenote=$('#placenote');
@@ -905,7 +906,10 @@ saveBtn.onclick=async()=>{if(!lastBlob)return;let dl=null;try{dl=window.claude&&
 }
 
 </script>
+<script src="js/candles.js"></script>
 <script src="js/curtain.js"></script>
 <script src="js/room.js"></script>
+<script src="js/mwall.js"></script>
+<script src="js/mcurtain.js"></script>
 </body>
 </html>
