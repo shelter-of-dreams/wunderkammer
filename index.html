@@ -597,7 +597,7 @@ function showDrawer(i){openDrawer=i;document.querySelectorAll('.dr').forEach(d=>
  trow.querySelectorAll('.tit').forEach(t=>watchImg(t.querySelector('img'),t));
  tray.classList.add('show');document.body.classList.add('trayon');
  // keep the shelves in view above the docked drawer: bring the cabinet's glass part up if it sits too low
- if(!zoomed)requestAnimationFrame(()=>{const r=cab.getBoundingClientRect(),shelvesTop=r.top+r.height*.12,room=innerHeight-tray.offsetHeight;if(shelvesTop<0||r.top+r.height*.645>room)scrollBy({top:Math.min(shelvesTop-8,r.top+r.height*.645-room+6),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});}
+ if(!zoomed&&!document.documentElement.classList.contains('roommode'))requestAnimationFrame(()=>{const r=cab.getBoundingClientRect(),shelvesTop=r.top+r.height*.12,room=innerHeight-tray.offsetHeight;if(shelvesTop<0||r.top+r.height*.645>room)scrollBy({top:Math.min(shelvesTop-8,r.top+r.height*.645-room+6),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});}
 document.getElementById('trayX').onclick=()=>showDrawer(-1);
 // the docked drawer sits under the cabinet column, not across the side panel
 const dockTray=()=>{if(innerWidth<=900){tray.style.left='';tray.style.width='';return;}const r=cab.getBoundingClientRect();tray.style.left=(r.left+r.width/2)+'px';tray.style.width=Math.max(420,r.width)+'px';};
@@ -911,5 +911,6 @@ saveBtn.onclick=async()=>{if(!lastBlob)return;let dl=null;try{dl=window.claude&&
 <script src="js/room.js"></script>
 <script src="js/mwall.js"></script>
 <script src="js/mcurtain.js"></script>
+<script src="js/frames.js"></script>
 </body>
 </html>
