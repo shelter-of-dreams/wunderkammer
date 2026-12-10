@@ -374,15 +374,21 @@
   // The tieback that holds the tied shape: a twisted cord from a hook in the wall, round the gathered cloth at the tie height,
   // with a tassel in front. It is drawn in as the tie takes hold and lets go as the cloth is taken in hand, so the tied shape
   // is never held by something you cannot see.
+  // where the cord runs round the tied waist this moment (frame units): Xw where it comes out of the folds or the wall, Xc its
+  // end, where the tassel hangs (drawn in from Xw as the tie takes hold)
+  Curtain.prototype._tieCord = function (s) {
+    var tv = (Curtain.PHYSICS && Curtain.PHYSICS.tieV) || 0.6, y = this.fabTop + tv * this.fabH, a = clamp(s.tie || 0, 0, 1);
+    // the cord shows only round the front of the gathered waist: it comes out from between the folds a short way in from the
+    // leading edge (the room sets that length, t.cord); without it, it runs from the wall hook at the window edge
+    var eL = this.edgeAt(s, tv) + 5, span = this.tieShape && this.tieShape.cord ? this.tieShape.cord : eL + 4;
+    var Xw = this.toScreen(s, Math.max(-4, eL - span)), Xe = this.toScreen(s, eL);
+    return { y: y, tucked: eL - span > -4, Xw: Xw, Xc: Xw + (Xe - Xw) * Math.min(1, a * 1.15) };
+  };
   Curtain.prototype._drawTies = function (x) {
-    var self = this, tv = (Curtain.PHYSICS && Curtain.PHYSICS.tieV) || 0.6, y = this.fabTop + tv * this.fabH;
+    var self = this;
     this.sides.forEach(function (s) {
       var a = clamp(s.tie || 0, 0, 1); if (a < 0.02) return;
-      // the cord shows only round the front of the gathered waist: it comes out from between the folds a short way in from the
-      // leading edge (the room sets that length, t.cord); without it, it runs from the wall hook at the window edge
-      var eL = self.edgeAt(s, tv) + 5, span = self.tieShape && self.tieShape.cord ? self.tieShape.cord : eL + 4;
-      var tucked = eL - span > -4, d = s.sign, Xw = self.toScreen(s, Math.max(-4, eL - span)), Xe = self.toScreen(s, eL);
-      var Xc = Xw + (Xe - Xw) * Math.min(1, a * 1.15);
+      var tc = self._tieCord(s), y = tc.y, tucked = tc.tucked, d = s.sign, Xw = tc.Xw, Xc = tc.Xc;
       x.save(); x.globalAlpha = Math.min(1, a * 1.6); x.lineCap = 'round';
       function fade(c0, c1) {        // tucked in, the cord darkens into the fold it comes out of
         if (!tucked) return c1;
@@ -391,7 +397,8 @@
       // the cord's shadow on the cloth, then the cord itself: a twisted gilt rope laid along the curve slice by slice
       x.strokeStyle = fade('rgba(12,8,4,0)', 'rgba(12,8,4,.32)'); x.lineWidth = 8;
       x.beginPath(); x.moveTo(Xw, y + 3.5); x.quadraticCurveTo((Xw + Xc) / 2, y + 10.5, Xc, y + 4.5); x.stroke();
-      var kx = (Xw + Xc) / 2, ky = y + 7;
+      // the tassel tugs the end of the cord it hangs from: as the head swings, the last of the cord is drawn a little after it
+      var sa = Math.sin(s.tasselA || 0), kx = (Xw + Xc) / 2 - sa * 5, ky = y + 7 + Math.abs(sa) * 3;
       drawCord(x, function (t) { var mt = 1 - t; return [mt * mt * Xw + 2 * mt * t * kx + t * t * Xc, mt * mt * y + 2 * mt * t * ky + t * t * (y + 1)]; },
         tucked ? 18 : 0, d);
       if (a > 0.6) { x.globalAlpha = Math.min(1, (a - 0.6) / 0.3); drawTassel(x, Xc - 6 * d, y + 2, s.tasselA || 0, s.fringeA || 0); }
@@ -530,7 +537,58 @@
     var g = c.getContext('2d'); g.translate(0, c.height); g.rotate(-Math.PI / 2); g.drawImage(P.rope, 0, 0);
     ropeUp = c.toDataURL('image/png'); return ropeUp;
   }
-  window.Passementerie = { ropeVertical: ropeVertical, drawTassel: function (x, tx, ty, a, f) { drawTassel(x, tx, ty, a, f); }, size: function () { var P = makePass(); return { headW: P.headW, skirtY: P.skirtY, fringeW: P.fringeW, fringeH: P.fringeH }; } };
+  // ---------- tassel swing ----------
+  // A tassel is two pendulums, one hung from the other: the knot and head swing about the end of the cord (a), the fringe about
+  // the skirt (f, an angle in the room; drawn relative to the head as f - a). Neither is ever pushed by a clock or a script: each is
+  // driven only by the real acceleration of the point it hangs from, so it answers a move the cloth or the rope really made, a
+  // little late, and the fringe later again, because it hangs from a point that is itself swinging. The air and the threads damp
+  // both, so the swing dies away within two or three seconds of the cloth coming to rest. step() says when it has: then nothing is
+  // computed until the pivot moves again or a hand brushes it.
+  //   pendulum about a moving pivot (canvas axes, y down; the bob at L(-sin a, cos a)):
+  //   a'' = (ax cos a - (g - ay) sin a) / L - 2 zeta w a'
+  var SW = {
+    g: 2354,             // room px/s^2: 9.81 m/s^2 at 2.4 px/cm, the scale every object in the room is drawn at
+    L1: 40,              // px: knot and head with the fringe under them, as a stiff pendulum (period about 0.82 s)
+    L2: 30,              // px: the fringe (50 px of loose threads) about the skirt (period about 0.71 s)
+    z1: 0.17, z2: 0.26,  // damping ratios: air, and the threads rubbing (the fringe loses more per swing)
+    max: 0.5,            // rad: the head never swings further than this (it lies against the cloth or the wall)
+    aMax: 6000,          // px/s^2: pivot accelerations are clipped here (a cord end jumping when it changes shape is not a push)
+    aLag: 0.012          // s: the measured pivot acceleration is smoothed over about three steps
+  };
+  function Swing(k) { this.k = k || 1; this.reset(); }   // k: the tassel drawn k times its sprite size (longer, so slower)
+  Swing.prototype.reset = function () { this.a = 0; this.av = 0; this.f = 0; this.fv = 0; this.px = null; this.vx = 0; this.vy = 0; this.ax = 0; this.ay = 0; this.still = true; };
+  Swing.prototype.kick = function (wa, wf) { this.av += wa; this.fv += wf; this.still = false; };
+  // a hand in contact: it can bring the head and the fringe up to its own speed, never past it, however long it lingers
+  // (adding a push per pointer event would make a slow drift, with many events, swing harder than a quick swipe)
+  Swing.prototype.brush = function (wa, wf) {
+    if (wa > 0 ? this.av < wa : this.av > wa) this.av = wa;
+    if (wf > 0 ? this.fv < wf : this.fv > wf) this.fv = wf;
+    this.still = false;
+  };
+  // one step with the pivot at (px, py); `drive` scales how much of the pivot's acceleration reaches the tassel (1: hanging free)
+  Swing.prototype.step = function (px, py, dt, drive) {
+    if (this.px === null) { this.px = px; this.py = py; }
+    var vx = (px - this.px) / dt, vy = (py - this.py) / dt, d = drive == null ? 1 : drive;
+    var rx = clamp((vx - this.vx) / dt, -SW.aMax, SW.aMax) * d, ry = clamp((vy - this.vy) / dt, -SW.aMax, SW.aMax) * d;
+    var kA = 1 - Math.exp(-dt / SW.aLag); this.ax += (rx - this.ax) * kA; this.ay += (ry - this.ay) * kA;
+    this.px = px; this.py = py; this.vx = vx; this.vy = vy;
+    var g = SW.g, ax = this.ax, ay = this.ay;
+    if (this.still && Math.abs(ax) < 2 && Math.abs(ay) < 2) return false;
+    var L1 = SW.L1 * this.k, L2 = SW.L2 * this.k, w1 = Math.sqrt(g / L1), w2 = Math.sqrt(g / L2), a = this.a, c = Math.cos(a), s = Math.sin(a);
+    var aa = (ax * c - (g - ay) * s) / L1 - 2 * SW.z1 * w1 * this.av;
+    this.av += aa * dt; this.a = clamp(a + this.av * dt, -SW.max, SW.max); if (Math.abs(this.a) === SW.max) this.av *= 0.5;
+    // the skirt rides on the swinging head, so the fringe is driven by the pivot and by the head's own swing
+    var Ls = 32.4 * this.k, sx = ax + Ls * (-c * aa + s * this.av * this.av), sy = ay + Ls * (-s * aa - c * this.av * this.av);
+    var f = this.f, fa = (sx * Math.cos(f) - (g - sy) * Math.sin(f)) / L2 - 2 * SW.z2 * w2 * this.fv;
+    this.fv += fa * dt; this.f = clamp(f + this.fv * dt, this.a - 0.6, this.a + 0.6);
+    this.still = Math.abs(this.a) < 6e-4 && Math.abs(this.av) < 4e-3 && Math.abs(this.f) < 6e-4 && Math.abs(this.fv) < 4e-3 &&
+      Math.abs(vx) < 0.5 && Math.abs(vy) < 0.5 && Math.abs(ax) < 2 && Math.abs(ay) < 2;
+    if (this.still) { this.a = this.av = this.f = this.fv = this.ax = this.ay = 0; }
+    return !this.still;
+  };
+  Curtain.Swing = Swing; Curtain.SWING = SW;
+
+  window.Passementerie = { ropeVertical: ropeVertical, Swing: Swing, ropeSprite: function () { return makePass().rope; }, drawTassel: function (x, tx, ty, a, f) { drawTassel(x, tx, ty, a, f); }, size: function () { var P = makePass(); return { headW: P.headW, headH: P.headH, skirtY: P.skirtY, fringeW: P.fringeW, fringeH: P.fringeH }; } };
   // lay the rope along a curve, one thin slice per room px; `fadeIn` px at the start darken into the fold the cord comes out of
   function drawCord(x, at, fadeIn, d) {
     var P = makePass(), B = x.getTransform ? x.getTransform() : null, len = 0, pts = [], k, N = 48;
@@ -641,7 +699,9 @@
     wave: 0.10, waveMax: 4, waveD: 14, waveDecay: 7, // hover: a broad, overdamped bulge (no travelling ripples)
     releaseWindow: 100, staleVelocity: 100, // ms: velocity samples older than this are ignored at release
     flingFrac: 0.14,     // a fling must have moved at least this share of the row's travel (about 85 px at 1440, 80 at 1366)
-    flingSpeed: 1.1, openFraction: 0.30
+    flingSpeed: 1.1, openFraction: 0.30,
+    tasselDrive: 0.55,   // share of the cord end's acceleration that reaches the tassel (it lies against the gathered cloth)
+    tasselBrush: 0.10    // share of a passing hand's speed given to a tassel it brushes (matched, not added: 40 px/s about 3.5 deg, 900 px/s about 26 deg)
   };
   Curtain.PHYSICS_VERSION = 'drape-3';
   Curtain.PHYSICS = M;
@@ -672,6 +732,7 @@
     if (s._drape3) return;
     s._drape3 = true; s.meshX = new Float64Array(COLS);
     s.tie = 0; s.tieRate = 0; s.tieEnabled = null; s.tieHold = false; s.pending = null;
+    s.swing = new Swing(); s.tasselA = 0; s.fringeA = 0; s._tp = null;
   }
 
   // ---------- tied shape ----------
@@ -871,6 +932,14 @@
       s.energy = e;
       if (e > 0.04) moving = true; else { hh.fill(0); tmp.fill(0); s.energy = 0; }
     }
+    // the tassel: swung by its pivot (the end of the cord) moving as the tie takes hold or lets go, or the waist shifting. Only
+    // while it shows; hidden, it hangs straight and costs nothing. At rest step() returns false at once, so the loop may sleep.
+    if (!this.reduced && s.tie > 0.6) {
+      var tc = this._tieCord(s), tpx = tc.Xc - 6 * s.sign, tpy = tc.y + 2;
+      s._tp = [tpx, tpy];
+      if (s.swing.step(tpx, tpy, dt, M.tasselDrive)) moving = true;
+      s.tasselA = s.swing.a; s.fringeA = s.swing.f - s.swing.a;
+    } else if (s._tp) { s.swing.reset(); s.tasselA = s.fringeA = 0; s._tp = null; }
     if (moving) this.physMoving = true;
     return moving;
   };
@@ -878,6 +947,7 @@
   // ---------- hover ----------
   Curtain.prototype._hoverMove = function (X, Y, dx, dy) {
     if (this.reduced) return false;
+    this._brushTassel(X, Y, dx);
     var h = this._hit(X, Y);
     if (h) {
       var vv = clamp((Y - this.fabTop) / this.fabH, 0, 1);
@@ -889,6 +959,23 @@
     }
     this.hover = null;
     return false;
+  };
+  // a hand passing through a hanging tassel pushes it with some of its own speed: the head where it is touched near the knot,
+  // the fringe more where it is touched lower down. dx is the pointer move since the last event (about one frame).
+  Curtain.prototype._brushTassel = function (X, Y, dx) {
+    var self = this, t = performance.now(), dt = this._bt ? (t - this._bt) / 1000 : 1 / 60; this._bt = t;
+    if (!dx || dt > 0.08) return;                              // a hand arriving, not moving through
+    var v = clamp(dx / Math.max(dt, 0.008), -900, 900);       // the hand's own speed, px/s
+    this.sides.forEach(function (s) {
+      // the room may open already tied back (a return visit): the cord end is then known before the cloth has ever moved
+      if (!s._tp && !self.reduced && s.tie > 0.6) { var tc = self._tieCord(s); s._tp = [tc.Xc - 6 * s.sign, tc.y + 2]; }
+      var p = s._tp; if (!p) return;
+      var r = Y - p[1]; if (r < 0 || r > 84 || Math.abs(X - p[0]) > 13) return;
+      var vh = v * M.tasselBrush;                               // px/s of the hand passed on to the threads
+      var lo = clamp((r - 30) / 50, 0, 1);                     // 0 at the head, 1 at the foot of the fringe
+      s.swing.brush(-vh / Math.max(18, r) * (1 - 0.6 * lo), -vh / 30 * (0.4 + lo));
+      self.wake();
+    });
   };
   // a brush of the hand dents a broad patch of the cloth (about 70 x 100 px); nothing is added on entering, nothing cascades
   Curtain.prototype._impulse = function (s, u, v, amt) {

@@ -72,7 +72,7 @@
     '<svg class="hang" style="left:30px;top:-1px" width="30" height="30"><path d="M12.5 1 C9 6 9 12 12 16 M12.5 1 C16 6 16 12 13 16" stroke="#5a4a2e" stroke-width="1.2" fill="none"/></svg>' +
     '<img src="img/ui/ui_rijks_bk-14913-ix-b.webp" alt="" draggable="false"></span><span class="tag" id="brushTag"><a class="act" href="#" tabindex="-1">Empty</a><em>Sweep every shelf back into the drawers</em></span></div>' +
     // VIII. the bell-pull beside the curtain: draw them again
-    '<button class="obj" id="oBell" data-act="replay" aria-label="Draw the curtains again"><span class="art"><i class="bellrope"></i><canvas class="belltas" width="180" height="384" aria-hidden="true"></canvas>' +
+    '<button class="obj" id="oBell" data-act="replay" aria-label="Draw the curtains again"><span class="art"><i class="bellrope"></i><canvas class="bellpull" width="240" height="2270" aria-hidden="true"></canvas>' +
     '</span><span class="tag">Draw the curtains again</span></button>';
 
   // ---------- the collection hung on the walls around the cabinet ----------
@@ -154,9 +154,115 @@
     var PM = window.Passementerie; if (!PM) return;
     var url = 'url(' + PM.ropeVertical() + ')';
     document.querySelectorAll('.cord, .bellrope').forEach(function (c) { c.style.backgroundImage = url; c.classList.add('roped'); });
-    var cv = world.querySelector('.belltas'); if (!cv) return;
-    var g = cv.getContext('2d'), k = cv.width / 60; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, 60, 128);
-    g.translate(30, 3); g.scale(1.35, 1.35); PM.drawTassel(g, 0, 0, 0, 0);
+    bellPull(PM);
+  }
+  // The bell-pull hangs from a crank in the ceiling: a rope 1002 px (4.2 m at the room's 2.4 px/cm) with the tassel at its foot.
+  // Modelled as a chain of short inextensible links with the top held: each step the links fall under real gravity, are pulled
+  // back to length weighted by mass (the tassel at the foot weighs as much as B.tassel links), eased where they bend sharply
+  // (a twisted cord is stiff) and finally laid to exact length from the top down. A hand passing over the rope pushes the links
+  // near it; the push runs down the rope, the heavy foot answers last, and the tassel swings again from that
+  // (Passementerie.Swing). A click tugs the
+  // crank down and lets its spring take it back. Nothing turns about a centre; nothing is computed once it has all hung still.
+  function bellPull(PM) {
+    var btn = $('oBell'), cv = btn && btn.querySelector('.bellpull'); if (!cv) return;
+    var rope = btn.querySelector('.bellrope'); if (rope) rope.style.display = 'none';
+    var g = cv.getContext('2d'), RS = cv.width / 120;                 // canvas px per room px
+    var OX = 40, X0 = 20.5, LEN = 1002, N = 60, SEG = LEN / N, TK = 1.35;
+    var B = { g: 2354, air: 1.4, iters: 6, bend: 0.04, tassel: 24, brush: 0.35, brushR: 70, tugV: 240, tugW: 13, tugZ: 0.38, still: 0.25 };
+    var IM = new Float64Array(N + 1); IM.fill(1); IM[N] = 1 / B.tassel;     // inverse masses: rope links 1, the tassel 1/B.tassel
+    var x = new Float64Array(N + 1), y = new Float64Array(N + 1), vx = new Float64Array(N + 1), vy = new Float64Array(N + 1);
+    var px = new Float64Array(N + 1), py = new Float64Array(N + 1), dX = new Float64Array(N + 2), dY = new Float64Array(N + 2);
+    var tug = 0, tugv = 0, raf = 0, last = 0, acc = 0, DT = 1 / 240;
+    var sw = new PM.Swing(TK), sz = PM.size();
+    for (var i = 0; i <= N; i++) { x[i] = X0; y[i] = i * SEG; }
+    window.__bell = { B: B, x: x, y: y, sw: sw, state: function () { return { raf: !!raf, foot: x[N] - X0, tassel: sw.a, fringe: sw.f - sw.a, tug: tug }; }, step: step, kick: push, tug: function () { doTug(); } };
+    // the rope as one straight strip, laid once: the drawing then takes it link by link, each turned to its own angle
+    var spr = PM.ropeSprite(), strip = document.createElement('canvas'); strip.width = 8 * RS; strip.height = Math.ceil((LEN + 8) * RS);
+    (function () {
+      var sg = strip.getContext('2d'), tw = spr.width, th = spr.height, sc = strip.width / th, per = tw * sc;
+      sg.translate(0, strip.height); sg.rotate(-Math.PI / 2);                  // rope runs along x in the sprite; stood up lit from the left, as ropeVertical
+      for (var yy = 0; yy < strip.height; yy += per) sg.drawImage(spr, 0, 0, tw, th, yy, 0, per + 0.5, strip.width);
+    })();
+    function draw() {
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      for (var i = 0; i < N; i++) {
+        var ax = x[i], ay = y[i], bx = x[i + 1], by = y[i + 1], a = Math.atan2(bx - ax, by - ay), c = Math.cos(a), s = Math.sin(a);
+        g.setTransform(RS * c, -RS * s, RS * s, RS * c, RS * (ax + OX), RS * ay);
+        g.drawImage(strip, 0, i * SEG * RS, strip.width, (SEG + 0.8) * RS, -4, 0, 8, SEG + 0.8);
+      }
+      var tx = x[N], ty = y[N];
+      g.setTransform(RS * TK, 0, 0, RS * TK, RS * (tx + OX), RS * ty);
+      PM.drawTassel(g, 0, 0, sw.a, sw.f - sw.a);
+    }
+    function step(dt) {
+      var damp = Math.exp(-B.air * dt), i, it, moving = false;
+      // the crank's spring
+      if (tug || tugv) {
+        var w = B.tugW, aa = -w * w * tug - 2 * B.tugZ * w * tugv; tugv += aa * dt; tug += tugv * dt;
+        if (Math.abs(tug) < 0.02 && Math.abs(tugv) < 0.2) { tug = 0; tugv = 0; } else moving = true;
+      }
+      x[0] = X0; y[0] = tug;
+      for (i = 1; i <= N; i++) { px[i] = x[i]; py[i] = y[i]; vx[i] *= damp; vy[i] = vy[i] * damp + B.g * dt; x[i] += vx[i] * dt; y[i] += vy[i] * dt; }
+      // links back to length, each end moved in proportion to its inverse mass (the crank holds the top; the tassel weighs as
+      // much as B.tassel links, so the foot is slow to be thrown about)
+      for (it = 0; it < B.iters; it++) for (i = 1; i <= N; i++) {
+        var wa = i === 1 ? 0 : IM[i - 1], wb = IM[i], ex = x[i] - x[i - 1], ey = y[i] - y[i - 1], l = Math.hypot(ex, ey) || 1;
+        var k = (l - SEG) / l / (wa + wb); x[i - 1] += ex * k * wa; y[i - 1] += ey * k * wa; x[i] -= ex * k * wb; y[i] -= ey * k * wb;
+      }
+      // the rope will not bend sharply (stiff twisted cord): sharp corners are eased toward their neighbours
+      for (i = 1; i < N; i++) dX[i] = (x[i - 1] + x[i + 1] - 2 * x[i]) * B.bend;
+      for (i = 1; i < N; i++) x[i] += dX[i];
+      // and exactly to length from the top down, so the rope never stretches however few the passes
+      for (i = 1; i <= N; i++) {
+        var fx = x[i] - x[i - 1], fy = y[i] - y[i - 1], fl = Math.hypot(fx, fy) || 1;
+        x[i] = x[i - 1] + fx / fl * SEG; y[i] = y[i - 1] + fy / fl * SEG;
+      }
+      var mx = 0;
+      for (i = 1; i <= N; i++) {
+        vx[i] = (x[i] - px[i]) / dt; vy[i] = (y[i] - py[i]) / dt;
+        mx = Math.max(mx, Math.abs(vx[i]), Math.abs(x[i] - X0) * 4);
+      }
+      if (mx > B.still) moving = true;
+      if (sw.step(x[N], y[N], dt, 1)) moving = true;
+      if (!moving) { for (i = 0; i <= N; i++) { x[i] = X0; y[i] = i * SEG; vx[i] = vy[i] = 0; } sw.reset(); }
+      return moving;
+    }
+    function frame(now) {
+      var dt = Math.min(0.05, (now - last) / 1000); last = now; acc += dt;
+      var moving = true;
+      while (acc >= DT) { moving = step(DT); acc -= DT; }
+      draw();
+      raf = moving ? requestAnimationFrame(frame) : 0;
+    }
+    function wake() { if (reduced || raf) return; last = performance.now(); acc = 0; sw.px = null; raf = requestAnimationFrame(frame); }
+    // a hand moving at v px/s in contact at height hy (room px down the rope): the links near it are brought up to its speed,
+    // never past it, the heavy tassel only by its share. Matching rather than adding, so a slow drift (many pointer events)
+    // cannot throw the rope further than a quick swipe does.
+    function push(hy, v) {
+      for (var i = 1; i <= N; i++) {
+        var d = (i * SEG - hy) / B.brushR, tv = v * Math.exp(-d * d);
+        if (tv > 0 ? vx[i] < tv : vx[i] > tv) vx[i] += (tv - vx[i]) * IM[i];
+      }
+      wake();
+    }
+    function doTug() { tugv += B.tugV; wake(); }
+    var lastE = null;
+    btn.addEventListener('pointermove', function (e) {
+      var r = cv.getBoundingClientRect(), k = r.height / (cv.height / RS), lx = (e.clientX - r.left) / k - OX, ly = (e.clientY - r.top) / k;
+      var t = performance.now(), prev = lastE; lastE = [lx, t];
+      if (!prev || t - prev[1] > 80 || ly < 0) return;
+      var hv = Math.max(-900, Math.min(900, (lx - prev[0]) / Math.max(0.008, (t - prev[1]) / 1000)));
+      if (ly > LEN) {                                                    // through the tassel itself
+        if (Math.abs(lx - x[N]) < 11 * TK && ly < LEN + 84 * TK) { var lo = Math.min(1, Math.max(0, (ly - LEN - 30 * TK) / (50 * TK))); sw.brush(-hv * B.brush / Math.max(24, ly - LEN) * (1 - 0.6 * lo), -hv * B.brush / 40 * (0.4 + lo)); push(LEN, hv * B.brush * 0.3); }
+        return;
+      }
+      var i = Math.max(0, Math.min(N, Math.round(ly / SEG)));
+      if (Math.abs(lx - x[i]) > 9) return;                               // only where the hand meets the rope
+      push(ly, hv * B.brush);
+    });
+    btn.addEventListener('pointerleave', function () { lastE = null; });
+    btn.addEventListener('click', doTug);
+    draw();
   }
   room.appendChild(world);
   body.appendChild(room);
