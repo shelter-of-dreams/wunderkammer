@@ -65,12 +65,12 @@
       '<rect x="46" y="116" width="94" height="17" fill="#ece4cf" stroke="#3b2f22" stroke-width=".6"/><text x="93" y="128" text-anchor="middle" font-family="Fell SC" font-size="8.6" letter-spacing=".8" fill="#2b2118">Papers &amp; Colours</text>' +
     '</svg></span><span class="tag">Dress the room</span></button>' +
     // V. the key on a brass hook: put everything back
-    '<button class="obj" id="oKey" data-act="restore"><span class="art" style="width:46px;height:102px"><svg class="hang" style="left:14px;top:-8px" width="20" height="30"><path d="M4 2 h12 v4 h-12z" fill="#5e4a2a"/><path d="M10 6 v10 c0 6 -6 6 -6 1" stroke="#7a6436" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>' +
-    '<img src="img/ui/ui_rijks_bk-kog-2264.webp" alt="" draggable="false"></span><span class="tag">Restore the cabinet</span></button>' +
+    '<div class="obj rtool" id="oKey" data-act="restore" role="button" tabindex="0" aria-label="Restore the cabinet" aria-expanded="false" aria-controls="keyTag"><span class="art" style="width:46px;height:102px"><svg class="hang" style="left:14px;top:-8px" width="20" height="30"><path d="M4 2 h12 v4 h-12z" fill="#5e4a2a"/><path d="M10 6 v10 c0 6 -6 6 -6 1" stroke="#7a6436" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>' +
+    '<img src="img/ui/ui_rijks_bk-kog-2264.webp" alt="" draggable="false"></span><span class="tag" id="keyTag"><a class="act" href="#" tabindex="-1">Restore</a><em>Put everything back as it was</em></span></div>' +
     // VI. the brush on a cord: sweep the shelves into the drawers
-    '<button class="obj" id="oBrush" data-act="empty"><span class="art" style="width:84px;height:140px"><i class="nail" style="left:39px;top:-4px"></i>' +
+    '<div class="obj rtool" id="oBrush" data-act="empty" role="button" tabindex="0" aria-label="Empty the shelves" aria-expanded="false" aria-controls="brushTag"><span class="art" style="width:84px;height:140px"><i class="nail" style="left:39px;top:-4px"></i>' +
     '<svg class="hang" style="left:30px;top:-1px" width="30" height="30"><path d="M12.5 1 C9 6 9 12 12 16 M12.5 1 C16 6 16 12 13 16" stroke="#5a4a2e" stroke-width="1.2" fill="none"/></svg>' +
-    '<img src="img/ui/ui_rijks_bk-14913-ix-b.webp" alt="" draggable="false"></span><span class="tag">Empty the shelves</span></button>' +
+    '<img src="img/ui/ui_rijks_bk-14913-ix-b.webp" alt="" draggable="false"></span><span class="tag" id="brushTag"><a class="act" href="#" tabindex="-1">Empty</a><em>Sweep every shelf back into the drawers</em></span></div>' +
     // VIII. the bell-pull beside the curtain: draw them again
     '<button class="obj" id="oBell" data-act="replay" aria-label="Draw the curtains again"><span class="art"><svg width="40" height="1115" viewBox="0 0 40 1115" aria-hidden="true">' +
       '<defs><pattern id="rbraid" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#1d3326"/><path d="M0 0 L9 4.5 L0 9" fill="#2f4a37"/><path d="M0 0 L9 4.5 L0 9" fill="none" stroke="#0e1a12" stroke-width=".8"/><path d="M1 1.5 L7 4.5" stroke="rgba(170,150,95,.55)" stroke-width=".8"/></pattern>' +
@@ -95,45 +95,54 @@
     '<path d="M10.6 9 q.6 5 -.2 9" stroke="#e9dfc9" stroke-width="1.4" fill="none"/>' +
     '<g stroke="#2a2018" stroke-width="1" stroke-linecap="round"><path d="M7.8 7.6 v-4.4"/><path d="M62 9.1 v-3.6"/></g></svg>';
   var HANG = [
-    // left wall, the top corner behind the curtain first
-    ['pd_7c3af191', 2.5, 'pw', 67, 1.328, 8, 275, 'Nautilus shell · Orra White Hitchcock, 1828–40', 'Amherst College Archives'],
+    // Puzzle hang: large anchors, interlocking prints and small gap fillers.
+    ['pd_7c3af191', 2.5, 'pw', 67, 1.328, 27.2, 412.69, 'Nautilus shell · Orra White Hitchcock, 1828–40', 'Amherst College Archives'],
     ['pd_a71a89e7', 6, 'gi', 69.6, .812, 104, 55, 'Vase of Flowers · Jan Davidsz de Heem, c. 1660', 'National Gallery of Art, Washington'],
-    ['met_24670', 0, '', 27.9, 2.485, 330, 553, 'Powder horn · 1770', 'The Met'],
-    ['wc_43853297', 0, '', 115, .557, 294, 152, 'Mounted stag head', 'Schloss Rothestein · documented 2013'],
-    ['pd_970804cd', 4, 'pw', 48, .687, 208, 286, 'Metamorphosis of the insects of Surinam · Maria Sibylla Merian, 1705', 'Smithsonian Libraries and Archives'],
-    ['pd_9da070e0', 4, 'pw', 48, .711, 36, 430, 'Ivory-billed woodpecker · Mark Catesby, 1731', 'Smithsonian Libraries and Archives'],
-    ['met_9628', 0, '', 17.8, .693, 348, 606, 'Wall pocket · c. 1745', 'The Met'],
-    ['pd_312ea94f', 2.5, 'pw', 17, .75, 460, 124, 'Peacock · Jacques de Fornazeris, 1594', 'Rijksmuseum'],
-    ['pd_bd71a947', 4, 'pw', 34, 1.356, 240, 438, 'Ferrante Imperato’s museum · 1599', 'Wellcome Collection'],
+    ['met_24670', 0, '', 27.9, 2.485, 23.65, 182.6, 'Powder horn · 1770', 'The Met'],
+    ['wc_43853297', 0, '', 115, .557, 294.44, 175, 'Mounted stag head', 'Schloss Rothestein · documented 2013'],
+    ['pd_970804cd', 4, 'pw', 48, .687, 208.53, 662, 'Metamorphosis of the insects of Surinam · Maria Sibylla Merian, 1705', 'Smithsonian Libraries and Archives'],
+    ['pd_9da070e0', 4, 'pw', 48, .711, 97.42, 555.78, 'Ivory-billed woodpecker · Mark Catesby, 1731', 'Smithsonian Libraries and Archives'],
+    ['met_9628', 0, '', 17.8, .693, 278.44, 55, 'Wall pocket · c. 1745', 'The Met'],
+    ['pd_312ea94f', 2.5, 'pw', 17, .75, 460, 117.8, 'Peacock · Jacques de Fornazeris, 1594', 'Rijksmuseum'],
+    ['pd_bd71a947', 4, 'pw', 34, 1.356, 97.42, 700.18, 'Ferrante Imperato’s museum · 1599', 'Wellcome Collection'],
     ['pd_75d896b1', 2.5, 'pw', 17, .753, 460, 55, 'Barn owl · Jacques de Fornazeris, 1594', 'Rijksmuseum'],
-    ['met_461607', 0, '', 54.5, .738, 1027, 676, 'Mirror frame · c. 1480', 'The Met'],
-    ['pd_71cd4c17', 4, 'pw', 38, 1.117, 104, 576, 'Ole Worm’s museum · 1655', 'Smithsonian Libraries and Archives'],
-    ['met_684911', 0, '', 49, .993, 115, 689, 'Shield · 17th century', 'The Met'],
-    ['cma_329319', 4, 'gi', 32, .683, 153, 464, 'Study of a Tulip · c. 1645', 'Cleveland Museum of Art'],
-    ['met_438543', 6, 'eb', 59.4, 1.261, 244, 666, 'Still Life with Shells · late 1620s', 'The Met'],
-    // right wall
-    ['met_257613', 0, '', 28.3, .46, 965, 63, 'Mask of Pan · 1st century', 'The Met'],
-    ['pd_a64decca', 6, 'eb', 82.6, .655, 1027, 55, 'Vanitas Still Life · Jacques de Gheyn II, 1603', 'The Met'],
-    ['pd_e56c17d3', 4, 'pw', 40, .719, 1198, 55, 'Fishes of the Moluccas · Louis Renard, 1754', 'Ernst Mayr Library, Harvard'],
-    ['pd_fb7d1a74', 4, 'pw', 40, .72, 1198, 187, 'Fishes and a crab · Louis Renard, 1754', 'Ernst Mayr Library, Harvard'],
-    ['met_189747', 0, '', 29.2, 1.257, 1147, 335, 'Two-light wall bracket · c. 1810', 'The Met', CANDLES],
-    ['met_25415', 0, '', 56.5, .989, 1027, 394, 'Shield · c. 1560', 'The Met'],
-    ['met_27218', 0, '', 48.3, .968, 1174, 390, 'Shield · first half 17th century', 'The Met'],
-    ['pd_682f05f1', 2.5, 'pw', 40, 1.458, 1178, 520, 'A mermaid · Louis Renard, 1754', 'Ernst Mayr Library, Harvard'],
-    ['pd_aa48095e', 3, 'pw', 33, .752, 1212, 614, 'Great Barrier Reef fishes · William Saville-Kent, 1893', 'Collection not identified'],
-    ['pd_888f3c82', 2.5, 'gi', 14.2, .804, 961, 144, 'Stag beetle · Albrecht Dürer, 1505', 'J. Paul Getty Museum'],
-    ['pd_a870edd8', 2.5, 'gi', 16.6, .664, 1238, 327, 'Dragonfly, pear and carnation · Joris Hoefnagel, 1561–96', 'J. Paul Getty Museum'],
-    ['met_454718', 3, 'pw', 53.7, 1.451, 1141, 712, 'Two sides of a Bengal river fish · c. 1804', 'The Met'],
-    // behind the right curtain, beyond the bell-pull
-    ['met_206967', 0, '', 116.2, .292, 1334, 53, 'Wall barometer-thermometer · c. 1760', 'The Met'],
-    ['met_629573', 0, '', 106.7, .292, 1338, 331, 'Wheel barometer · c. 1841–45', 'The Met'],
-    ['met_697703', 3, 'pw', 38.7, .761, 1335, 588, 'Gloriosa superba · c. 1810', 'The Met'],
-    ['met_366733', 3, 'pw', 38.6, .777, 1334, 699, 'A poppy in three stages of flowering · late 17th century', 'The Met'],
+    ['met_461607', 0, '', 54.5, .738, 1192, 534.92, 'Mirror frame · c. 1480', 'The Met'],
+    ['pd_71cd4c17', 4, 'pw', 38, 1.117, 316.87, 662, 'Ole Worm’s museum · 1655', 'Smithsonian Libraries and Archives'],
+    ['met_684911', 0, '', 49, .993, -58, 55, 'Shield · 17th century', 'The Met'],
+    ['cma_329319', 4, 'gi', 32, .683, -58, 182.6, 'Study of a Tulip · c. 1645', 'Cleveland Museum of Art'],
+    ['met_438543', 6, 'eb', 59.4, 1.261, 23.2, 260.84, 'Still Life with Shells · late 1620s', 'The Met'],
+    // Right block (one botanical print fills a gap in the left block).
+    ['met_257613', 0, '', 28.3, .46, 965, 55, 'Mask of Pan · 1st century', 'The Met'],
+    ['pd_a64decca', 6, 'eb', 82.6, .655, 1027, 58.04, 'Vanitas Still Life · Jacques de Gheyn II, 1603', 'The Met'],
+    ['pd_e56c17d3', 4, 'pw', 40, .719, 1200.31, 180.2, 'Fishes of the Moluccas · Louis Renard, 1754', 'Ernst Mayr Library, Harvard'],
+    ['pd_fb7d1a74', 4, 'pw', 40, .72, 1200.21, 55, 'Fishes and a crab · Louis Renard, 1754', 'Ernst Mayr Library, Harvard'],
+    ['met_189747', 0, '', 29.2, 1.257, 1356, 760.24, 'Two-light wall bracket · c. 1810', 'The Met', CANDLES],
+    ['met_25415', 0, '', 56.5, .989, 1027, 393, 'Shield · c. 1560', 'The Met'],
+    ['met_27218', 0, '', 48.3, .968, 1171.11, 409, 'Shield · first half 17th century', 'The Met'],
+    ['pd_682f05f1', 2.5, 'pw', 40, 1.458, 1027, 704, 'A mermaid · Louis Renard, 1754', 'Ernst Mayr Library, Harvard'],
+    ['pd_aa48095e', 3, 'pw', 33, .752, 1200.31, 305.4, 'Great Barrier Reef fishes · William Saville-Kent, 1893', 'Collection not identified'],
+    ['pd_888f3c82', 2.5, 'gi', 14.2, .804, 965, 132.92, 'Stag beetle · Albrecht Dürer, 1505', 'J. Paul Getty Museum'],
+    ['pd_a870edd8', 2.5, 'gi', 16.6, .664, 278.44, 107.72, 'Dragonfly, pear and carnation · Joris Hoefnagel, 1561–96', 'J. Paul Getty Museum'],
+    ['met_454718', 3, 'pw', 53.7, 1.451, 1145, 704.78, 'Two sides of a Bengal river fish · c. 1804', 'The Met'],
+    // Barometers beyond the bell-pull; the botanical prints finish both blocks.
+    ['met_206967', 0, '', 116.2, .292, 1334, 55, 'Wall barometer-thermometer · c. 1760', 'The Met'],
+    ['met_629573', 0, '', 106.7, .292, 1351.2, 343.88, 'Wheel barometer · c. 1841–45', 'The Met'],
+    ['met_697703', 3, 'pw', 38.7, .761, 200.56, 260.84, 'Gloriosa superba · c. 1810', 'The Met'],
+    ['met_366733', 3, 'pw', 38.6, .777, 1339.62, 609.96, 'A poppy in three stages of flowering · late 17th century', 'The Met'],
     // Additional pieces on the outer wall; narrow views reveal less behind the curtains.
     ['met_436976', 4, 'eb', 68.3, .77, -58, 612, 'Still Life with Poppy, Insects, and Reptiles · Otto Marseus van Schrieck, c. 1670', 'The Met'],
     ['rijks_bk-16896-a', 0, '', 81.6, .624, -105, 400, 'Gilt-bronze wall light · c. 1750–60', 'Rijksmuseum'],
     ['rijks_bk-1980-26-a', 0, '', 75, .531, 1436, 398, 'Gilt-limewood wall light · c. 1755–70', 'Rijksmuseum'],
-    ['rijks_bk-15782-b', 0, '', 60.4, .633, 1436, 610, 'Silver wall sconce · Hendrik Swierinck, 1745', 'Rijksmuseum']
+    ['rijks_bk-15782-b', 0, '', 60.4, .633, 1436, 610, 'Silver wall sconce · Hendrik Swierinck, 1745', 'Rijksmuseum'],
+    // Small objects fill the spaces between larger anchors, at the same 2.4 px/cm.
+    ['met_190455', 0, '', 12.7, 0.393, 246.52, 412.69, 'Key with a crowned cipher · c. 1808–13', 'The Met'],
+    ['met_186982', 0, '', 14, 3.432, 1042, 666, 'Key · c. 1600–1620', 'The Met'],
+    ['cma_94392', 0, '', 7, 2.2, 1192, 675.72, 'Winged pectoral scarab · Egypt, 664–525 BCE', 'Cleveland Museum of Art'],
+    ['met_226426', 0, '', 15.9, 0.695, 210, 412.69, 'Charles I · Wenceslaus Hollar, 1650–70', 'The Met'],
+    ['met_193696', 0, '', 13.7, 0.602, 268.5, 412.69, 'Portrait of a lady · 1560–80', 'The Met'],
+    ['cma_140480', 0, '', 5.6, 0.424, 208.53, 555.78, 'Spoon with Saint Paul as an athlete · 350–400', 'Cleveland Museum of Art'],
+    ['cma_152340', 0, '', 5.8, 0.833, 208.53, 599.97, 'Seal of Doge Michele Steno · 1400–09', 'Cleveland Museum of Art'],
+    ['cma_154774', 0, '', 12, 2.679, 208.53, 579.22, 'Powder horn · 17th–18th century', 'Cleveland Museum of Art']
   ];
   var HANG_HTML = HANG.map(function (h) {
     var L = h[3] * PXCM, w = h[4] >= 1 ? L : L * h[4], ht = h[4] >= 1 ? L / h[4] : L, f = h[1] * PXCM;
@@ -334,6 +343,7 @@
   }
   // close whatever is open in the room: page, card, drawer, placing, reading glass
   function leaveAll() {
+    closeTools(null);
     closePanel(true);
     if (document.querySelector('.placenote:not([hidden])')) { var px = $('pnX'); if (px) px.click(); }
     if (tray && tray.classList.contains('show')) { var tx_ = $('trayX'); if (tx_) tx_.click(); }
@@ -399,16 +409,46 @@
   addEventListener('pointercancel', cancel);
   addEventListener('blur', cancel);
   document.addEventListener('mouseleave', function () { setCloth(false); });
+  // Only the link in an open tool label may reset or empty the cabinet.
+  function closeTools(except, returnFocus) {
+    world.querySelectorAll('.rtool').forEach(function (p) {
+      if (p === except) return;
+      var focused = p.contains(document.activeElement);
+      p.classList.remove('on'); p.setAttribute('aria-expanded', 'false');
+      p.querySelector('a.act').tabIndex = -1;
+      if (returnFocus && focused) p.focus({ preventScroll: true });
+    });
+  }
+  function toggleTool(p, focusLink) {
+    var open = !p.classList.contains('on');
+    closeTools(null);
+    if (!open) return;
+    p.classList.add('on'); p.setAttribute('aria-expanded', 'true');
+    var a = p.querySelector('a.act'); a.tabIndex = 0;
+    if (focusLink) a.focus({ preventScroll: true });
+  }
   room.addEventListener('click', function (e) {
     if (suppressClick) { suppressClick = false; e.stopPropagation(); e.preventDefault(); return; }
     var b = e.target.closest && e.target.closest('.obj'); if (!b) return;
+    if (b.classList.contains('rtool')) {
+      var a = e.target.closest('a.act');
+      if (a) {
+        e.preventDefault(); e.stopPropagation();
+        if (!b.classList.contains('on')) return;
+        closeTools(null, true);
+        $(b.dataset.act === 'restore' ? 'bReset' : 'bClear').click();
+      } else toggleTool(b, e.detail === 0);
+      return;
+    }
+    closeTools(null);
     act(b.dataset.act, b);
   }, true);
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('.rtool')) closeTools(null);
+  });
   function act(a, b) {
     if (a === 'replay') return replay();
     if (a === 'loupe') return $('bZoom').click();
-    if (a === 'restore') return $('bReset').click();
-    if (a === 'empty') return $('bClear').click();
     if (a === 'share') return $('bCode').click();
     if ($('card').classList.contains('has')) $('cX').click();
     openPanel(a, b);
@@ -448,6 +488,13 @@
       else if (e.key === 'Tab') trap(e);
       return;
     }
+    var tool = e.target.closest && e.target.closest('.rtool');
+    if (e.key === 'Escape' && world.querySelector('.rtool.on')) {
+      e.preventDefault(); e.stopImmediatePropagation(); closeTools(null, true); return;
+    }
+    if (tool && e.target === tool && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault(); e.stopImmediatePropagation(); toggleTool(tool, true); return;
+    }
     var a = document.activeElement, free = !a || a === body || a === html || (a.classList && a.classList.contains('obj'));
     if (!inRoom) {
       if ((e.key === 'Enter' || e.key === ' ') && (!a || a === body || a === html)) { e.preventDefault(); enter('L'); }
@@ -480,6 +527,7 @@
   var PAGES = { about: ['Plate I', 'Of this Cabinet'], how: ['Plate II', 'How to Look'], room: ['Plate III', 'Dress the Room'] };
   $('roomLinks').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b.dataset.do === 'again') replay(); });
   function openPanel(a, btn, instant) {
+    closeTools(null);
     opener = btn;
     $('pKick').textContent = PAGES[a][0]; $('pTitle').textContent = PAGES[a][1];
     panel.querySelectorAll('.pg').forEach(function (p) { p.hidden = p.dataset.pg !== a; });

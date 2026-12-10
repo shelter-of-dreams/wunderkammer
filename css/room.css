@@ -53,22 +53,30 @@ html.roommode #bZoom{display:none}
 
 #oAbout{left:330.4px;top:59px;width:81px;height:106px}
 #oAbout .art svg{display:block;width:81px;height:106px}
-#oHow{left:356px;top:438px;width:73px;height:93px}
+#oHow{left:356px;top:461px;width:73px;height:93px}
 #oHow .art svg{display:block;width:73px;height:93px}
 #oHow .art{transform-origin:50% 4px}
-#oLoupe{left:232px;top:554px;width:96px;height:98px}
+#oLoupe{left:246px;top:554px;width:96px;height:98px}
 #oLoupe .art img{position:absolute;width:84px;left:6.8px;top:14px;transform:rotate(180deg)}   /* hangs straight down from its ribbon, handle up */
 #oLoupe.lifted .art{opacity:0;transform:translateY(-14px)}
 #oRoom{left:1027px;top:295px;width:108px;height:88px}
 #oRoom .art svg{display:block;width:108px;height:88px}
 #oKey{left:1042px;top:554px;width:46px;height:102px}
 #oKey .art img{position:absolute;width:92px;left:-23px;top:38.9px;transform:rotate(-85deg)}
-#oBrush{left:1076px;top:528px;width:84px;height:140px}
+#oBrush{left:1098px;top:554px;width:84px;height:140px}
 #oBrush .art img{position:absolute;width:105px;left:-10.5px;top:45.9px;transform:rotate(-119deg)}
 #oBell{left:1290px;top:-420px;width:40px;height:1115px}
 #oBell:hover .art,#oBell:focus-visible .art{transform:none;animation:rswing 1.6s cubic-bezier(.3,.6,.3,1) 1}
 #oBell .tag{top:auto;bottom:-34px;left:-30px}
 @keyframes rswing{0%{transform:rotate(0)}18%{transform:rotate(1.1deg)}42%{transform:rotate(-.7deg)}66%{transform:rotate(.35deg)}84%{transform:rotate(-.12deg)}100%{transform:rotate(0)}}
+
+.obj.rtool:not(.on) .tag{visibility:hidden}
+.obj.rtool.on{z-index:6}
+.obj.rtool.on .tag{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.obj.rtool .tag{letter-spacing:normal;text-align:center}
+.obj.rtool .tag a{font:italic 15px/1.2 "Fell",Georgia,serif;color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:4px 6px;margin:-4px -6px 1px}
+.obj.rtool .tag em{display:block;font:italic 12.5px/1.25 "Fell",Georgia,serif}
+.obj.rtool .tag a:focus-visible{outline:1px dashed currentColor;outline-offset:2px}
 
 /* ---------- the collection on the walls: pictures in black frames, objects hung bare ---------- */
 .piece{position:absolute;filter:drop-shadow(2px 5px 4px rgba(25,18,10,.32))}
