@@ -534,5 +534,21 @@
     "licence": "CC0 (CMA Open Access)",
     "checked_on": "2026-12-10",
     "note": "mobile salon wall, small filler (cut-out from museum photo)"
+  },
+  {
+    "id": "met_206992",
+    "title": "Wall clock (cartel) · Etienne LeNoir, c. 1735–40",
+    "holding_institution": "The Metropolitan Museum of Art, New York",
+    "display_collection": "The Met",
+    "holding_status": "identified",
+    "object_record_url": "https://www.metmuseum.org/art/collection/search/206992",
+    "image_source_url": "https://images.metmuseum.org/CRDImages/es/web-large/DP340885.jpg",
+    "licence": "CC0 (Met Open Access); official record marks Public Domain",
+    "checked_on": "2026-12-10",
+    "dimensions_cm": {
+      "height": 49.5,
+      "width": 24.1
+    },
+    "note": "Mobile salon wall below shield. Original museum JPEG embedded unchanged in SVG, clipped with a vector silhouette."
   }
 ]

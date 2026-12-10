@@ -61,7 +61,7 @@ html.roommode #bZoom{display:none}
 #oHow{left:356px;top:461px;width:73px;height:93px}
 #oHow .art svg{display:block;width:73px;height:93px}
 #oHow .art{transform-origin:50% 4px}
-#oLoupe{left:246px;top:554px;width:96px;height:98px}
+#oLoupe{left:226px;top:554px;width:96px;height:98px}
 #oLoupe .art img{position:absolute;width:84px;left:6.8px;top:14px;transform:rotate(180deg)}   /* hangs straight down from its ribbon, handle up */
 #oLoupe.lifted .art{opacity:0;transform:translateY(-14px)}
 #oRoom{left:1027px;top:295px;width:108px;height:88px}
@@ -69,7 +69,7 @@ html.roommode #bZoom{display:none}
 #oKey{left:1042px;top:554px;width:46px;height:102px}
 #oKey .art img{position:absolute;width:92px;left:-23px;top:38.9px;transform:rotate(-85deg)}
 #oBrush{left:1098px;top:554px;width:84px;height:140px}
-#oBrush .art img{position:absolute;width:105px;left:-10.5px;top:45.9px;transform:rotate(-119deg)}
+#oBrush .art img{position:absolute;width:105px;left:-14px;top:36px;transform:rotate(-119deg)}
 #oBell{left:1290px;top:-420px;width:40px;height:1115px}
 #oBell .art,#oBell:hover .art,#oBell:focus-visible .art{transform:none;animation:none;filter:none}   /* the rope moves by itself (bellPull), the box never turns */
 #oBell .tag{top:auto;bottom:-34px;left:-30px}
