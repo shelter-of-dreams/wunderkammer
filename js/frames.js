@@ -175,7 +175,14 @@
     var kn = FRAME_OF[id] || LEGACY[legacy] || 'mw', K = KIND[kn];
     var f = parseFloat(getComputedStyle(piece).paddingLeft) || 0; if (f < 2) return;
     var W = piece.offsetWidth, Hh = piece.offsetHeight; if (!W || !Hh) return;
-    var m = Math.ceil(f * (K.margin || 0)), s = Math.min(5, Math.max(4, (window.devicePixelRatio || 1) * 2.5));
+    var m = Math.ceil(f * (K.margin || 0)), key = id + '_' + W + 'x' + Hh;
+    // baked: the same picture painted beforehand (?bakeframes) and kept as an image, shown at once
+    if (!BAKE && BAKED[key]) {
+      var bi = document.createElement('span'); bi.className = 'frcv';   // a span, not an img: the piece's own img is its picture
+      place(piece, bi, m, W, Hh, f, kn);
+      bi.style.background = 'url(img/frames/' + key + '.webp) 0 0/100% 100% no-repeat'; return;
+    }
+    var s = BAKE ? 5 : Math.min(5, Math.max(4, (window.devicePixelRatio || 1) * 2.5));
     var CW = Math.ceil((W + 2 * m) * s), CH = Math.ceil((Hh + 2 * m) * s), N = CW * CH, px = 1 / s;
     var hgt = new Float32Array(N), mat = new Uint8Array(N), side = new Uint8Array(N), uu = new Float32Array(N), dd = new Float32Array(N), alpha = new Float32Array(N);
     var segs = K.segs, depth = K.depth * f, A = W / 2, B = Hh / 2, inner = f + 1.5 / s;
@@ -263,11 +270,31 @@
       var j4 = i * 4; D[j4] = R; D[j4 + 1] = G; D[j4 + 2] = Bc; D[j4 + 3] = al * 255;
     }
     ctx.putImageData(im, 0, 0);
+    if (BAKE) bake(cv, key, W, Hh, m);
+    place(piece, cv, m, W, Hh, f, kn);
+  }
+  function place(piece, cv, m, W, Hh, f, kn) {
     cv.style.cssText = 'left:' + (-m) + 'px;top:' + (-m) + 'px;width:' + (W + 2 * m) + 'px;height:' + (Hh + 2 * m) + 'px';
     var old = piece.querySelector('.frcv'); if (old) old.remove();
     piece.insertBefore(cv, piece.firstChild);
     piece.style.setProperty('--f', f + 'px');
     piece.classList.add('fx', 'fr-' + kn);
+  }
+
+  // ---- baking (?bakeframes, on a local copy): each frame painted at 5x is saved at 3x as img/frames/<image>_<w>x<h>.webp
+  // through a small receiver on localhost:8899; js/frames-baked.js is then written from the file names there. Bake the computer's room and the phone wall
+  // (load once at each), and again whenever a frame's kind, size or the painting below changes. ----
+  var BAKED = window.FRAMES_BAKED || {}, BAKE = /[?&]bakeframes\b/.test(location.search), baking = 0, baked = {};
+  function bake(cv, key, W, Hh, m) {
+    var o = document.createElement('canvas'); o.width = Math.round((W + 2 * m) * 3); o.height = Math.round((Hh + 2 * m) * 3);
+    var g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, o.width, o.height);
+    baking++;
+    o.toBlob(function (b) {
+      fetch('http://localhost:8899/save?name=' + key + '.webp', { method: 'POST', body: b }).then(function () {
+        baked[key] = 1;
+        if (--baking === 0 && !queue.length) window.__baked = Object.keys(baked).length;   // then js/frames-baked.js is written from the files in img/frames
+      });
+    }, 'image/webp', 0.86);
   }
 
   function boxBlur(src, w, h, r) {
@@ -288,10 +315,20 @@
   function idle(fn) { if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 600 }); else setTimeout(function () { fn(null); }, 30); }
   function paintFrames(root) {
     var list = (root || document).querySelectorAll('.piece.framed:not(.fx)');
-    for (var k = 0; k < list.length; k++) if (queue.indexOf(list[k]) < 0) queue.push(list[k]);
+    for (var k = 0; k < list.length; k++) {
+      if (!BAKE && isBaked(list[k])) { try { paint(list[k]); } catch (e) {} continue; }   // a baked frame goes up at once
+      if (queue.indexOf(list[k]) < 0) queue.push(list[k]);
+    }
     if (queue.length) idle(run);
+  }
+  function isBaked(piece) {
+    var img = piece.querySelector('img'); if (!img) return false;
+    var id = (img.getAttribute('src') || '').replace(/^.*\//, '').replace(/\.[a-z]+$/i, '');
+    return !!BAKED[id + '_' + piece.offsetWidth + 'x' + piece.offsetHeight];
   }
   window.paintFrames = paintFrames;
   window.FRAME_OF = FRAME_OF;
+  // baked frames go up as soon as the pieces are laid out; the rest are painted once the page has loaded
+  if (!BAKE) paintFrames();
   if (document.readyState === 'complete') paintFrames(); else addEventListener('load', function () { paintFrames(); });
 })();

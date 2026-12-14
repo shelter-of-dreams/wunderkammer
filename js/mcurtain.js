@@ -1,16 +1,18 @@
 /* The curtains for phones and touch screens (where the room of js/room.js does not run).
    The same cloth as the room (js/curtain.js) hangs over the plain page with the title on it. A tap, or a pull on either
    cloth, draws it; once both are gathered at the sides the two bundles slide off the screen and the page is left bare.
-   Shown once per visit (sessionStorage); ?intro shows it again, ?flat and reduced motion skip it. */
+   Shown each time the page is entered (also when it is come back to from the history); ?flat and reduced motion skip it.
+   Until it is hung, the head of index.html keeps the page hidden (html.mcur-pre), so the page never shows first. */
 (function () {
   'use strict';
   var html = document.documentElement;
-  if (html.classList.contains('roommode') || !window.Curtain) return;
+  function shown() { html.classList.remove('mcur-pre'); }
+  if (html.classList.contains('roommode') || !window.Curtain) return shown();
   var qs = new URLSearchParams(location.search);
-  if (qs.has('flat')) return;
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var KEY = 'curio-phone-curtain';
-  try { if (sessionStorage.getItem(KEY) === '1' && !qs.has('intro')) return; } catch (e) {}
+  if (qs.has('flat')) return shown();
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return shown();
+  // come back to from the history (the page kept as it was left, curtains gone): hang them again
+  addEventListener('pageshow', function (e) { if (e.persisted && done) location.reload(); });
   var title = document.querySelector('h1.title svg');
 
   var css = document.createElement('style');
@@ -23,7 +25,7 @@
     '#mcur.gone .half.l{transform:translateX(-102%)}#mcur.gone .half.r{transform:translateX(102%)}' +
     '#mcur .mt{position:absolute;left:50%;width:min(86vw,420px);transform:translateX(-50%);z-index:2;transition:opacity .3s;pointer-events:none}' +
     '#mcur .mt svg{width:100%;height:auto;display:block;overflow:visible}' +
-    '#mcur .mt .cord{top:auto;bottom:100%}' +
+    '#mcur .mt .cord{top:auto;bottom:calc(100% - 14px);z-index:-1}#mcur .mt .cord.roped{width:3.8px;margin-left:-1.15px;background-size:3.8px auto}#mcur .mt .cord.r.roped{margin-left:0;margin-right:-1.15px}' +
     '#mcur .mi{position:absolute;left:0;right:0;z-index:2;text-align:center;color:#efe5cc;transition:opacity .3s;pointer-events:none}' +
     '#mcur .mi p{margin:0 auto;max-width:17em;font:italic 20px/1.35 "Fell",Georgia,serif;text-shadow:0 1px 2px rgba(0,0,0,.65),0 0 18px rgba(0,0,0,.35)}' +
     '#mcur .mi button{all:unset;pointer-events:auto;margin-top:14px;display:inline-block;padding:6px 4px;font:italic 16px/1.2 "Fell",Georgia,serif;color:#efe5cc;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:rgba(239,229,204,.55);text-shadow:0 1px 2px rgba(0,0,0,.7)}' +
@@ -43,6 +45,7 @@
     '<div class="mi"><p>Draw the curtains. Discover your curiosities.</p><button type="button">Enter the cabinet</button></div>';
   document.body.appendChild(box);
   html.classList.add('mcur-on');
+  box.style.background = '#0e2017';   // the curtain's colour until the cloth is drawn
   var cloth = box.querySelector('#mcloth'), rod = box.querySelector('#mrod'), mt = box.querySelector('.mt'), mi = box.querySelector('.mi');
 
   window.DAMASK = window.DAMASK || 'img/wall/bdamask.webp';
@@ -58,14 +61,18 @@
   });
 
   // title hangs from the rod on two cords, the invitation under it
+  var DIP = 14;   // how far the cords run down behind the scroll's top edge
   function lay() {
     var H = window.innerHeight, top = Math.round(H * 0.22);
     mt.style.top = top + 'px';
     var hang = top - (cur.rodY || 19) - 2;
-    mt.querySelectorAll('.cord').forEach(function (c) { c.style.height = hang + 'px'; });
+    mt.querySelectorAll('.cord').forEach(function (c) { c.style.height = (hang + DIP) + 'px'; });
     mi.style.top = Math.round(top + mt.offsetHeight + 34) + 'px';
   }
   lay();
+  requestAnimationFrame(function () { requestAnimationFrame(function () { box.style.background = ''; shown(); }); });
+  // the title's cords: the same twisted gilt rope as the room's, running down into the scroll's rolled ends
+  if (window.Passementerie) { var rope = 'url(' + window.Passementerie.ropeVertical() + ')'; mt.querySelectorAll('.cord').forEach(function (c) { c.style.backgroundImage = rope; c.classList.add('roped'); }); }
   var rz = 0;
   addEventListener('resize', function () { if (done) return; cancelAnimationFrame(rz); rz = requestAnimationFrame(function () { cur.resize(); lay(); }); });
 
@@ -89,7 +96,6 @@
     if (done) return; done = true;
     html.classList.remove('mcur-on');
     box.style.pointerEvents = 'none';   // touches now scroll the page beneath
-    try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
     var D = innerHeight * SCROLL;
     if (document.documentElement.scrollHeight - innerHeight < D) { part(); return; }
     addEventListener('scroll', onScroll, { passive: true });

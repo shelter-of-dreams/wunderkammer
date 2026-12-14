@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cabinet of Curiosities</title>
-<script>/* wide screens with a mouse enter the cabinet through a room behind curtains (css/room.css, js/room.js); ?flat keeps the plain page */window.ROOM_MQ='(min-width:900px) and (min-height:560px) and (hover:hover) and (pointer:fine)';try{var q=new URLSearchParams(location.search);if(!q.has('flat')&&(q.has('room')||matchMedia(ROOM_MQ).matches))document.documentElement.classList.add('roommode');/* a window resized across the line (either way) starts the page afresh in the other mode */if(!q.has('flat')&&!q.has('room')){var m=matchMedia(ROOM_MQ);if(m.addEventListener)m.addEventListener('change',function(){location.reload();});}}catch(e){}</script>
+<script>/* wide screens with a mouse enter the cabinet through a room behind curtains (css/room.css, js/room.js); ?flat keeps the plain page */window.ROOM_MQ='(min-width:900px) and (min-height:560px) and (hover:hover) and (pointer:fine)';try{var q=new URLSearchParams(location.search);if(!q.has('flat')&&(q.has('room')||matchMedia(ROOM_MQ).matches))document.documentElement.classList.add('roommode');/* a window resized across the line (either way) starts the page afresh in the other mode */if(!q.has('flat')&&!q.has('room')){var m=matchMedia(ROOM_MQ);if(m.addEventListener)m.addEventListener('change',function(){location.reload();});}/* phones: the page stays hidden behind the colour of the curtain until js/mcurtain.js has hung it, so nothing shows first */var h=document.documentElement;if(!h.classList.contains('roommode')&&!q.has('flat')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('mcur-pre');setTimeout(function(){h.classList.remove('mcur-pre');},4000);}}catch(e){}</script>
+<style>html.mcur-pre{background:#0e2017}html.mcur-pre body>*:not(#mcur){visibility:hidden}</style>
 <link rel="stylesheet" href="css/room.css">
 
 <style>
@@ -912,6 +913,7 @@ saveBtn.onclick=async()=>{if(!lastBlob)return;let dl=null;try{dl=window.claude&&
 <script src="js/mwall.js"></script>
 <script src="js/mobile-info.js"></script>
 <script src="js/mcurtain.js"></script>
+<script src="js/frames-baked.js"></script>
 <script src="js/frames.js"></script>
 <script src="js/gramophone.js"></script>
 </body>
