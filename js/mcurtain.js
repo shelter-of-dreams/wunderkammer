@@ -69,17 +69,53 @@
   var rz = 0;
   addEventListener('resize', function () { if (done) return; cancelAnimationFrame(rz); rz = requestAnimationFrame(function () { cur.resize(); lay(); }); });
 
-  // Once gathered, only the cloth splits sideways; the uncut rod canvas rises above the viewport.
+  // Once gathered, the page is let go at once and scrolling it clears the curtains: over the first SCROLL of a screen height the
+  // cloth splits and slides off sideways and the uncut rod canvas rises, step for step with the page (scrolling back brings them
+  // back). A page too short to scroll that far has them leave by themselves, as before.
+  var SCROLL = 0.25;
   var watching = false, t0 = 0, watchToken = 0;
   function watch() {
     if (watching) return; watching = true; leaving = true; t0 = performance.now();
     var token = ++watchToken;
     (function tick() {
       if (done || token !== watchToken) return;
-      var settled = !cur.awake && cur.openness() > 0.95, late = performance.now() - t0 > 3200;
-      if (settled || late) { part(); return; }
+      var gathered = cur.openness() > 0.9, late = performance.now() - t0 > 3200;
+      if (gathered || late) { release(); return; }
       requestAnimationFrame(tick);
     })();
+  }
+  var L = null, R = null, raf = 0;
+  function release() {
+    if (done) return; done = true;
+    html.classList.remove('mcur-on');
+    box.style.pointerEvents = 'none';   // touches now scroll the page beneath
+    try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+    var D = innerHeight * SCROLL;
+    if (document.documentElement.scrollHeight - innerHeight < D) { part(); return; }
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+  function onScroll() { if (!raf) raf = requestAnimationFrame(follow); }
+  function follow() {
+    raf = 0;
+    var p = Math.max(0, Math.min(1, scrollY / (innerHeight * SCROLL)));
+    if (p > 0 && !L) split();
+    if (!L) return;
+    L.style.transform = 'translateX(' + (-102 * p) + '%)'; R.style.transform = 'translateX(' + (102 * p) + '%)';
+    rod.style.transform = 'translateY(' + (-100 * p) + '%)';
+    if (p >= 1) { removeEventListener('scroll', onScroll); finish(); }
+  }
+  // the cloth goes on moving until the page is first scrolled; then it is taken as it stands and cut in two
+  function split() {
+    cur.draw();   // the GL picture is only readable in the same task it was drawn in
+    L = half('l'); R = half('r');
+    L.style.transition = R.style.transition = rod.style.transition = 'none';
+    box.appendChild(L); box.appendChild(R);
+    cloth.style.display = 'none';
+  }
+  function finish() {
+    var gl = cur.gl, lose = gl && gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+    box.remove(); css.remove();
   }
   function half(side) {
     var W = cloth.width, H = cloth.height, w = Math.ceil(W / 2);
@@ -90,20 +126,13 @@
     g.drawImage(cloth, sx, 0, w, H, 0, 0, w, H);
     return c;
   }
-  function part() {
-    if (done) return; done = true;
-    cur.draw();   // the GL picture is only readable in the same task it was drawn in
+  function part() {   // leaving by themselves (a page too short to scroll)
+    cur.draw();
     var l = half('l'), r = half('r');
     box.appendChild(l); box.appendChild(r);
     cloth.style.display = 'none';   // the rod, rings and brackets stay in one independent canvas
-    html.classList.remove('mcur-on');
-    box.style.pointerEvents = 'none';
-    try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
     requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('gone'); }); });
-    setTimeout(function () {
-      var gl = cur.gl, lose = gl && gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
-      box.remove(); css.remove();
-    }, 1000);
+    setTimeout(finish, 1000);
   }
 
   // touch: pull a cloth sideways, or tap to draw both
