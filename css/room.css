@@ -61,7 +61,7 @@ html.roommode #bZoom{display:none}
 #oHow{left:356px;top:461px;width:73px;height:93px}
 #oHow .art svg{display:block;width:73px;height:93px}
 #oHow .art{transform-origin:50% 4px}
-#oLoupe{left:226px;top:554px;width:96px;height:98px}
+#oLoupe{left:197px;top:398px;width:96px;height:98px}
 #oLoupe .art img{position:absolute;width:84px;left:6.8px;top:14px;transform:rotate(180deg)}   /* hangs straight down from its ribbon, handle up */
 #oLoupe.lifted .art{opacity:0;transform:translateY(-14px)}
 #oRoom{left:1027px;top:295px;width:108px;height:88px}
@@ -102,7 +102,7 @@ html.roommode #bZoom{display:none}
 .piece.fx::after{content:"";position:absolute;inset:var(--f);z-index:2;pointer-events:none;box-shadow:inset 1.5px 2.5px 3px rgba(18,12,6,.42),inset -.5px -.5px 1px rgba(18,12,6,.2)}   /* the rebate's shadow on the picture */
 .piece.fr-ov>img,.piece.fr-ov::after{border-radius:50%}
 .piece .candles{position:absolute;left:0;top:-33px}
-.piece .tag{position:absolute;left:50%;top:calc(100% + 10px);transform:translate(-50%,-4px);opacity:0;white-space:nowrap;pointer-events:none;z-index:3;text-align:center;
+.piece .tag,#rgram .tag{position:absolute;left:50%;top:calc(100% + 10px);transform:translate(-50%,-4px);opacity:0;white-space:nowrap;pointer-events:none;z-index:3;text-align:center;
   font:13px/1.25 "Fell",Georgia,serif;font-style:italic;color:#2a2119;background:#e9dfc6;padding:5px 9px 4px;
   box-shadow:0 0 0 1px #6f6656,0 0 0 3px #e9dfc6,0 0 0 4px #6f6656,1px 3px 6px rgba(20,14,8,.25);transition:opacity .25s,transform .35s cubic-bezier(.25,.8,.25,1)}
 .piece .tag small{display:block;font:11px/1.3 "Fell SC",Georgia,serif;font-style:normal;letter-spacing:.06em;color:#5b5348}
@@ -190,3 +190,14 @@ html.roommode .placenote{z-index:45}
 }
 body.over-cloth,body.over-cloth *{cursor:grab!important}
 body.grabbing,body.grabbing *{cursor:grabbing!important}
+/* the gramophone on its console table, left of the cabinet (js/gramophone.js) */
+#rgram{position:absolute;left:0;top:0;width:0;height:0;z-index:1}
+#rgram canvas{pointer-events:none}
+#rgram .gfoot{position:absolute;z-index:2;height:8px;border-radius:50%;background:rgba(18,12,6,.45);filter:blur(3px)}
+#rgram .gplay{all:unset;position:absolute;z-index:6;cursor:pointer}
+#rgram .gplay:focus-visible{outline:1.5px dashed rgba(33,26,19,.7);outline-offset:4px}
+#rgram .gtable{position:absolute;z-index:0}
+#rgram .tag{position:absolute;left:50%;top:calc(100% + 10px);transform:translate(-50%,-4px);opacity:0;white-space:nowrap;pointer-events:none;z-index:7;text-align:center}
+#rgram .gplay .tag{top:auto;bottom:calc(100% + 8px)}
+#rgram .gplay:hover .tag,#rgram .gplay:focus-visible .tag,#rgram .gtable:hover .tag{opacity:1;transform:translate(-50%,0)}
+#rgram .tag small{display:block;font:11px/1.3 "Fell SC",Georgia,serif;font-style:normal;letter-spacing:.06em;color:#5b5348}

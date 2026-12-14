@@ -20,6 +20,10 @@ Object photographs and records come from open-access museum collections. Each ob
 
 Photographs were cut out and lightly retouched for display; the museum photograph is shown unaltered in each object card.
 
+## Music
+
+The gramophone in the room plays J. S. Bach, Aria from the Goldberg Variations, BWV 988, recorded by Kimiko Ishizaka for the Open Goldberg Variations (2012, CC0; `audio/`). The horn's tone, the surface noise and the turntable's speed are added in the browser; the file is unaltered. The gramophone and its console table are drawn in code, the table after a gilt limewood console of 1750 in the Rijksmuseum (BK-16855-A).
+
 ## Type
 
 IM Fell English and IM Fell French Canon (Igino Marini), UnifrakturMaguntia, Monsieur La Doulaise and Pinyon Script, all under the SIL Open Font License (licence texts in `fonts/`).
