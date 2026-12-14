@@ -72,7 +72,7 @@
     '<svg class="hang" style="left:30px;top:-1px" width="30" height="30"><path d="M12.5 1 C9 6 9 12 12 16 M12.5 1 C16 6 16 12 13 16" stroke="#5a4a2e" stroke-width="1.2" fill="none"/></svg>' +
     '<img src="img/ui/ui_rijks_bk-14913-ix-b.webp" alt="" draggable="false"></span><span class="tag" id="brushTag"><a class="act" href="#" tabindex="-1">Empty</a><em>Sweep every shelf back into the drawers</em></span></div>' +
     // VIII. the bell-pull beside the curtain: draw them again
-    '<button class="obj" id="oBell" data-act="replay" aria-label="Draw the curtains again"><span class="art"><i class="bellrope"></i><canvas class="bellpull" width="240" height="2270" aria-hidden="true"></canvas>' +
+    '<button class="obj" id="oBell" data-act="replay" aria-label="Draw the curtains again"><span class="art"><i class="bellrope"></i><canvas class="bellpull" width="400" height="2270" aria-hidden="true"></canvas>' +
     '</span><span class="tag">Draw the curtains again</span></button>';
 
   // ---------- the collection hung on the walls around the cabinet ----------
@@ -166,9 +166,12 @@
   function bellPull(PM) {
     var btn = $('oBell'), cv = btn && btn.querySelector('.bellpull'); if (!cv) return;
     var rope = btn.querySelector('.bellrope'); if (rope) rope.style.display = 'none';
-    var g = cv.getContext('2d'), RS = cv.width / 120;                 // canvas px per room px
-    var OX = 40, X0 = 20.5, LEN = 1002, N = 60, SEG = LEN / N, TK = 1.35;
-    var B = { g: 2354, air: 1.4, iters: 6, bend: 0.04, tassel: 24, brush: 0.35, brushR: 70, tugV: 240, tugW: 13, tugZ: 0.38, still: 0.25 };
+    var g = cv.getContext('2d'), RS = cv.width / 200;                 // canvas px per room px (the canvas is 200 room px wide, the rope 80 in)
+    var OX = 80, X0 = 20.5, LEN = 1002, N = 60, SEG = LEN / N, TK = 1.35;
+    // part: the hand parts the rope as it passes (links within partR room px are sent away from it at up to partV px/s, matched,
+    // never added); grabR: how near a press must land to take the rope in hand; wall: the rope never leaves its canvas
+    var B = { g: 2354, air: 1.2, iters: 6, bend: 0.04, tassel: 24, brush: 0.35, brushR: 70, partR: 44, partV: 150, grabR: 12, reachX: 45, throwV: 700, wall: 4, tugV: 240, tugW: 13, tugZ: 0.38, still: 0.25 };
+    var grab = 0, gx = 0, gy = 0, gMoved = 0, gStart = null, eatClick = false;   // grab: the link held in hand (0: none)
     var IM = new Float64Array(N + 1); IM.fill(1); IM[N] = 1 / B.tassel;     // inverse masses: rope links 1, the tassel 1/B.tassel
     var x = new Float64Array(N + 1), y = new Float64Array(N + 1), vx = new Float64Array(N + 1), vy = new Float64Array(N + 1);
     var px = new Float64Array(N + 1), py = new Float64Array(N + 1), dX = new Float64Array(N + 2), dY = new Float64Array(N + 2);
@@ -203,23 +206,35 @@
       }
       x[0] = X0; y[0] = tug;
       for (i = 1; i <= N; i++) { px[i] = x[i]; py[i] = y[i]; vx[i] *= damp; vy[i] = vy[i] * damp + B.g * dt; x[i] += vx[i] * dt; y[i] += vy[i] * dt; }
+      // a link held in hand goes where the hand is (no nearer the crank than the rope above it allows) and is not moved by the rest
+      if (grab) {
+        var hx = gx - X0, hy = gy - tug, hl = Math.hypot(hx, hy) || 1, reach = grab * SEG * 0.995;
+        if (hl > reach) { hx *= reach / hl; hy *= reach / hl; }
+        x[grab] = X0 + hx; y[grab] = tug + hy; moving = true;
+      }
       // links back to length, each end moved in proportion to its inverse mass (the crank holds the top; the tassel weighs as
       // much as B.tassel links, so the foot is slow to be thrown about)
-      for (it = 0; it < B.iters; it++) for (i = 1; i <= N; i++) {
-        var wa = i === 1 ? 0 : IM[i - 1], wb = IM[i], ex = x[i] - x[i - 1], ey = y[i] - y[i - 1], l = Math.hypot(ex, ey) || 1;
+      for (it = 0; it < (grab ? B.iters * 3 : B.iters); it++) for (i = 1; i <= N; i++) {
+        var wa = i === 1 || i - 1 === grab ? 0 : IM[i - 1], wb = i === grab ? 0 : IM[i], ex = x[i] - x[i - 1], ey = y[i] - y[i - 1], l = Math.hypot(ex, ey) || 1;
+        if (!(wa + wb)) continue;
         var k = (l - SEG) / l / (wa + wb); x[i - 1] += ex * k * wa; y[i - 1] += ey * k * wa; x[i] -= ex * k * wb; y[i] -= ey * k * wb;
       }
       // the rope will not bend sharply (stiff twisted cord): sharp corners are eased toward their neighbours
-      for (i = 1; i < N; i++) dX[i] = (x[i - 1] + x[i + 1] - 2 * x[i]) * B.bend;
+      for (i = 1; i < N; i++) dX[i] = i === grab ? 0 : (x[i - 1] + x[i + 1] - 2 * x[i]) * B.bend;
       for (i = 1; i < N; i++) x[i] += dX[i];
-      // and exactly to length from the top down, so the rope never stretches however few the passes
-      for (i = 1; i <= N; i++) {
+      // and exactly to length from the top down, so the rope never stretches however few the passes (while held, from the hand
+      // down: above it the passes have already laid the rope between crank and hand)
+      for (i = grab + 1; i <= N; i++) {
         var fx = x[i] - x[i - 1], fy = y[i] - y[i - 1], fl = Math.hypot(fx, fy) || 1;
         x[i] = x[i - 1] + fx / fl * SEG; y[i] = y[i - 1] + fy / fl * SEG;
       }
+      // the rope stays within its own canvas (a soft stop: it loses most of its speed against it)
+      var wl = -OX + B.wall, wr = cv.width / RS - OX - B.wall;
+      for (i = 1; i <= N; i++) if (x[i] < wl || x[i] > wr) { x[i] = x[i] < wl ? wl : wr; px[i] = x[i] + (px[i] - x[i]) * 0.3; }
       var mx = 0;
       for (i = 1; i <= N; i++) {
         vx[i] = (x[i] - px[i]) / dt; vy[i] = (y[i] - py[i]) / dt;
+        if (i === grab || Math.abs(vx[i]) > B.throwV) { vx[i] = Math.max(-B.throwV, Math.min(B.throwV, vx[i])); vy[i] = Math.max(-B.throwV, Math.min(B.throwV, vy[i])); }
         mx = Math.max(mx, Math.abs(vx[i]), Math.abs(x[i] - X0) * 4);
       }
       if (mx > B.still) moving = true;
@@ -245,22 +260,58 @@
       }
       wake();
     }
+    // a hand passing near the rope parts it: each link within partR of the hand is sent away from it, more the nearer it is, and
+    // along with the hand's own sideways speed where it actually meets the rope. Matched, not added, as push().
+    function part(lx, ly, hv) {
+      var any = false;
+      for (var i = 1; i <= N; i++) {
+        var ex = x[i] - lx, ey = y[i] - ly, d = Math.hypot(ex, ey); if (d >= B.partR) continue;
+        var q = 1 - d / B.partR, w = q * q * (3 - 2 * q);                 // smoothstep: strongest at the hand, nothing at the rim
+        var tv = (ex / (d || 1)) * B.partV * w + hv * B.brush * w;
+        if (tv > 0 ? vx[i] < tv : vx[i] > tv) { vx[i] += (tv - vx[i]) * IM[i]; any = true; }
+      }
+      if (any) wake();
+    }
     function doTug() { tugv += B.tugV; wake(); }
+    function local(e) { var r = cv.getBoundingClientRect(), k = r.height / (cv.height / RS); return [(e.clientX - r.left) / k - OX, (e.clientY - r.top) / k]; }
     var lastE = null;
-    btn.addEventListener('pointermove', function (e) {
-      var r = cv.getBoundingClientRect(), k = r.height / (cv.height / RS), lx = (e.clientX - r.left) / k - OX, ly = (e.clientY - r.top) / k;
-      var t = performance.now(), prev = lastE; lastE = [lx, t];
-      if (!prev || t - prev[1] > 80 || ly < 0) return;
+    // the whole room listens, not only the bell's narrow box: the hand parts the rope before it reaches it
+    addEventListener('pointermove', function (e) {
+      if (reduced) return;
+      var p = local(e), lx = p[0], ly = p[1];
+      if (grab) {                                                        // the rope in hand follows it
+        gx = Math.max(X0 - B.reachX, Math.min(X0 + B.reachX, lx)); gy = ly; gMoved = Math.max(gMoved, Math.abs(e.clientX - gStart[0]) + Math.abs(e.clientY - gStart[1])); wake(); return;
+      }
+      var t = performance.now(), prev = lastE;
+      var near = ly > -B.partR && ly < LEN + 84 * TK && lx > -OX && lx < cv.width / RS - OX;
+      lastE = near ? [lx, t] : null;
+      if (!near || !prev || t - prev[1] > 80) return;
       var hv = Math.max(-900, Math.min(900, (lx - prev[0]) / Math.max(0.008, (t - prev[1]) / 1000)));
       if (ly > LEN) {                                                    // through the tassel itself
-        if (Math.abs(lx - x[N]) < 11 * TK && ly < LEN + 84 * TK) { var lo = Math.min(1, Math.max(0, (ly - LEN - 30 * TK) / (50 * TK))); sw.brush(-hv * B.brush / Math.max(24, ly - LEN) * (1 - 0.6 * lo), -hv * B.brush / 40 * (0.4 + lo)); push(LEN, hv * B.brush * 0.3); }
+        if (Math.abs(lx - x[N]) < 11 * TK) { var lo = Math.min(1, Math.max(0, (ly - LEN - 30 * TK) / (50 * TK))); sw.brush(-hv * B.brush / Math.max(24, ly - LEN) * (1 - 0.6 * lo), -hv * B.brush / 40 * (0.4 + lo)); push(LEN, hv * B.brush * 0.3); }
         return;
       }
-      var i = Math.max(0, Math.min(N, Math.round(ly / SEG)));
-      if (Math.abs(lx - x[i]) > 9) return;                               // only where the hand meets the rope
-      push(ly, hv * B.brush);
+      part(lx, ly, hv);
     });
-    btn.addEventListener('pointerleave', function () { lastE = null; });
+    // a press on the rope takes it in hand; let go, it swings from where it was thrown. Only a press that did not move tugs the crank.
+    btn.addEventListener('pointerdown', function (e) {
+      eatClick = false;
+      if (reduced || e.button !== 0) return;
+      var p = local(e), i = Math.max(2, Math.min(N - 1, Math.round(p[1] / SEG)));
+      if (p[1] < 0 || p[1] > LEN || Math.abs(p[0] - x[i]) > B.grabR) return;
+      grab = i; gx = p[0]; gy = p[1]; gMoved = 0; gStart = [e.clientX, e.clientY];
+      try { btn.setPointerCapture(e.pointerId); } catch (er) {}
+      wake();
+    });
+    function letGo() { if (!grab) return; eatClick = gMoved > 4; grab = 0; lastE = null; wake(); }
+    btn.addEventListener('pointerup', letGo);
+    btn.addEventListener('pointercancel', letGo);
+    btn.addEventListener('lostpointercapture', letGo);
+    // a drag of the rope is not a click on the bell: it neither tugs the crank nor draws the curtains again
+    addEventListener('click', function (e) {
+      if (!eatClick) return; eatClick = false;
+      if (btn.contains(e.target)) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
     btn.addEventListener('click', doTug);
     draw();
   }
