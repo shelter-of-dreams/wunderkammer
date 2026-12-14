@@ -90,20 +90,20 @@
     '<g stroke="#2a2018" stroke-width="1" stroke-linecap="round"><path d="M7.8 7.6 v-4.4"/><path d="M62 9.1 v-3.6"/></g></svg>';
   var HANG = [
     // Puzzle hang: large anchors, interlocking prints and small gap fillers.
-    ['pd_7c3af191', 2.5, 'pw', 67, 1.328, 27.2, 412.69, 'Nautilus shell · Orra White Hitchcock, 1828–40', 'Amherst College Archives'],
+    ['pd_7c3af191', 2.5, 'pw', 67, 1.328, 23.5, 412.69, 'Nautilus shell · Orra White Hitchcock, 1828–40', 'Amherst College Archives'],
     ['pd_a71a89e7', 6, 'gi', 69.6, .812, 104, 55, 'Vase of Flowers · Jan Davidsz de Heem, c. 1660', 'National Gallery of Art, Washington'],
     ['met_24670', 0, '', 27.9, 2.485, 23.65, 182.6, 'Powder horn · 1770', 'The Met'],
     ['wc_43853297', 0, '', 115, .557, 294.44, 175, 'Mounted stag head', 'Schloss Rothestein · documented 2013'],
-    ['pd_970804cd', 4, 'pw', 48, .687, 208.53, 662, 'Metamorphosis of the insects of Surinam · Maria Sibylla Merian, 1705', 'Smithsonian Libraries and Archives'],
+    ['pd_970804cd', 4, 'pw', 48, .687, -240, 400, 'Metamorphosis of the insects of Surinam · Maria Sibylla Merian, 1705', 'Smithsonian Libraries and Archives'],
     ['pd_9da070e0', 4, 'pw', 48, .711, 97.42, 555.78, 'Ivory-billed woodpecker · Mark Catesby, 1731', 'Smithsonian Libraries and Archives'],
-    ['met_9628', 0, '', 17.8, .693, 368, 586, 'Wall pocket · c. 1745', 'The Met'],
+    ['met_9628', 0, '', 17.8, .693, 214, 636, 'Wall pocket · c. 1745', 'The Met'],
     ['pd_312ea94f', 2.5, 'pw', 17, .75, 460, 117.8, 'Peacock · Jacques de Fornazeris, 1594', 'Rijksmuseum'],
     ['pd_bd71a947', 4, 'pw', 34, 1.356, 97.42, 700.18, 'Ferrante Imperato’s museum · 1599', 'Wellcome Collection'],
     ['pd_75d896b1', 2.5, 'pw', 17, .753, 460, 55, 'Barn owl · Jacques de Fornazeris, 1594', 'Rijksmuseum'],
     ['met_461607', 0, '', 54.5, .738, 1192, 534.92, 'Mirror frame · c. 1480', 'The Met'],
-    ['pd_71cd4c17', 4, 'pw', 38, 1.117, 316.87, 662, 'Ole Worm’s museum · 1655', 'Smithsonian Libraries and Archives'],
+    ['pd_71cd4c17', 4, 'pw', 38, 1.117, -95, 183, 'Ole Worm’s museum · 1655', 'Smithsonian Libraries and Archives'],
     ['met_684911', 0, '', 49, .993, -58, 55, 'Shield · 17th century', 'The Met'],
-    ['cma_329319', 4, 'gi', 32, .683, 212, 382, 'Study of a Tulip · c. 1645', 'Cleveland Museum of Art'],
+    ['cma_329319', 4, 'gi', 32, .683, -92, 292, 'Study of a Tulip · c. 1645', 'Cleveland Museum of Art'],
     ['met_438543', 6, 'eb', 59.4, 1.261, 23.2, 260.84, 'Still Life with Shells · late 1620s', 'The Met'],
     // Right block (one botanical print fills a gap in the left block).
     ['met_257613', 0, '', 28.3, .46, 965, 55, 'Mask of Pan · 1st century', 'The Met'],
@@ -116,7 +116,7 @@
     ['pd_682f05f1', 2.5, 'pw', 40, 1.458, 1027, 704, 'A mermaid · Louis Renard, 1754', 'Ernst Mayr Library, Harvard'],
     ['pd_aa48095e', 3, 'pw', 33, .752, 1200.31, 305.4, 'Great Barrier Reef fishes · William Saville-Kent, 1893', 'Collection not identified'],
     ['pd_888f3c82', 2.5, 'gi', 14.2, .804, 965, 132.92, 'Stag beetle · Albrecht Dürer, 1505', 'J. Paul Getty Museum'],
-    ['pd_a870edd8', 2.5, 'gi', 16.6, .664, 291, 480, 'Dragonfly, pear and carnation · Joris Hoefnagel, 1561–96', 'J. Paul Getty Museum'],
+    ['pd_a870edd8', 2.5, 'gi', 16.6, .664, 207, 510, 'Dragonfly, pear and carnation · Joris Hoefnagel, 1561–96', 'J. Paul Getty Museum'],
     ['met_454718', 3, 'pw', 53.7, 1.451, 1145, 704.78, 'Two sides of a Bengal river fish · c. 1804', 'The Met'],
     // Barometers beyond the bell-pull; the botanical prints finish both blocks.
     ['met_206967', 0, '', 116.2, .292, 1334, 55, 'Wall barometer-thermometer · c. 1760', 'The Met'],
@@ -128,13 +128,14 @@
     ['rijks_bk-16896-a', 0, '', 81.6, .624, -105, 400, 'Gilt-bronze wall light · c. 1750–60', 'Rijksmuseum'],
     ['rijks_bk-1980-26-a', 0, '', 75, .531, 1436, 398, 'Gilt-limewood wall light · c. 1755–70', 'Rijksmuseum'],
     ['rijks_bk-15782-b', 0, '', 60.4, .633, 1436, 610, 'Silver wall sconce · Hendrik Swierinck, 1745', 'Rijksmuseum'],
-    // Small objects, one to a gap between the larger pieces (never in a group), at the same 2.4 px/cm.
-    ['met_190455', 0, '', 12.7, 0.393, 214, 594, 'Key with a crowned cipher · c. 1808–13', 'The Met'],
+    // Small objects, one to a gap between the larger pieces (never in a group), at the same 2.4 px/cm. The strip between the
+    // woodpecker and the gramophone's console (js/gramophone.js) takes the small ones that stood where the console now stands.
+    ['met_190455', 0, '', 12.7, 0.393, 244, 580, 'Key with a crowned cipher · c. 1808–13', 'The Met'],
     ['met_186982', 0, '', 14, 3.432, 1042, 666, 'Key · c. 1600–1620', 'The Met'],
     ['cma_94392', 0, '', 7, 2.2, 1192, 675.72, 'Winged pectoral scarab · Egypt, 664–525 BCE', 'Cleveland Museum of Art'],
-    ['met_226426', 0, '', 15.9, 0.695, 229, 492, 'Charles I · Wenceslaus Hollar, 1650–70', 'The Met'],
+    ['met_226426', 0, '', 15.9, 0.695, 207, 574, 'Charles I · Wenceslaus Hollar, 1650–70', 'The Met'],
     ['met_193696', 0, '', 13.7, 0.602, 1158, 322, 'Portrait of a lady · 1560–80', 'The Met'],
-    ['cma_140480', 0, '', 5.6, 0.424, 366, 776, 'Spoon with Saint Paul as an athlete · 350–400', 'Cleveland Museum of Art'],
+    ['cma_140480', 0, '', 5.6, 0.424, 227, 708, 'Spoon with Saint Paul as an athlete · 350–400', 'Cleveland Museum of Art'],
     ['cma_152340', 0, '', 5.8, 0.833, 430, 88, 'Seal of Doge Michele Steno · 1400–09', 'Cleveland Museum of Art'],
     ['cma_154774', 0, '', 12, 2.679, 1062, 792, 'Powder horn · 17th–18th century', 'Cleveland Museum of Art']
   ];
