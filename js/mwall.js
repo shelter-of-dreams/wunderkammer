@@ -1,8 +1,8 @@
 /* The wall for phones and narrow screens (where the room of js/room.js does not run).
    The first screen is a salon wall: part of the room's collection hung edge to edge, the title hung among the pictures, and the
    tools named on a single row below the cabinet: the key on a brass hook (Restore), the brush on a cord (Empty), and the empty mirror
-   frame, which frames your cabinet as a picture (Share). A tap on a tool shows its label; the link in the label does the work,
-   so a stray tap never empties or restores the cabinet. The guide stores the introduction and credits.
+   frame, which frames your cabinet as a picture (Share). A tap on a tool does its work at once,
+   as a click does in the room. The guide stores the introduction and credits.
    Laid out on a 375 px phone whose cabinet is 343 px wide, at the room's own scale relative to the cabinet (the room hangs
    2.4 px to the cm beside a 590 px cabinet), and drawn larger or smaller with the cabinet on other widths.
    The hang is fitted by hand like a puzzle: about 5 px between neighbours, the bottom of one frame meeting the tops of the two or
@@ -120,13 +120,10 @@
     '#mwall .piece.on{z-index:6}#mwall .piece.on .tag{opacity:1;transform:translate(-50%,0)}' +
     '#mwall .piece.end.on .tag,#mwall .piece.start.on .tag{transform:translate(0,0)}' +
     '#mwall .piece.up .tag{top:auto;bottom:calc(100% + 10px)}' +
-    // a tool: the hung thing, no name; its label carries the link that acts
+    // a tool: the hung thing, its name below
     '#mconsole .mtool{filter:drop-shadow(2px 6px 5px rgba(25,18,10,.35))}' +
     '#mconsole .mtool .inner{position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(' + F + ')}' +
     '#mconsole .mtool .inner img,#mconsole .mtool .inner svg,#mconsole .mtool .inner i{position:absolute}' +
-    '#mconsole .mtool.on .tag{pointer-events:auto}' +
-    '#mconsole .mtool .tag a{font:italic 15px/1.2 "Fell",Georgia,serif;color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--ink) 45%,transparent);display:inline-block;padding:4px 6px 3px;margin:-4px -6px 1px}' +
-    '#mconsole .mtool .tag em{display:block;font-size:12.5px;margin-top:1px}' +
     '#mconsole .mtool.share img{display:block}';
   css.textContent +=
     'html.mwall main{row-gap:12px}html.mwall .sidehead{display:none}html.mwall main .stick{display:contents}' +
@@ -141,9 +138,6 @@
     '#mconsole .glass .tool-art svg{position:absolute;top:7.5px;left:7px;width:38px;height:57px;overflow:visible}' +
     '#mconsole .tool-name{display:block;font:italic 12px/1.3 "Fell",Georgia,serif;color:var(--ink);text-align:center;margin-top:4px;white-space:nowrap}' +
     '#mconsole .piece:focus-visible{outline:1.5px dashed var(--ink);outline-offset:3px}#mconsole .viewtool[aria-pressed="true"] .tool-name{text-decoration:underline;text-underline-offset:3px}' +
-    '#mconsole .piece.on{z-index:6}#mconsole .piece.on .tag{opacity:1;transform:translate(-50%,0)}' +
-    '#mconsole .piece .tag{white-space:normal;width:175px;left:50%;right:auto;top:auto;bottom:calc(100% + 8px);max-width:75vw;transform:translate(-50%,4px)}' +
-    '#mconsole .key .tag{left:0}#mconsole .key.on .tag{transform:none}' +
     '#mconsole .room{grid-column:1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;width:100%;min-width:0;margin:0;align-self:start}' +
     '#mconsole .settings-top{display:grid;grid-template-columns:minmax(0,1fr);column-gap:8px;row-gap:6px;min-width:0}' +
     '#mconsole #viewRow{display:none}#mconsole .settings-top .rl{grid-column:1/-1;justify-self:center;text-align:center}' +
@@ -189,10 +183,8 @@
     else if (k === 'loupe') hung = '<img src="img/ui/loupe.png" alt="" draggable="false">';
     else if (k === 'glass') hung = doorMini;
     else hung = '<span class="inner">' + ART[k] + '</span>';
-    var note = k === 'share' ? '<small>' + P.mirror[5] + ', ' + P.mirror[6] + '</small>' : '';
     return '<div class="piece mtool ' + (k === 'loupe' ? 'inspect-tool' : k) + (t.direct ? ' viewtool' : '') + '" data-tool="' + k + '" tabindex="0" role="button" aria-label="' + t.name + ': ' + t.what + '">' +
-      '<span class="tool-art">' + hung + '</span><span class="tool-name">' + t.name + '</span>' +
-      (t.direct ? '' : '<span class="tag"><a href="#" class="act" data-tool="' + k + '">' + t.name + '</a><em>' + t.what + '</em>' + note + '</span>') + '</div>';
+      '<span class="tool-art">' + hung + '</span><span class="tool-name">' + t.name + '</span></div>';
   }
 
   var wall = document.createElement('div');
@@ -230,7 +222,7 @@
   new MutationObserver(copyDoorArt).observe(document.getElementById('doors'), {childList:true,subtree:true});
 
 
-  // the page's own tool buttons keep their handlers and stay, hidden, in the wall; the links in the labels press them
+  // the page's own tool buttons keep their handlers and stay, hidden, in the wall; the tools press them
   var BTN = {};
   Object.keys(TOOL).forEach(function (k) {
     var b = document.getElementById(TOOL[k].id); if (!b) return;
@@ -263,30 +255,19 @@
   addEventListener('resize', fit);
   if (window.ResizeObserver && cab) new ResizeObserver(fit).observe(cab);
 
-  // a tap shows a piece's label; another tap, or a tap elsewhere, puts it away. On a tool, the link in the label acts.
-  function closeAll(except) { document.querySelectorAll('#mwall .piece.on,#mconsole .piece.on').forEach(function (p) { if (p !== except) p.classList.remove('on'); }); }
+  // a tap shows a piece's label; another tap, or a tap elsewhere, puts it away. A tap on a tool acts at once.
+  function closeAll(except) { document.querySelectorAll('#mwall .piece.on').forEach(function (p) { if (p !== except) p.classList.remove('on'); }); }
   function handleClick(e) {
     if (document.getElementById('mcur')) return;   // the tap that drew the curtains is not a tap on the wall
-    var a = e.target.closest('a.act');
-    if (a) {
-      e.preventDefault();
-      var p0 = a.closest('.piece');
-      if (!p0.classList.contains('on')) return;
-      closeAll(null);
-      if (BTN[a.dataset.tool]) BTN[a.dataset.tool].click();
-      return;
-    }
     var p = e.target.closest('.piece'); if (!p) return;
-    if (TOOL[p.dataset.tool] && TOOL[p.dataset.tool].direct) { closeAll(null); BTN[p.dataset.tool].click(); return; }
+    if (BTN[p.dataset.tool]) { closeAll(null); if (TOOL[p.dataset.tool].direct || e.detail < 2) BTN[p.dataset.tool].click(); return; }   // a double tap on the key, brush or frame is one tap
     closeAll(p); p.classList.toggle('on');
   }
   frame.addEventListener('click', handleClick); toolFrame.addEventListener('click', handleClick);
   function handleKey(e) {
-    if (e.target.closest('a.act')) return;
     var p = e.target.closest('.piece');
     if (p && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault(); p.click();
-      var a = p.classList.contains('on') && p.querySelector('a.act'); if (a) a.focus();
     }
   }
   frame.addEventListener('keydown', handleKey); toolFrame.addEventListener('keydown', handleKey);
