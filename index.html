@@ -863,11 +863,19 @@ async function render(f){
  const cab=document.getElementById('cab'),cr=cab.getBoundingClientRect();let top=cr.top;document.getElementById('items').querySelectorAll('.it').forEach(el=>{top=Math.min(top,el.getBoundingClientRect().top);});
  const regW=cr.width,regH=cr.bottom-top+cr.width*.02;
  let s;if(F.kind==='phone'){s=Math.min(F.w*.9/regW,F.h*.6/regH);}else{s=Math.min(F.h*.76/regH,F.w*.6/regW);}
- const ox=(F.w-regW*s)/2,oy=F.kind==='phone'?Math.max(F.h*.30,(F.h*.85-regH*s)):(F.h-regH*s)/2-F.h*.035;
+ const ox=(F.w-regW*s)/2,oy=F.h*(F.kind==='phone'?.885:.945)-(cr.bottom-top)*s;
+ const u=cr.width*s/590;   // one px of the room (css/room.css), where the cabinet is 590 wide
  const X=x=>ox+(x-cr.left)*s,Y=y=>oy+(y-top)*s;
  if(PAPERS[room.paper]!=='none'){const m=PAPERS[room.paper].match(/^url\("(.*)"\)$/);if(m){const pi=await loadImg(m[1]);const pz=PCM[room.paper]?patPx(room.paper,regW*s):[PSZ[room.paper][0]*Math.max(1,F.w/1400*1.4),PSZ[room.paper][1]*Math.max(1,F.w/1400*1.4)];const pc=document.createElement('canvas');pc.width=Math.max(4,Math.round(pz[0]));pc.height=Math.max(4,Math.round(pz[1]));pc.getContext('2d').drawImage(pi,0,0,pc.width,pc.height);ctx.save();ctx.fillStyle=ctx.createPattern(pc,'repeat');ctx.fillRect(0,0,F.w,F.h);ctx.restore();}}
  ctx.fillStyle=noisePat(ctx);ctx.fillRect(0,0,F.w,F.h);
- if(room.paper==='delft'){const di=await loadImg(DELFT.match(/^url\("(.*)"\)$/)[1]);const t=cr.width*DTILE_CM*s,fl=Y(cr.bottom-cr.width*.004);for(let x=-((F.w/2)%(2*t));x<F.w;x+=2*t)for(let r=1;r<=DROWS;r++)ctx.drawImage(di,x,fl-t*r,2*t,t);ctx.fillStyle='rgba(40,32,24,.55)';ctx.fillRect(0,fl,F.w,3*s);}
+ if(room.paper==='delft'){const di=await loadImg(DELFT.match(/^url\("(.*)"\)$/)[1]);const t=cr.width*DTILE_CM*s,fl=Y(cr.bottom)-46*u;for(let x=-((F.w/2)%(2*t));x<F.w;x+=2*t)for(let r=1;r<=DROWS;r++)ctx.drawImage(di,x,fl-t*r,2*t,t);ctx.fillStyle='rgba(40,32,24,.55)';ctx.fillRect(0,fl,F.w,3*s);}
+ // the room's skirting and floor (.rskirt, .rfloor in css/room.css): the skirting's top 46 above the cabinet's feet, the floor from 10 above them
+ {const R=y=>Y(cr.bottom)+y*u,band=(a,b,h,st)=>{const g=ctx.createLinearGradient(0,R(a),0,R(b));st.forEach(([o,c])=>g.addColorStop(o,c));ctx.fillStyle=g;ctx.fillRect(0,R(a),F.w,h);};
+ band(-232,-46,186*u,[[0,'rgba(30,24,14,0)'],[1,'rgba(30,24,14,.16)']]);
+ band(-10,290,F.h-R(-10),[[0,'#2c1f15'],[.133,'#1e150e'],[1,'#150e09']]);
+ ctx.fillStyle='rgba(255,230,190,.05)';for(let y=-10;R(y)<F.h;y+=9)ctx.fillRect(0,R(y),F.w,u);
+ band(-10,4,14*u,[[0,'rgba(0,0,0,.55)'],[1,'rgba(0,0,0,0)']]);
+ band(-46,-10,36*u,[[0,'#1b120c'],[.056,'#4a3526'],[.139,'#2a1c13'],[.25,'#1d140e'],[.278,'#2b1e15'],[.833,'#24180f'],[1,'#140d08']]);}
  // floor shadow under the feet
  ctx.save();ctx.fillStyle='rgba(20,16,10,.28)';ctx.filter=`blur(${Math.round(8*s)}px)`;ctx.beginPath();ctx.ellipse(X(cr.left+cr.width/2),Y(cr.bottom)-4*s,cr.width*.46*s,cr.width*.018*s,0,0,7);ctx.fill();ctx.restore();
  const art=await svgImg(document.getElementById('art'),Math.round(cr.width*s),Math.round(cr.height*s));
