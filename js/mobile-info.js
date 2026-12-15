@@ -12,6 +12,7 @@
   document.querySelectorAll('.sidehead .lede').forEach(function (p) { reading.appendChild(p); });
   var directions = document.createElement('section'); directions.innerHTML = intro.innerHTML; reading.appendChild(directions);
   var credits = document.getElementById('foot'); if (credits) reading.appendChild(credits);
+  window.trDom(dialog);
   document.body.appendChild(dialog);
   var plate = document.createElement('button'); plate.type = 'button'; plate.className = 'guide-plate';
   plate.textContent = 'A Guide · Credits'; plate.setAttribute('aria-haspopup', 'dialog'); plate.setAttribute('aria-controls', dialog.id);
@@ -22,6 +23,7 @@
     plate.style.backgroundImage = getComputedStyle(document.getElementById('card')).backgroundImage;
     palette.appendChild(plate);
   } else settings.appendChild(plate);
+  window.trDom(plate);
   var scroll = 0, focus = null;
   function close() { dialog.close(); }
   plate.addEventListener('click', function () {

@@ -22,7 +22,7 @@ const SHORT={
  wellcome_L0058662:'Ivory anatomical figure',wellcome_L0057784:'Wax anatomical figure',si_amethyst:'Amethyst','si_malachite-polished':'Malachite, polished',si_malachite:'Malachite',
  'si_smoky-quartz':'Smoky Quartz',si_stibnite:'Stibnite',si_wulfenite:'Wulfenite',si_azurite:'Azurite',met_199925:'Chess and backgammon board',
  met_207268:'Cameo of a satyr',met_843878:'The Orpheus Cup',met_206996:'Satyr',met_781959:'Wax of George IV',met_203914:'Seated satyr'};
-const short=o=>SHORT[o.id]||o.title.replace(/\s*\([^)]*\)/g,'').split(/\s*[\/:,]\s*/)[0];
+const short=o=>o.short||SHORT[o.id]||o.title.replace(/\s*\([^)]*\)/g,'').split(/\s*[\/:,]\s*/)[0];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // ---------- materials: wood and paper from noise ----------
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -38,31 +38,36 @@ const imgs={};const load=u=>imgs[u]||(imgs[u]=new Promise(r=>{const i=new Image(
 // ---------- sizes and places ----------
 const unit=o=>{const S=15.5*Math.pow(o.cm||10,.55),ar=o.ar||1;return ar>=1?[S,S/ar]:[S*ar,S];};
 const lies=o=>(o.ar||1)<.56;          // tall things are laid on their side
-const mctx=document.createElement('canvas').getContext('2d'),LF='italic 12.5px Fell, Georgia, serif';
+const mctx=document.createElement('canvas').getContext('2d'),LF='italic 12.5px Fell, Georgia, serif',KO=LANG==='ko',GAP=KO?7:0,face=()=>KO?document.fonts.load(LF,'이a'):document.fonts.load(LF);
 function words(t,max,font){mctx.font=font;const L=[];let l='';for(const w of t.split(' ')){const n=l?l+' '+w:w;if(l&&mctx.measureText(n).width>max){L.push(l);l=w;}else l=n;}L.push(l);return{n:L.length,w:Math.max(...L.map(x=>mctx.measureText(x).width))};}
 // packed by their own outlines, as large as the drawer allows, then spread apart evenly
 async function loose(os,W,H){const G=Math.max(3,Math.round(Math.sqrt(W*H)/112)),gw=Math.floor(W/G),gh=Math.floor(H/G),rd=rng(os.length*17+3);
  const it=[];for(const o of os){const im=await load(o.img);const[w,h]=unit(o);const j=(rd()-.5)*(o.cat==='Insecta'?6:16);let sm=null;if(im){const z=Math.min(1,140/Math.max(im.width,im.height));sm=document.createElement('canvas');sm.width=Math.max(1,im.width*z);sm.height=Math.max(1,im.height*z);sm.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0,sm.width,sm.height);}it.push({o,im,sm,w,h,a:lies(o)?(rd()<.5?90:-90)+j*.8:j});}
  it.sort((a,b)=>b.w*b.h-a.w*a.h);
  const mask=(i,k)=>{const r=i.a*Math.PI/180,c=Math.abs(Math.cos(r)),s=Math.abs(Math.sin(r)),w=i.w*k,h=i.h*k,bw=w*c+h*s,bh=w*s+h*c;const t=short(i.o),L=words(t,Math.max(bw+8,64),LF);const tw=L.w+8,th=L.n*13.5+4;
-  const mw=Math.ceil(Math.max(bw,tw)/G)+1,mh=Math.ceil((bh+th)/G)+1,cv=document.createElement('canvas');cv.width=mw;cv.height=mh;const x=cv.getContext('2d',{willReadFrequently:true});x.setTransform(1/G,0,0,1/G,mw/2,bh/2/G);x.rotate(r);i.sm?x.drawImage(i.sm,-w/2,-h/2,w,h):x.fillRect(-w/2,-h/2,w,h);x.setTransform(1,0,0,1,0,0);{const a=Math.floor((mw-tw/G)/2);x.fillRect(a,Math.floor(bh/G),mw-a*2,Math.ceil(th/G));}
+  const mw=Math.ceil(Math.max(bw,tw)/G)+1,mh=Math.ceil((bh+GAP+th)/G)+1,cv=document.createElement('canvas');cv.width=mw;cv.height=mh;const x=cv.getContext('2d',{willReadFrequently:true});x.setTransform(1/G,0,0,1/G,mw/2,bh/2/G);x.rotate(r);i.sm?x.drawImage(i.sm,-w/2,-h/2,w,h):x.fillRect(-w/2,-h/2,w,h);x.setTransform(1,0,0,1,0,0);{const a=Math.floor((mw-tw/G)/2);x.fillRect(a,Math.floor(bh/G),mw-a*2,Math.ceil((GAP+th)/G));}
   const d=x.getImageData(0,0,mw,mh).data,pts=[];for(let b=0;b<mh;b++)for(let a=0;a<mw;a++)if(d[(b*mw+a)*4+3]>40)pts.push([a,b]);
   const on={g:new Uint8Array(mw*mh),has(q){return this.g[q];}};for(const p of pts)on.g[p[1]*mw+p[0]]=1;const edge=pts.filter(([a,b])=>a===0||b===0||a===mw-1||b===mh-1||!on.has(b*mw+a-1)||!on.has(b*mw+a+1)||!on.has((b-1)*mw+a)||!on.has((b+1)*mw+a));
-  return{mw,mh,pts,edge,bw,bh,tw,w,h,lw:Math.ceil(Math.max(bw+8,64,L.w))+1};};
+  return{mw,mh,pts,edge,bw,bh,tw,w,h,lw:KO&&L.n>1?Math.max(Math.ceil(L.w)+1,Math.floor(Math.max(bw+8,64))):Math.ceil(Math.max(bw+8,64,L.w))+1,ln:L.n};};
  const field=(M,pos,skip)=>{const D=new Float32Array(gw*gh).fill(1e4);M.forEach((m,n)=>{if(n===skip||!pos[n])return;for(const[a,b]of m.pts){const q=(b+pos[n][1])*gw+a+pos[n][0];D[q]=0;}});
   for(let b=0;b<gh;b++)for(let a=0;a<gw;a++){const q=b*gw+a;let v=Math.min(D[q],Math.min(a,b,gw-1-a,gh-1-b)+1.2);if(a)v=Math.min(v,D[q-1]+1);if(b){v=Math.min(v,D[q-gw]+1);if(a)v=Math.min(v,D[q-gw-1]+1.41);if(a<gw-1)v=Math.min(v,D[q-gw+1]+1.41);}D[q]=v;}
   for(let b=gh-1;b>=0;b--)for(let a=gw-1;a>=0;a--){const q=b*gw+a;let v=D[q];if(a<gw-1)v=Math.min(v,D[q+1]+1);if(b<gh-1){v=Math.min(v,D[q+gw]+1);if(a)v=Math.min(v,D[q+gw-1]+1.41);if(a<gw-1)v=Math.min(v,D[q+gw+1]+1.41);}D[q]=v;}return D;};
- const clear=(m,D,x,y,floor)=>{let c=1e4;for(const[a,b]of m.edge){const v=D[(b+y)*gw+a+x];if(v<c){c=v;if(c<=floor)return c;}}return c;};
+ // (by the edge alone a small name can hide whole inside a larger one; the short Korean names do, so there every point is tried)
+ const clear=(m,D,x,y,floor)=>{let c=1e4;for(const[a,b]of KO?m.pts:m.edge){const v=D[(b+y)*gw+a+x];if(v<c){c=v;if(c<=floor)return c;}}return c;};
  const tryk=k=>{const M=it.map(i=>mask(i,k)),pos=[];for(let n=0;n<M.length;n++){const m=M[n],D=field(M,pos,-1);let b=null;for(let y=0;y+m.mh<=gh;y+=2)for(let x=0;x+m.mw<=gw;x+=2){const c=clear(m,D,x,y,1.5);if(c<=1.5)continue;const s=c+.04*(x+1.4*y)*(n%2?1:1);if(!b||s<b[0])b=[s,x,y];}if(!b)return null;pos.push([b[1],b[2]]);}return{M,pos};};
  let lo=.25,hi=2.1,f=null;for(let j=0;j<7;j++){const m=(lo+hi)/2,t=tryk(m);if(t){f=t;lo=m;}else hi=m;}if(!f)return null;
  const{M,pos}=f;for(let s=0;s<4;s++)for(let n=0;n<M.length;n++){const m=M[n],D=field(M,pos,n);let c0=clear(m,D,...pos[n],0),b=pos[n];for(let y=0;y+m.mh<=gh;y++)for(let x=0;x+m.mw<=gw;x++){const c=clear(m,D,x,y,c0+.05);if(c>c0+.05){c0=c;b=[x,y];}}pos[n]=b;}
- return{k:lo,res:it.map((i,n)=>{const m=M[n],cx=(pos[n][0]+m.mw/2)*G,y=pos[n][1]*G;return{o:i.o,im:i.im,x:cx-m.bw/2,y,w:m.bw,h:m.bh,iw:m.w,ih:m.h,a:i.a,lw:m.lw,ly:y+m.bh+1};})};}
+ return{k:lo,res:it.map((i,n)=>{const m=M[n],cx=(pos[n][0]+m.mw/2)*G,y=pos[n][1]*G;return{o:i.o,im:i.im,x:cx-m.bw/2,y,w:m.bw,h:m.bh,iw:m.w,ih:m.h,a:i.a,lw:m.lw,tw:m.tw-8,ln:m.ln,ly:y+m.bh+1+GAP};})};}
 // Packing takes a while on a phone, so js/drawer-baked.js holds it ready for a range of sizes: the largest that fits is taken and
 // eased apart to the true size. A drawer whose contents have changed since is packed on the spot. To bake again: tools/bake-drawers.js
 function baked(os,W,H){const B=window.DRAWER_BAKED,d=B&&B.d[os.map(o=>o.id).join()];if(!d)return null;let b=-1;B.sizes.forEach(([w,h],n)=>{if(w<=W&&h<=H&&d[n]&&(b<0||d[n][0]>d[b][0]))b=n;});if(b<0)return null;
- const [w,h]=B.sizes[b];if(w*h<W*H*.6)return null;const [k,...P]=d[b],fx=W/w,fy=H/h;
- return{k,res:os.map((o,n)=>{const[cx,y,a,lw]=P[n],u=unit(o),iw=u[0]*k,ih=u[1]*k,r=a*Math.PI/180,c=Math.abs(Math.cos(r)),q=Math.abs(Math.sin(r)),bw=iw*c+ih*q,bh=iw*q+ih*c,y2=y*fy;return{o,im:null,x:cx*fx-bw/2,y:y2,w:bw,h:bh,iw,ih,a,lw,ly:y2+bh+1};})};}
-async function bake(lists,sizes){await document.fonts.load(LF);const d={},n1=v=>Math.round(v*10)/10;for(const os of lists){const out=[];for(const[w,h]of sizes){const L=await loose(os,w,h);if(!L){out.push(0);continue;}const by=new Map(L.res.map(r=>[r.o.id,r]));out.push([Math.floor(L.k*1000)/1000,...os.map(o=>{const r=by.get(o.id);return[n1(r.x+r.w/2),n1(r.y),n1(r.a),r.lw];})]);}d[os.map(o=>o.id).join()]=out;}return{sizes,d};}
+ const [w,h]=B.sizes[b];if(w*h<W*H*.6)return null;const [k,...P]=d[b];
+ const lay=(fx,fy,dx,dy)=>({k,res:os.map((o,n)=>{const[cx,y,a,lw,tw,ln]=P[n],u=unit(o),iw=u[0]*k,ih=u[1]*k,r=a*Math.PI/180,c=Math.abs(Math.cos(r)),q=Math.abs(Math.sin(r)),bw=iw*c+ih*q,bh=iw*q+ih*c,y2=y*fy+dy;return{o,im:null,x:cx*fx+dx-bw/2,y:y2,w:bw,h:bh,iw,ih,a,lw,tw,ln,ly:y2+bh+1+GAP};})});
+ const L=lay(W/w,H/h,0,0);
+ // Korean names: where easing apart would push one thing onto the name of another tucked beneath it, the packing is laid in the middle as it is
+ const mid=r=>r.x+r.w/2,hit=KO&&L.res.some((p,n)=>L.res.some((q,m)=>m>n&&Math.abs(mid(p)-mid(q))<(p.tw+q.tw)/2+3&&p.ly<q.ly+q.ln*13.5&&q.ly<p.ly+p.ln*13.5));
+ return hit?lay(1,1,(W-w)/2,(H-h)/2):L;}
+async function bake(lists,sizes){await face();const d={},n1=v=>Math.round(v*10)/10;for(const os of lists){const out=[];for(const[w,h]of sizes){const L=await loose(os,w,h);if(!L){out.push(0);continue;}const by=new Map(L.res.map(r=>[r.o.id,r]));out.push([Math.floor(L.k*1000)/1000,...os.map(o=>{const r=by.get(o.id);return[n1(r.x+r.w/2),n1(r.y),n1(r.a),r.lw,...(KO?[Math.ceil(r.tw),r.ln]:[])];})]);}d[os.map(o=>o.id).join()]=out;}return{sizes,d};}
 // ---------- the drawer ----------
 const OAK=[118,86,56];
 // the empty box, drawn once for each size
@@ -98,7 +103,7 @@ async function show(o){const me=++job,{tray,cab,i}=o,cr=cab.getBoundingClientRec
  const low=!ph&&H<230,face=low?34:40,wall=ph?8:low?9:11,back=ph?17:low?14:22,ih=H-face-wall-back;
  const W=Math.round(ph?innerWidth:Math.min(innerWidth-24,900,Math.max(420,cr.width,85000/ih+wall*2))),iw=W-wall*2,s=Math.min(2,Math.max(1.5,devicePixelRatio||1)),key=[i,W,H].join();
  let L=cache[key]||(cache[key]=baked(o.list,iw,ih));
- if(!L){try{await Promise.all([document.fonts.load(LF),...o.list.map(x=>load(x.img))]);}catch(e){}if(me!==job)return false;L=await loose(o.list,iw,ih);if(me!==job||!L)return false;if(L.res.every(r=>r.im))cache[key]=L;}
+ if(!L){try{await Promise.all([face(),...o.list.map(x=>load(x.img))]);}catch(e){}if(me!==job)return false;L=await loose(o.list,iw,ih);if(me!==job||!L)return false;if(L.res.every(r=>r.im))cache[key]=L;}
  // a moment for the pictures; those still on their way come in by themselves, and their pen outlines after them
  const late=L.res.filter(r=>!r.im).map(r=>load(r.o.img).then(im=>{r.im=im;}));
  if(late.length){await Promise.race([Promise.all(late),new Promise(r=>setTimeout(r,300))]);if(me!==job)return false;}
@@ -108,7 +113,7 @@ async function show(o){const me=++job,{tray,cab,i}=o,cr=cab.getBoundingClientRec
  tray.style.width=W+'px';tray.style.height=H+'px';tray.style.left=(ph?innerWidth/2:Math.min(Math.max(cr.left+cr.width/2,W/2+12),innerWidth-W/2-12))+'px';document.body.style.setProperty('--trayh',H+'px');tray.style.setProperty('--face',face+'px');
  if(roomy&&H>under+1&&window.roomLift)window.roomLift(H-under);
  trow.style.cssText=`left:${wall}px;top:${back}px;width:${iw}px;height:${ih}px`;
- trow.innerHTML=L.res.map(r=>{const t=r.o,u=o.used.has(t.id);return `<div class="tit${u?' used':''}${armed===t.id?' armed':''}" data-id="${esc(t.id)}" data-w="${r.iw.toFixed(1)}" data-h="${r.ih.toFixed(1)}" role="button" tabindex="0" aria-label="${esc(t.title)}${u?', on a shelf':''}" style="left:${r.x.toFixed(1)}px;top:${r.y.toFixed(1)}px;width:${r.w.toFixed(1)}px;height:${r.h.toFixed(1)}px"><img src="${esc(t.img)}" alt="" draggable="false" style="width:${r.iw.toFixed(1)}px;height:${r.ih.toFixed(1)}px;rotate:${r.a.toFixed(1)}deg">${t.cat==='Insecta'?'<i class="pin"></i>':''}<small style="top:${(r.ly-r.y).toFixed(1)}px;max-width:${r.lw.toFixed(0)}px">${esc(short(t))}</small></div>`;}).join('');
+ trow.innerHTML=L.res.map(r=>{const t=r.o,u=o.used.has(t.id);return `<div class="tit${u?' used':''}${armed===t.id?' armed':''}" data-id="${esc(t.id)}" data-w="${r.iw.toFixed(1)}" data-h="${r.ih.toFixed(1)}" role="button" tabindex="0" aria-label="${esc(u?T('…, on a shelf').replace('…',t.title):t.title)}" style="left:${r.x.toFixed(1)}px;top:${r.y.toFixed(1)}px;width:${r.w.toFixed(1)}px;height:${r.h.toFixed(1)}px"><img src="${esc(t.img)}" alt="" draggable="false" style="width:${r.iw.toFixed(1)}px;height:${r.ih.toFixed(1)}px;rotate:${r.a.toFixed(1)}deg">${t.cat==='Insecta'?'<i class="pin"></i>':''}<small style="top:${(r.ly-r.y).toFixed(1)}px;max-width:${r.lw.toFixed(0)}px">${esc(short(t))}</small></div>`;}).join('');
  tray.querySelector('.tface b').textContent=o.name;
  if(last!==i){tray.classList.remove('pull');void tray.offsetWidth;tray.classList.add('pull');}last=i;return true;}
 window.DrawerSheet={show,hide(){job++;last=-1;},short,bake};

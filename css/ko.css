@@ -1,0 +1,20 @@
+/* Korean: loaded only when the page is read in Korean (js/lang.js).
+   The Korean faces join the page's own families, so every rule that asks for Fell or Fell SC finds its Korean letters too, while
+   Latin letters and figures stay in IM Fell. Korean is never slanted: the italic face is the same upright one. */
+@font-face{font-family:"Fell";src:url(../fonts/noto-serif-kr-ko-500.woff2) format("woff2");font-display:swap;size-adjust:91%;unicode-range:U+3000-303F,U+4E00-9FFF,U+AC00-D7A3}
+@font-face{font-family:"Fell";font-style:italic;src:url(../fonts/noto-serif-kr-ko-500.woff2) format("woff2");font-display:swap;size-adjust:91%;unicode-range:U+3000-303F,U+4E00-9FFF,U+AC00-D7A3}
+@font-face{font-family:"Fell SC";src:url(../fonts/song-myung-ko.woff2) format("woff2");font-display:swap;unicode-range:U+AC00-D7A3}
+html[lang="ko"] body{word-break:keep-all;overflow-wrap:break-word}
+html[lang="ko"] aside h2,html[lang="ko"] .rpanel h2{letter-spacing:0;line-height:1.35}
+html[lang="ko"] aside h2{font-size:23px}
+html[lang="ko"] aside .no{letter-spacing:.04em}
+html[lang="ko"] aside .story,html[lang="ko"] aside .intro p,html[lang="ko"] aside.intro p{line-height:1.75}
+html[lang="ko"] .lede,html[lang="ko"] .rpanel .pb p,html[lang="ko"] .rpanel .pb li{line-height:1.7}
+html[lang="ko"] .rpanel .src,html[lang="ko"] .rpanel .pb .src p{line-height:1.5}
+html[lang="ko"] aside .acts::before{content:"할 수 있는 일";letter-spacing:0}
+html[lang="ko"] #mobileInfo h2{font-family:"Fell SC",Georgia,serif;font-size:21px;line-height:1.35}
+html[lang="ko"] #mobileInfo .info-reading p{line-height:1.7}
+/* a note set in italic: its Latin words stand upright too, beside the Korean */
+html[lang="ko"] .rpanel .note,html[lang="ko"] aside .pic figcaption,html[lang="ko"] .lede2,html[lang="ko"] .how{font-style:normal}
+html[lang="ko"] .room .rl{white-space:nowrap}
+html[lang="ko"] .tit small{text-wrap:balance}

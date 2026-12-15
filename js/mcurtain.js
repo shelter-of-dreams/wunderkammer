@@ -9,7 +9,7 @@
   function shown() { html.classList.remove('mcur-pre'); }
   if (html.classList.contains('roommode') || !window.Curtain) return shown();
   var qs = new URLSearchParams(location.search);
-  if (qs.has('flat')) return shown();
+  if (qs.has('flat') || window.LANG_TURN) return shown();   // also not hung again by a change of language
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return shown();
   // come back to from the history (the page kept as it was left, curtains gone): hang them again
   addEventListener('pageshow', function (e) { if (e.persisted && done) location.reload(); });
@@ -43,6 +43,7 @@
   box.innerHTML = '<canvas id="mcloth"></canvas><canvas id="mrod"></canvas>' +
     '<div class="mt" aria-hidden="true"><i class="cord l"></i><i class="cord r"></i>' + t2 + '</div>' +
     '<div class="mi"><p>Draw the curtains. Discover your curiosities.</p><button type="button">Enter the cabinet</button></div>';
+  window.trDom(box);
   document.body.appendChild(box);
   html.classList.add('mcur-on');
   box.style.background = '#0e2017';   // the curtain's colour until the cloth is drawn

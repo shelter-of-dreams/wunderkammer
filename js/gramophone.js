@@ -427,7 +427,8 @@
     b.setAttribute('aria-label', 'Play the gramophone: J. S. Bach, Aria from the Goldberg Variations, on a digital harpsichord, by Membeth');
     b.style.cssText = 'left:' + (cx - 28 * SC) + 'px;top:' + (oy - 60 * SC) + 'px;width:' + (48 * SC) + 'px;height:' + (60 * SC) + 'px';
     b.innerHTML = '<span class="tag">Play the gramophone<small>J. S. Bach · Aria · digital harpsichord · Membeth, CC0</small></span>';
-    b.onclick = function () { var on = gm.toggle(); b.setAttribute('aria-pressed', on); b.querySelector('.tag').firstChild.nodeValue = on ? 'Lift the needle' : 'Play the gramophone'; };
+    window.trDom(b);
+    b.onclick = function () { var on = gm.toggle(); b.setAttribute('aria-pressed', on); b.querySelector('.tag').firstChild.nodeValue = T(on ? 'Lift the needle' : 'Play the gramophone'); };
     box.appendChild(b);
     var t = document.createElement('div'); t.className = 'gtable'; t.setAttribute('role', 'img');
     t.setAttribute('aria-label', 'Console table, drawn after a gilt limewood console of 1750, Rijksmuseum');

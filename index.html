@@ -267,6 +267,14 @@ html[data-wall="sage"] .btn:hover{background:rgba(255,255,248,.8)}
 .wpnote{margin:0;font-size:13.5px;color:#5b5348;text-align:center}
 .wpact{display:flex;gap:26px;justify-content:center}
 </style>
+<style>/* the link to the other language: one of the words beside it, "한국어" in its own three letters */
+@font-face{font-family:"KoLink";src:url(fonts/ko-link.woff2) format("woff2");font-display:swap}
+.langlink{all:unset;cursor:pointer;font:italic 15px/1.2 "Fell",Georgia,serif;color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;white-space:nowrap}
+.langlink:focus-visible{outline:1.5px dashed currentColor;outline-offset:3px}
+.langlink[lang="ko"],.rfoot .langlink[lang="ko"]{font:13.5px/1.2 "KoLink",serif}
+#mconsole .langlink{justify-self:center;font-size:12px;padding:8px 14px;margin:-2px 0 -6px}#mconsole .langlink[lang="ko"]{font-size:11.5px}
+</style>
+<script src="js/lang.js"></script>
 </head>
 <body>
 
@@ -298,7 +306,7 @@ html[data-wall="sage"] .btn:hover{background:rgba(255,255,248,.8)}
 <div class="side">
   <div class="sidehead">
   <p class="lede">A digital cabinet modelled on those kept by Dutch collectors in the seventeenth century. It recreates no single room or year. It shows a hundred and sixty-six real objects, skeletons and stuffed creatures, through images made public by eight museums. They span many centuries, and each card gives its own date. Open a drawer and arrange the shelves to your own fancy.</p>
-  <p class="lede lede2">Collectors’ cabinets were filled by trade, and at times by conquest. Countless natural specimens were gathered and carried home on the ships of trading companies. Things made outside Europe were interpreted and displayed through the eyes of their European owners, far from the settings in which they had been made and used. This beauty is not free of the history of conquest and colonial rule.</p>
+  <p class="lede lede2">Collectors’ cabinets were filled largely by trade, and at times by conquest. Countless natural specimens were gathered and carried home on the ships of trading companies. Things made outside Europe were interpreted and displayed through the eyes of their European owners, far from the settings in which they had been made and used. This beauty is not free of the history of conquest and colonial rule.</p>
   <div class="tools">
     <button class="tool" id="bReset" type="button" title="Put everything back as it was"><img src="img/ui/ui_rijks_bk-kog-2264.webp" alt=""><span>Restore</span></button>
     <button class="tool" id="bClear" type="button" title="Sweep every shelf back into the drawers"><img src="img/ui/ui_rijks_bk-14913-ix-b.webp" alt=""><span>Empty</span></button>
@@ -339,7 +347,7 @@ html[data-wall="sage"] .btn:hover{background:rgba(255,255,248,.8)}
 <div class="toast" id="toast"></div>
 <script>
 {
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s);trDom(document.body);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const W=1000,H=1120;
 // ---------- geometry (SVG units) ----------
@@ -511,7 +519,7 @@ function fitsAll(c,ids){if(!ids.every(id=>fitsOne(c,id)))return false;const cw=c
 // repair any arrangement (old saves, shared codes) so nothing is oversized or crammed; leftovers go back to their drawers
 function sanitize(lay){const out={};for(const c of CELLS){const keep=[];for(const id of (lay[c.id]||[])){if(!BY[id]||Object.values(out).some(a=>a.includes(id))||keep.includes(id))continue;if(fitsAll(c,[...keep,id]))keep.push(id);}if(keep.length)out[c.id]=keep;}return out;}
 const CBY=Object.fromEntries(CELLS.map(c=>[c.id,c]));
-const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800);};
+const toast=t=>{const e=$('#toast');e.textContent=T(t);e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800);};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(layout));}catch(e){}};
 const placedSet=()=>new Set(Object.values(layout).flat());
 
@@ -577,7 +585,7 @@ function buildDrawers(){
  while(groups.length>DRAWERS.length){const a=groups.pop();groups[groups.length-1].ids.push(...a.ids);}
  const roman=n=>{let s='';for(const [v,r] of [[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){s+=r;n-=v;}return s;};
  {const nMax=Math.max(...DRAWERS.map((_,i)=>[...(groups[i]?groups[i].cat:'XII')].length)),wMin=Math.min(...DRAWERS.map(d=>d[2]));var FSU=13,LWU=wMin-10;}
- drawersEl.innerHTML=DRAWERS.map(([x,y,w,h],i)=>{const g=groups[i];const lab=g?esc(g.cat):'';const fs=FSU,lw=LWU;return `<div class="dr" role="button" tabindex="0" data-d="${i}" aria-label="Drawer ${i+1} ${lab}" style="left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%"><svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="none"><rect x="${w/2-lw/2}" y="${h*.2}" width="${lw}" height="${Math.min(26,h*.3)}" fill="#ddd3bf" stroke="#1a1512" stroke-width="1"/><text x="${w/2}" y="${h*.2+Math.min(26,h*.3)/2+4.5}" text-anchor="middle" font-family="Fell SC, Georgia, serif" font-size="${fs}" fill="#2a2119"${[...(lab||roman(i+1))].length*fs*.6>lw-10?` textLength="${lw-10}" lengthAdjust="spacingAndGlyphs"`:''}>${lab||roman(i+1)}</text><circle cx="${w/2}" cy="${h*.7}" r="7.5" fill="url(#bronze)"/><circle cx="${w/2}" cy="${h*.7}" r="4.5" fill="#1f1611"/><circle cx="${w/2-1.5}" cy="${h*.7-1.5}" r="1.6" fill="#7d6654"/></svg></div>`;}).join('');
+ drawersEl.innerHTML=DRAWERS.map(([x,y,w,h],i)=>{const g=groups[i];const lab=g?esc(g.cat):'';const fs=FSU,lw=LWU;return `<div class="dr" role="button" tabindex="0" data-d="${i}" aria-label="${T('Drawer 3 …').replace('3',i+1).replace('…',lab)}" style="left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%"><svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="none"><rect x="${w/2-lw/2}" y="${h*.2}" width="${lw}" height="${Math.min(26,h*.3)}" fill="#ddd3bf" stroke="#1a1512" stroke-width="1"/><text x="${w/2}" y="${h*.2+Math.min(26,h*.3)/2+4.5}" text-anchor="middle" font-family="Fell SC, Georgia, serif" font-size="${fs}" fill="#2a2119"${[...(lab||roman(i+1))].length*fs*.6>lw-10?` textLength="${lw-10}" lengthAdjust="spacingAndGlyphs"`:''}>${lab||roman(i+1)}</text><circle cx="${w/2}" cy="${h*.7}" r="7.5" fill="url(#bronze)"/><circle cx="${w/2}" cy="${h*.7}" r="4.5" fill="#1f1611"/><circle cx="${w/2-1.5}" cy="${h*.7-1.5}" r="1.6" fill="#7d6654"/></svg></div>`;}).join('');
  groups.forEach((g,i)=>g.ids.forEach(id=>{drawerOf[id]=i;}));
  DGROUP=groups;
 }
@@ -654,14 +662,14 @@ function markArm(){const id=armed;
  document.querySelectorAll('.tit').forEach(t=>t.classList.toggle('armed',t.dataset.id===id));
  itemsEl.querySelectorAll('.it').forEach(x=>x.classList.toggle('moving',x.dataset.id===id));
  cellsEl.querySelectorAll('.cell-hit').forEach(el=>{const c=CBY[el.dataset.c],ok=!!id&&canTake(c,id);el.classList.toggle('can',ok);
-  if(ok){el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',`Place here: ${c.top?'on top of the cabinet':'shelf '+c.id}`);}else{el.removeAttribute('tabindex');el.removeAttribute('role');el.removeAttribute('aria-label');}});}
+  if(ok){el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',c.top?T('Place here: on top of the cabinet'):T('Place here: shelf …').replace('…',c.id));}else{el.removeAttribute('tabindex');el.removeAttribute('role');el.removeAttribute('aria-label');}});}
 // the same test place() applies: room beside the others, or a fair swap with one of them
 function canTake(c,id){if(!fitsOne(c,id))return false;const cur=(layout[c.id]||[]).filter(x=>x!==id);if(fitsAll(c,[...cur,id]))return true;
  const from=where(id),src=from&&from!==c.id?(layout[from]||[]):null,si=src?src.indexOf(id):-1;
  return cur.some((out,j)=>{const sw=[...cur];sw[j]=id;if(!fitsAll(c,sw))return false;if(!src)return true;const back=[...src];back[si]=out;return fitsAll(CBY[from],back);});}
 function arm(id){const o=BY[id];if(!o)return;armed=id;doorsOpen(true);cab.classList.add('picking');document.body.classList.add('placing');
- $('#pnT').textContent=o.title;$('#pnH').textContent=where(id)?'choose a lit shelf to move it to':'choose a lit shelf';placenote.hidden=false;markArm();
- if(!cellsEl.querySelector('.cell-hit.can'))$('#pnH').textContent='no shelf can take it at this size';}
+ $('#pnT').textContent=o.title;$('#pnH').textContent=T(where(id)?'choose a lit shelf to move it to':'choose a lit shelf');placenote.hidden=false;markArm();
+ if(!cellsEl.querySelector('.cell-hit.can'))$('#pnH').textContent=T('no shelf can take it at this size');}
 function disarm(quiet){if(!armed)return;const id=armed;armed=null;cab.classList.remove('picking');document.body.classList.remove('placing');placenote.hidden=true;markArm();
  if(!quiet){const t=trow.querySelector(`.tit[data-id="${CSS.escape(id)}"]`);(t||null)&&t.focus({preventScroll:true});}}
 function dropArmed(cellEl,clientX){const id=armed,cid=cellEl.dataset.c;if(!cellEl.classList.contains('can')){toast(CBY[cid].top?'Too wide for the cabinet top':'Too large for this compartment');return;}
@@ -689,7 +697,7 @@ function layLoupe(){if(!zoomed)return;const D=lensD(),s=D/(2*LG.r);cabview.style
  Object.assign(lframe.style,{width:LG.w*s+'px',left:cx-LG.cx*s+'px',top:cy-LG.cy*s+'px',transformOrigin:`${LG.cx*s}px ${LG.cy*s}px`});}
 function setZoom(on,fx,fy){on=!!on;if(on===zoomed)return;
  const keepX=fx??.5,keepY=fy??.32;if(on){zW=cab.offsetWidth;zIW=innerWidth;}
- zoomed=on;document.body.classList.toggle('zoomed',on);bZoom.textContent=on?'Whole cabinet':'Look closer';bZoom.setAttribute('aria-pressed',on);loupe.hidden=!on;
+ zoomed=on;document.body.classList.toggle('zoomed',on);bZoom.textContent=T(on?'Whole cabinet':'Look closer');bZoom.setAttribute('aria-pressed',on);loupe.hidden=!on;
  if(on){layLoupe();setTopRoom();requestAnimationFrame(()=>{const cw=cab.offsetWidth,ch=cab.offsetHeight;cabview.scrollLeft=Math.max(0,cw*keepX-cabview.clientWidth/2);cabview.scrollTop=Math.max(0,cab.offsetTop+ch*keepY-cabview.clientHeight/2);
   const r=cabview.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)scrollBy({top:r.top-24,behavior:'auto'});});}
  else{cab.style.width='';cabview.style.removeProperty('--ld');setTopRoom();requestAnimationFrame(()=>{const r=cabview.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)cabview.scrollIntoView({block:'start'});});}}
@@ -711,28 +719,28 @@ function animate(id){const it=itemsEl.querySelector(`.it[data-id="${CSS.escape(i
 const linkify=s=>esc(s).replace(/https?:\/\/[^\s<]+[^\s<.,;:)]/g,u=>`<a href="${u}" rel="noopener">${u}</a>`);
 const known=v=>v&&!/^(unknown|not applicable|not given)/i.test(String(v).trim());
 const row=(k,v)=>known(v)?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';
-const viewTxt=v=>{v=String(v||'');let m=v.match(/On view,\s*(.*?),\s*Gallery\s*(\w+)/i);if(m)return `On view · ${m[1]}, Gallery ${m[2]}`;if(/not on view/i.test(v))return 'In storage, not on view';if(/Q\?rius/i.test(v))return 'Teaching collection; some pieces shown at Q?rius, Washington DC';return 'Display status not recorded';};
+const viewTxt=v=>{v=String(v||'');let m=v.match(/On view,\s*(.*?),\s*Gallery\s*(\w+)/i);if(m)return T('On view · …').replace('…',`${m[1]}, Gallery ${m[2]}`);if(/not on view/i.test(v))return T('In storage, not on view');if(/Q\?rius/i.test(v))return T('Teaching collection; some pieces shown at Q?rius, Washington DC');return T('Display status not recorded');};
 function select(id,anim){const o=BY[id];if(!o)return;sel=id;itemsEl.querySelectorAll('.it').forEach(x=>x.classList.toggle('sel',x.dataset.id===id));if(anim)animate(id);
- const w=where(id);card.classList.add('has');{const di=drawerOf[id],g=DGROUP[di];$('#cNo').textContent=g?`Drawer ${roman2(di+1)} · No. ${g.ids.indexOf(id)+1}`:(o.museum_short||o.source_museum);}
+ const w=where(id);card.classList.add('has');{const di=drawerOf[id],g=DGROUP[di];$('#cNo').textContent=g?T('Drawer VII · No. 8').replace('VII',roman2(di+1)).replace('8',g.ids.indexOf(id)+1):(o.museum_short||o.source_museum);}
  const itEl=itemsEl.querySelector(`.it[data-id="${CSS.escape(id)}"]`),mates=w?(layout[w]||[]).length:0;
- const rowBtn=w&&!CBY[w].top&&mates>1?`<button type="button" data-a="row">${itEl&&itEl.classList.contains('back')?'Bring to the front':'Send to the back'}</button>`:'';
+ const rowBtn=w&&!CBY[w].top&&mates>1?`<button type="button" data-a="row">${T(itEl&&itEl.classList.contains('back')?'Bring to the front':'Send to the back')}</button>`:'';
  const MOUNTS=[['none','as is'],['stand','on a stand'],['dome','under glass'],['lens','in a lens'],['pinbox','pinned in a box']];
  // "Move it again" only ever replayed the object's little motion; name the motion instead, and give real moving its own button
  const PLAY={lid:'Lift the lid',jaw:'Open the jaw',wings:'Spread the wings',roll:'Roll it',swing:'Swing it',turn:'Turn it round',hop:'Make it hop',wob:'Rock it'};
- cBody.className='';cBody.innerHTML=`<h2>${esc(o.title)}</h2>${known(o.date)?`<p class="en">${esc(o.date)}</p>`:''}<figure class="pic"><div class="ph ld"><img src="orig/${esc(o.id)}.webp" alt="${esc(o.title)}, museum photograph" decoding="async"><div class="st"><span class="ldt">Fetching the museum photograph…</span><span class="bdt" hidden>The photograph could not be loaded.<br>The particulars below and <a href="${esc(o.object_page_url)}">the museum’s record</a> still hold.</span></div></div><figcaption>Museum photograph</figcaption></figure>
- ${o.story?`<p class="story">${esc(o.story)}</p>`:''}${o.how?`<p class="how">${esc(o.how)}</p>`:''}<dl>${row(o.id.startsWith('si_')?'Collected':'Made in',o.origin)}${row('Material',o.medium)}${row('Size',o.dimensions)}<dt>Location</dt><dd>${esc(o.source_museum)}</dd><dt>On view</dt><dd>${esc(viewTxt(o.on_view))}</dd><dt>Record</dt><dd><a href="${esc(o.object_page_url)}">The museum’s record</a></dd></dl>
+ cBody.className='';cBody.innerHTML=`<h2>${esc(o.title)}</h2>${known(o.date)?`<p class="en">${esc(o.date)}</p>`:''}<figure class="pic"><div class="ph ld"><img src="orig/${esc(o.id)}.webp" alt="${esc(T('…, museum photograph').replace('…',o.title))}" decoding="async"><div class="st"><span class="ldt">${T('Fetching the museum photograph…')}</span><span class="bdt" hidden>${T('The photograph could not be loaded.')}<br>${T('The particulars below and the museum’s record still hold.').replace(T('the museum’s record'),s=>`<a href="${esc(o.object_page_url)}">${s}</a>`)}</span></div></div><figcaption>${T('Museum photograph')}</figcaption></figure>
+ ${o.story?`<p class="story">${esc(o.story)}</p>`:''}${o.how?`<p class="how">${esc(o.how)}</p>`:''}<dl>${row(T(o.id.startsWith('si_')?'Collected':'Made in'),o.origin)}${row(T('Material'),o.medium)}${row(T('Size'),o.dimensions)}<dt>${T('Location')}</dt><dd>${esc(o.source_museum)}</dd><dt>${T('On view')}</dt><dd>${esc(viewTxt(o.on_view))}</dd><dt>${T('Record')}</dt><dd><a href="${esc(o.object_page_url)}">${T('The museum’s record')}</a></dd></dl>
  
- <div class="acts"><button type="button" data-a="move">${w?'Move to another shelf':'Place on a shelf'}</button>${w?'<button type="button" data-a="back">Put away</button>':''}${o.anim&&o.anim!=='none'?`<button type="button" data-a="play">${PLAY[o.anim]||'Rock it'}</button>`:''}<button type="button" data-a="mount">Shown ${MOUNTS.find(m=>m[0]===(o.mount||'none'))[1]}</button>${rowBtn}</div>
+ <div class="acts"><button type="button" data-a="move">${T(w?'Move to another shelf':'Place on a shelf')}</button>${w?`<button type="button" data-a="back">${T('Put away')}</button>`:''}${o.anim&&o.anim!=='none'?`<button type="button" data-a="play">${T(PLAY[o.anim]||'Rock it')}</button>`:''}<button type="button" data-a="mount">${T('Shown '+MOUNTS.find(m=>m[0]===(o.mount||'none'))[1])}</button>${rowBtn}</div>
  <p class="lic">${esc(o.licence)}${o.credit_line?` · ${linkify(o.credit_line)}`:''} · data of ${esc(o.retrieved_date||'')}</p>`;
  {const ph=cBody.querySelector('.ph'),im=ph.querySelector('img'),sync=()=>{ph.querySelector('.ldt').hidden=!ph.classList.contains('ld');ph.querySelector('.bdt').hidden=!ph.classList.contains('bad');};watchImg(im,ph);sync();im.addEventListener('load',sync);im.addEventListener('error',sync);}
  cBody.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='play')animate(id);if(b.dataset.a==='move'){arm(id);return;}if(b.dataset.a==='back'){unplace(id);select(id,false);}if(b.dataset.a==='row'){const isB=itEl&&itEl.classList.contains('back');ROWOVR[id]=isB?'front':'back';saveR();renderItems();select(id,false);toast(isB?'Brought to the front':'Sent to the back');return;}if(b.dataset.a==='mount'){const i=MOUNTS.findIndex(m=>m[0]===(o.mount||'none'));const cid=where(id),prev=o.mount||'none';for(let j=1;j<=MOUNTS.length;j++){o.mount=MOUNTS[(i+j)%MOUNTS.length][0];if(!cid||fitsAll(CBY[cid],layout[cid]))break;}if(o.mount===prev)toast('No other mount fits here');MOUNT_OVR[id]=o.mount;saveM();renderItems();select(id,false);}};}
 let ROWOVR={};const RWKEY='curio-rows-v1';const saveR=()=>{try{localStorage.setItem(RWKEY,JSON.stringify(ROWOVR));}catch(e){}};
 let MOUNT_OVR={};const MKEY='curio-mounts-v1';const saveM=()=>{try{localStorage.setItem(MKEY,JSON.stringify(MOUNT_OVR));}catch(e){}};
-$('#cX').onclick=()=>{card.classList.remove('has');sel=null;itemsEl.querySelectorAll('.it').forEach(x=>x.classList.remove('sel'));cBody.className='intro';cBody.innerHTML=INTRO;$('#cNo').textContent='A Guide';};
+$('#cX').onclick=()=>{card.classList.remove('has');sel=null;itemsEl.querySelectorAll('.it').forEach(x=>x.classList.remove('sel'));cBody.className='intro';cBody.innerHTML=INTRO;$('#cNo').textContent=T('A Guide');};
 const INTRO=cBody.innerHTML;
 
 // ---------- tools ----------
-const doorsOpen=v=>{cab.classList.toggle('open',v);cab.classList.toggle('closed',!v);const b=document.getElementById('bDoors');if(b){b.textContent=v?'Close the glass doors':'Open the glass doors';b.setAttribute('aria-pressed',String(!v));}if(!v&&armed)disarm(true);};
+const doorsOpen=v=>{cab.classList.toggle('open',v);cab.classList.toggle('closed',!v);const b=document.getElementById('bDoors');if(b){b.textContent=T(v?'Close the glass doors':'Open the glass doors');b.setAttribute('aria-pressed',String(!v));}if(!v&&armed)disarm(true);};
 $('#doors').addEventListener('click',e=>{if(e.target.closest('.door'))doorsOpen(true);});
 $("#bReset").onclick=()=>{layout=sanitize(JSON.parse(JSON.stringify(DEFAULT)));MOUNT_OVR={};saveM();ROWOVR={};saveR();OBJ.forEach(o=>o.mount=o.mount0);save();renderItems();if(openDrawer>=0)showDrawer(openDrawer);toast('Restored to the first arrangement');};
 $('#bClear').onclick=()=>{layout={};save();renderItems();showDrawer(0);toast('Everything is back in the drawers');};
@@ -750,7 +758,7 @@ const alignCard=()=>{const roll=document.querySelector('.title svg rect[rx]'),m=
 document.fonts&&document.fonts.ready.then(()=>alignCard());
 addEventListener('resize',alignCard);addEventListener('load',alignCard);requestAnimationFrame(alignCard);
 function boot(data){
- OBJ=data.items;DEFAULT=data.layout||{};CATS=data.cats||[...new Set(OBJ.map(o=>o.cat))];
+ OBJ=data.items;if(window.KO)OBJ.forEach(o=>{const k=KO.items[o.id];if(k){o.title=k[0];o.short=k[1];if(k[2])o.story=k[2];}});DEFAULT=data.layout||{};CATS=data.cats||[...new Set(OBJ.map(o=>o.cat))];
  OBJ.forEach(o=>{o.mount0=o.mount||'none';});BY=Object.fromEntries(OBJ.map(o=>[o.id,o]));
  try{MOUNT_OVR=JSON.parse(localStorage.getItem(MKEY)||'{}')||{};}catch(e){MOUNT_OVR={};}
  try{ROWOVR=JSON.parse(localStorage.getItem(RWKEY)||'{}')||{};}catch(e){ROWOVR={};}
@@ -758,6 +766,8 @@ function boot(data){
  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
  layout=sanitize(saved&&typeof saved==='object'?saved:JSON.parse(JSON.stringify(DEFAULT)));
  buildDrawers();renderItems();doorsOpen(false);setTimeout(()=>doorsOpen(true),matchMedia('(prefers-reduced-motion: reduce)').matches?0:700);
+ // after a change of language: the same card, drawer and place on the page
+ if(window.LANG_TURN){const t=LANG_TURN;setTimeout(()=>{if(t.drawer>=0)showDrawer(t.drawer);if(t.card&&BY[t.card])select(t.card,false);scrollTo(0,t.y||0);},60);}
 }
 function autoLayout(ids,tidy){
  const lay={},cells=CELLS.slice();
@@ -770,9 +780,9 @@ function autoLayout(ids,tidy){
   if(best)(lay[best.id]=lay[best.id]||[]).push(o.id);}
  for(const k in lay){const c=CBY[k];if(c.arch!==undefined){const a=lay[k].slice().sort((x,y)=>sizeOf(BY[y]).h-sizeOf(BY[x]).h),m=[];a.forEach((id,i)=>i%2?m.push(id):m.unshift(id));lay[k]=m;}}
  return lay;}
-var cabObjs=()=>OBJ;var cabToast=t=>toast(t);
+var cabObjs=()=>OBJ;var cabState=()=>({card:card.classList.contains('has')?sel:null,drawer:openDrawer});var cabToast=t=>toast(t);
 var cabApplyIds=(ids,tidy)=>{ROWOVR={};saveR();layout=sanitize(autoLayout(ids,tidy));save();renderItems();if(openDrawer>=0)showDrawer(openDrawer);};
-fetch('data/items.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(boot).catch(err=>{cBody.innerHTML='<h2>The collection could not be loaded</h2><p>'+esc(err.message)+'</p>';});
+fetch('data/items.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(boot).catch(err=>{cBody.innerHTML='<h2>'+T('The collection could not be loaded')+'</h2><p>'+esc(err.message)+'</p>';});
 }
 // ---------- room: wall colour, paper and wood, remembered in this browser ----------
 {
@@ -817,7 +827,7 @@ const applyRoom=()=>{const r=document.documentElement.style,w=WALLS[room.wall]||
  document.querySelectorAll('.sw button').forEach(b=>b.setAttribute('aria-pressed',room[b.parentNode.dataset.k]===b.dataset.v));
  layDado();try{localStorage.setItem(RKEY,JSON.stringify(room));}catch(e){}};
 const opts={wall:Object.keys(WALLS),paper:['plain','stars','lily','bdamask','scroll'],wood:Object.keys(WOODS)};
-document.querySelectorAll('.sw').forEach(box=>{const k=box.dataset.k;box.innerHTML=opts[k].map(v=>{let bg;if(k==='wall')bg=`background:${WALLS[v][1]}`;else if(k==='paper'&&v!=='plain'&&v!=='delft')bg=`background:url(&quot;img/sw/${v}.png&quot;) center/cover no-repeat,${WALLS[room.wall][1]}`;else if(k==='paper')bg=v==='delft'?`background:${DELFT};background-size:52px 26px;background-position:-2px 0`:`background:${PAPERS[v]==='none'?'':PAPERS[v].replace(/0?\.09/g,'.5').replace(/\.17\)/g,'.5)').replace(/\.30\)/g,'.7)')+','}${WALLS[room.wall][1]};background-size:${v==='damask'?'34px 44px':v==='stars'?'90px':PSZ[v]?'60px auto':'36px'};background-position:center`;else bg=`background:${SWATCH[v]}`;return `<button type="button" data-v="${v}" title="${LABEL[v]}" aria-label="${LABEL[k==='wall'?v:v]} ${k}" style="${bg.replace(/"/g,'&quot;')}"></button>`;}).join('');
+document.querySelectorAll('.sw').forEach(box=>{const k=box.dataset.k;box.innerHTML=opts[k].map(v=>{let bg;if(k==='wall')bg=`background:${WALLS[v][1]}`;else if(k==='paper'&&v!=='plain'&&v!=='delft')bg=`background:url(&quot;img/sw/${v}.png&quot;) center/cover no-repeat,${WALLS[room.wall][1]}`;else if(k==='paper')bg=v==='delft'?`background:${DELFT};background-size:52px 26px;background-position:-2px 0`:`background:${PAPERS[v]==='none'?'':PAPERS[v].replace(/0?\.09/g,'.5').replace(/\.17\)/g,'.5)').replace(/\.30\)/g,'.7)')+','}${WALLS[room.wall][1]};background-size:${v==='damask'?'34px 44px':v==='stars'?'90px':PSZ[v]?'60px auto':'36px'};background-position:center`;else bg=`background:${SWATCH[v]}`;return `<button type="button" data-v="${v}" title="${LABEL[v]}" aria-label="${LABEL[v]} ${LANG==='ko'?T({wall:'Wall',paper:'Paper',wood:'Wood'}[k]):k}" style="${bg.replace(/"/g,'&quot;')}"></button>`;}).join('');
  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;room[k]=b.dataset.v;applyRoom();if(k==='wall')document.querySelectorAll('.sw[data-k="paper"] button').forEach(p=>{if(p.dataset.v!=='delft')p.style.backgroundColor=WALLS[room.wall][1];});});});
 applyRoom();addEventListener('resize',()=>{if(PCM[room.paper])applyRoom();});addEventListener('load',applyRoom);
 
@@ -835,7 +845,7 @@ function applySet(name){let S=SETS[name],ids;const pick=a=>a[Math.floor(Math.ran
  else{if(!S)return;ids=cabObjs().filter(o=>S.cats.includes(o.cat)).map(o=>o.id);}cabApplyIds(ids,tidy);
  Object.assign(room,S.room);applyRoom();document.querySelectorAll('.sw[data-k="paper"] button').forEach(p=>{if(p.dataset.v!=='delft')p.style.backgroundColor=WALLS[room.wall][1];});
  document.querySelectorAll('#sets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===name));cabToast(S.note);}
-document.getElementById('sets').innerHTML=[...Object.keys(SETS),'Random','Sparse'].map(k=>`<button type="button" data-s="${k}" aria-pressed="false" title="${SETS[k]?SETS[k].note:k==='Sparse'?'A different cabinet every time, nothing overlapping':'A different cabinet every time'}">${k}</button>`).join('');
+document.getElementById('sets').innerHTML=[...Object.keys(SETS),'Random','Sparse'].map(k=>`<button type="button" data-s="${k}" aria-pressed="false" title="${T(SETS[k]?SETS[k].note:k==='Sparse'?'A different cabinet every time, nothing overlapping':'A different cabinet every time')}">${T(k)}</button>`).join('');
 document.getElementById('sets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)applySet(b.dataset.s);});
 
 // ---------- wallpaper: compose the room and the cabinet onto a canvas ----------
@@ -889,20 +899,21 @@ async function render(f){
  if(tok!==rtok)return null;const out=document.getElementById('wpc');out.width=F.w;out.height=F.h;out.getContext('2d').drawImage(cv,0,0);
  return await new Promise(r=>cv.toBlob(r,'image/png'));}
 const mock=f=>{const m=document.getElementById('wpmock'),d=document.getElementById('wpdev');d.className='wpdev '+FMT[f].kind;
- if(FMT[f].kind==='phone')m.innerHTML='<div class="isl"></div><div class="dt">Monday 7 December</div><div class="clk">9:41</div><div class="pdock"><i></i><i></i><i></i><i></i></div>';
+ if(FMT[f].kind==='phone')m.innerHTML='<div class="isl"></div><div class="dt">'+T('Monday 7 December')+'</div><div class="clk">9:41</div><div class="pdock"><i></i><i></i><i></i><i></i></div>';
  else m.innerHTML='<div class="bar"></div><div class="dock">'+'<i></i>'.repeat(9)+'</div>';};
 // the finished picture itself, laid over the preview, to press and hold (a data: address, since in-app browsers refuse blob: ones)
 const unhold=()=>{const i=document.querySelector('#wpdev img');if(i)i.remove();document.getElementById('wpmock').hidden=false;};
 const hold=async b=>{const src=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b);});if(b!==lastBlob)return false;
- unhold();const i=new Image();i.alt='Your cabinet, as a picture';i.src=src;document.getElementById('wpmock').hidden=true;document.getElementById('wpdev').append(i);return true;};
+ unhold();const i=new Image();i.alt=T('Your cabinet, as a picture');i.src=src;document.getElementById('wpmock').hidden=true;document.getElementById('wpdev').append(i);return true;};
 const wpm=document.getElementById('wpm'),note=document.getElementById('wpnote');
-const show=async f=>{fmt=f;document.querySelectorAll('.wptabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.f===f));{const o=document.getElementById('wpc');if(o.width!==FMT[f].w||o.height!==FMT[f].h){o.width=FMT[f].w;o.height=FMT[f].h;}}unhold();mock(f);note.textContent='Drawing…';lastBlob=null;
- try{const b=await render(f);if(!b||fmt!==f)return;lastBlob=b;note.textContent='The clock and icons are only a preview; they are not saved in the picture.';}catch(e){note.textContent='The picture could not be drawn in this browser.';}};
+const show=async f=>{fmt=f;document.querySelectorAll('.wptabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.f===f));{const o=document.getElementById('wpc');if(o.width!==FMT[f].w||o.height!==FMT[f].h){o.width=FMT[f].w;o.height=FMT[f].h;}}unhold();mock(f);note.textContent=T('Drawing…');lastBlob=null;
+ try{const b=await render(f);if(!b||fmt!==f)return;lastBlob=b;note.textContent=T('The clock and icons are only a preview; they are not saved in the picture.');}catch(e){note.textContent=T('The picture could not be drawn in this browser.');}};
 document.getElementById('bCode').onclick=()=>{wpm.hidden=false;show(fmt);document.getElementById('wpSave').focus();};
 document.getElementById('wpClose').onclick=()=>{wpm.hidden=true;document.getElementById('bCode').focus();};
 wpm.addEventListener('click',e=>{if(e.target===wpm)document.getElementById('wpClose').click();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!wpm.hidden)document.getElementById('wpClose').click();});
 document.querySelector('.wptabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.f);});
+const savedAs=n=>T('Saved as …').replace('…',n)+(LANG==='ko'?'':'.');
 const saveBtn=document.getElementById('wpSave');
 saveBtn.onclick=async()=>{if(!lastBlob)return;let dl=null;try{dl=window.claude&&await window.claude.use('downloads');}catch(e){}
  const name=`cabinet-of-curiosities-${fmt==='phone'?'phone':fmt==='d169'?'desktop-16x9':'desktop-16x10'}.png`;
@@ -912,14 +923,14 @@ saveBtn.onclick=async()=>{if(!lastBlob)return;let dl=null;try{dl=window.claude&&
   if(ios&&navigator.canShare){const file=new File([blob],name,{type:'image/png'});
    if(navigator.canShare({files:[file]}))try{await navigator.share({files:[file]});return;}catch(e){if(e&&e.name==='AbortError')return;}}
   if(!ios&&!inApp){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
-   if(!touch){note.textContent='Saved as '+name+'.';return;}}
-  try{if(await hold(blob))note.textContent=ios||inApp?'Press and hold the picture to save it. If that does nothing, open this page in Safari or Chrome.':'If nothing was downloaded, press and hold the picture to save it.';}catch(e){note.textContent='Saving is not available here.';}
+   if(!touch){note.textContent=savedAs(name);return;}}
+  try{if(await hold(blob))note.textContent=T(ios||inApp?'Press and hold the picture to save it. If that does nothing, open this page in Safari or Chrome.':'If nothing was downloaded, press and hold the picture to save it.');}catch(e){note.textContent=T('Saving is not available here.');}
   return;}
- try{await dl.save({filename:name,data:lastBlob});note.textContent='Saved as '+name+'.';}catch(e){note.textContent=e&&e.code==='declined'?'Not saved.':'Saving is not available here.';}};
+ try{await dl.save({filename:name,data:lastBlob});note.textContent=savedAs(name);}catch(e){note.textContent=T(e&&e.code==='declined'?'Not saved.':'Saving is not available here.');}};
 }
 
 </script>
-<script src="js/drawer-baked.js"></script>
+<script>document.write('<script src="js/drawer-baked'+(LANG==='ko'?'-ko':'')+'.js"><\/script>')</script>
 <script src="js/drawer.js"></script>
 <script src="js/candles.js"></script>
 <script src="js/curtain.js"></script>
@@ -934,5 +945,7 @@ saveBtn.onclick=async()=>{if(!lastBlob)return;let dl=null;try{dl=window.claude&&
 <script src="js/mcandle.js"></script>
 <script src="js/stag.js"></script>
 <script src="js/roomsounds.js"></script>
+<script>/* the language link: last of the words at the foot of the room; under the settings on a phone; beside the cabinet's two words on the plain page */
+{const r=document.getElementById('footR'),m=document.getElementById('mconsole'),n=matchMedia('(max-width:900px)'),a=langLink();if(r)r.append(a);else if(m)m.append(a);else{const seat=()=>(n.matches?document.getElementById('vw'):document.querySelector('.cabctl')).append(a);n.addEventListener('change',seat);seat();}}</script>
 </body>
 </html>
