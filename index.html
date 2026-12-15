@@ -257,6 +257,8 @@ html[data-wall="sage"] .btn:hover{background:rgba(255,255,248,.8)}
 .wpdev{position:relative;line-height:0}.wpdev canvas{max-width:min(88vw,1000px);max-height:68svh;width:auto;height:auto;display:block}
 .wpdev.phone canvas{border-radius:34px;box-shadow:0 0 0 9px #161412,0 0 0 10px #444}
 .wpdev.desk canvas{box-shadow:0 0 0 10px #161412,0 0 0 11px #444;border-radius:4px}
+.wpdev img{position:absolute;inset:0;width:100%;height:100%;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.wpdev.phone img{border-radius:34px}
 .wpmock{position:absolute;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35);font-family:-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1}
 .wpmock .clk{position:absolute;left:0;right:0;top:12%;text-align:center;font-size:clamp(34px,9vh,78px);font-weight:600}
 .wpmock .dt{position:absolute;left:0;right:0;top:8.4%;text-align:center;font-size:clamp(11px,1.7vh,16px);font-weight:500}
@@ -337,7 +339,7 @@ html[data-wall="sage"] .btn:hover{background:rgba(255,255,248,.8)}
     <div class="wpact"><button type="button" class="wplink" id="wpSave">Save this picture</button><button type="button" class="wplink" id="wpClose">Close</button></div>
   </div>
 </div>
-<footer id="foot">Images and data: The Metropolitan Museum of Art (public domain), Smithsonian Institution (CC0), Rijksmuseum (CC0 and Public Domain Mark), Cooper Hewitt, Smithsonian Design Museum (wallpapers, CC0), National Museums Liverpool (CC0; pink-headed duck CC BY 4.0, National Museums Liverpool), Naturalis Biodiversity Center (CC0), Finnish Museum of Natural History (CC0), Natural History Museum of Utah (public domain), Wellcome Collection (CC BY 4.0: eye models, anatomical and memento mori figures, a microscope, a mandrake and other marvels). Music: J. S. Bach, Aria from the Goldberg Variations, Kimiko Ishizaka, Open Goldberg Variations (CC0). Each card gives its source and licence. Gallery locations are as of the date the data was gathered. Type: IM Fell and IM Fell French Canon, digitally reproduced by Igino Marini, UnifrakturMaguntia, Monsieur La Doulaise and Pinyon Script (SIL Open Font Licence).<span class="copy">© 2026 Shelter of Dreams: design, drawing and code. Museum images, data and typefaces remain under their own licences.</span></footer>
+<footer id="foot">Images and data: The Metropolitan Museum of Art (public domain), Smithsonian Institution (CC0), Rijksmuseum (CC0 and Public Domain Mark), Cooper Hewitt, Smithsonian Design Museum (wallpapers, CC0), National Museums Liverpool (CC0; pink-headed duck CC BY 4.0, National Museums Liverpool), Naturalis Biodiversity Center (CC0), Finnish Museum of Natural History (CC0), Natural History Museum of Utah (public domain), Wellcome Collection (CC BY 4.0: eye models, anatomical and memento mori figures, a microscope, a mandrake and other marvels). Music: J. S. Bach, Aria from the Goldberg Variations, on a digital harpsichord, by Membeth, Wikimedia Commons (CC0). Each card gives its source and licence. Gallery locations are as of the date the data was gathered. Type: IM Fell and IM Fell French Canon, digitally reproduced by Igino Marini, UnifrakturMaguntia, Monsieur La Doulaise and Pinyon Script (SIL Open Font Licence).<span class="copy">© 2026 Shelter of Dreams: design, drawing and code. Museum images, data and typefaces remain under their own licences.</span></footer>
 <div class="toast" id="toast"></div>
 <script>
 {
@@ -897,8 +899,12 @@ async function render(f){
 const mock=f=>{const m=document.getElementById('wpmock'),d=document.getElementById('wpdev');d.className='wpdev '+FMT[f].kind;
  if(FMT[f].kind==='phone')m.innerHTML='<div class="isl"></div><div class="dt">Monday 7 December</div><div class="clk">9:41</div><div class="pdock"><i></i><i></i><i></i><i></i></div>';
  else m.innerHTML='<div class="bar"></div><div class="dock">'+'<i></i>'.repeat(9)+'</div>';};
+// the finished picture itself, laid over the preview, to press and hold (a data: address, since in-app browsers refuse blob: ones)
+const unhold=()=>{const i=document.querySelector('#wpdev img');if(i)i.remove();document.getElementById('wpmock').hidden=false;};
+const hold=async b=>{const src=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b);});if(b!==lastBlob)return false;
+ unhold();const i=new Image();i.alt='Your cabinet, as a picture';i.src=src;document.getElementById('wpmock').hidden=true;document.getElementById('wpdev').append(i);return true;};
 const wpm=document.getElementById('wpm'),note=document.getElementById('wpnote');
-const show=async f=>{fmt=f;document.querySelectorAll('.wptabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.f===f));{const o=document.getElementById('wpc');if(o.width!==FMT[f].w||o.height!==FMT[f].h){o.width=FMT[f].w;o.height=FMT[f].h;}}mock(f);note.textContent='Drawing…';lastBlob=null;
+const show=async f=>{fmt=f;document.querySelectorAll('.wptabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.f===f));{const o=document.getElementById('wpc');if(o.width!==FMT[f].w||o.height!==FMT[f].h){o.width=FMT[f].w;o.height=FMT[f].h;}}unhold();mock(f);note.textContent='Drawing…';lastBlob=null;
  try{const b=await render(f);if(!b||fmt!==f)return;lastBlob=b;note.textContent='The clock and icons are only a preview; they are not saved in the picture.';}catch(e){note.textContent='The picture could not be drawn in this browser.';}};
 document.getElementById('bCode').onclick=()=>{wpm.hidden=false;show(fmt);document.getElementById('wpSave').focus();};
 document.getElementById('wpClose').onclick=()=>{wpm.hidden=true;document.getElementById('bCode').focus();};
@@ -908,9 +914,15 @@ document.querySelector('.wptabs').addEventListener('click',e=>{const b=e.target.
 const saveBtn=document.getElementById('wpSave');
 saveBtn.onclick=async()=>{if(!lastBlob)return;let dl=null;try{dl=window.claude&&await window.claude.use('downloads');}catch(e){}
  const name=`cabinet-of-curiosities-${fmt==='phone'?'phone':fmt==='d169'?'desktop-16x9':'desktop-16x10'}.png`;
- if(!dl){// an ordinary website: a plain download; phones that ignore it get the picture opened to long-press
-  const u=URL.createObjectURL(lastBlob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();
-  note.innerHTML='Saved as '+name+'. On a phone, if nothing appeared, <a href="'+u+'" target="_blank" rel="noopener">open the picture</a> and press and hold it to save.';setTimeout(()=>URL.revokeObjectURL(u),60000);return;}
+ if(!dl){// an ordinary website. iPhones: the share sheet (Save Image). In-app browsers cannot download: the picture to press and hold. Others: a plain download
+  const blob=lastBlob,ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),
+   inApp=/; wv\)|KAKAOTALK|Instagram|Barcelona|FBA[NV]|NAVER\(|\bLine\//i.test(ua),touch=ios||inApp||matchMedia('(pointer:coarse)').matches;
+  if(ios&&navigator.canShare){const file=new File([blob],name,{type:'image/png'});
+   if(navigator.canShare({files:[file]}))try{await navigator.share({files:[file]});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  if(!ios&&!inApp){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+   if(!touch){note.textContent='Saved as '+name+'.';return;}}
+  try{if(await hold(blob))note.textContent=ios||inApp?'Press and hold the picture to save it. If that does nothing, open this page in Safari or Chrome.':'If nothing was downloaded, press and hold the picture to save it.';}catch(e){note.textContent='Saving is not available here.';}
+  return;}
  try{await dl.save({filename:name,data:lastBlob});note.textContent='Saved as '+name+'.';}catch(e){note.textContent=e&&e.code==='declined'?'Not saved.':'Saving is not available here.';}};
 }
 

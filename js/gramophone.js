@@ -369,7 +369,7 @@
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     var A = AC, out = A.createGain(); out.gain.value = 0; out.connect(A.destination);
     // the horn: no deep bass, no top, a hump around 1.5 kHz, a little edge, mono
-    var mono = A.createGain(); mono.channelCount = 1; mono.channelCountMode = 'explicit'; mono.channelInterpretation = 'speakers'; mono.gain.value = 3;   // the recording is quiet (about -30 dB): bring it up into the horn's edge
+    var mono = A.createGain(); mono.channelCount = 1; mono.channelCountMode = 'explicit'; mono.channelInterpretation = 'speakers'; mono.gain.value = 1.15;   // the recording (about -21 dB in the horn's band) set just at the horn's edge
     var hp = A.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 260; hp.Q.value = 0.8;
     var pk = A.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 1500; pk.Q.value = 0.9; pk.gain.value = 5;
     var lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200; lp.Q.value = 0.7;
@@ -385,11 +385,12 @@
     var surf = A.createBufferSource(); surf.buffer = nb; surf.loop = true;
     var sbp = A.createBiquadFilter(); sbp.type = 'bandpass'; sbp.frequency.value = 2600; sbp.Q.value = 0.6;
     var sg = A.createGain(); sg.gain.value = 0.12; surf.connect(sbp); sbp.connect(sg); sg.connect(out); surf.start();
-    var src = null, pos = 0, t = 0, buf = null, ready = false;
+    var LEADIN = 1.2;   // seconds of bare groove once the needle is fully down, so its landing never covers the first notes
+    var src = null, pos = 0, t = 0, led = 0, buf = null, ready = false;
     (BUF[url] || (BUF[url] = fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { A.decodeAudioData(b, ok, no); }); })))
       .then(function (b) { buf = b; ready = true; });
-    function startAt(p) {
-      src = A.createBufferSource(); src.buffer = buf; src.loop = true; src.playbackRate.value = 0.001;
+    function startAt(p, rate) {
+      src = A.createBufferSource(); src.buffer = buf; src.loop = true; src.playbackRate.value = rate;
       src.connect(mono); src.start(0, p % buf.duration);
     }
     return {
@@ -398,7 +399,8 @@
         t += dt;
         var wow = 1 + 0.004 * Math.sin(2 * Math.PI * (78 / 60) * t) + 0.0015 * Math.sin(2 * Math.PI * 0.37 * t);   // an off-centre hole, a tired spring
         var rate = Math.max(0.001, spin * wow), now = A.currentTime;
-        if (ready && needle > 0.02 && !src) startAt(pos);
+        if (needle < 0.02) led = 0; else if (needle > 0.97) led += dt;
+        if (ready && !src && led > LEADIN && spin > 0.9) startAt(pos, rate);
         if (src) { src.playbackRate.setTargetAtTime(rate, now, 0.03); pos += rate * dt; }
         surf.playbackRate.setTargetAtTime(Math.max(0.05, spin), now, 0.05);
         out.gain.setTargetAtTime(0.55 * needle * Math.min(1, spin * 1.5), now, 0.04);
@@ -419,12 +421,12 @@
     var oy = FLOOR - c.front * SC, foot = document.createElement('i'); foot.className = 'gfoot';
     foot.style.cssText = 'left:' + (cx - 17 * SC) + 'px;top:' + (oy - 6) + 'px;width:' + (34 * SC) + 'px';
     box.appendChild(foot);
-    Gramophone.src = 'audio/goldberg_aria_ishizaka.mp3';
+    Gramophone.src = 'audio/goldberg_aria_membeth.mp3';
     var gm = Gramophone(box, cx, oy, 3);
     var b = document.createElement('button'); b.className = 'gplay'; b.setAttribute('aria-pressed', 'false');
-    b.setAttribute('aria-label', 'Play the gramophone: J. S. Bach, Aria from the Goldberg Variations, played by Kimiko Ishizaka');
+    b.setAttribute('aria-label', 'Play the gramophone: J. S. Bach, Aria from the Goldberg Variations, on a digital harpsichord, by Membeth');
     b.style.cssText = 'left:' + (cx - 28 * SC) + 'px;top:' + (oy - 60 * SC) + 'px;width:' + (48 * SC) + 'px;height:' + (60 * SC) + 'px';
-    b.innerHTML = '<span class="tag">Play the gramophone<small>J. S. Bach · Aria · Kimiko Ishizaka, CC0</small></span>';
+    b.innerHTML = '<span class="tag">Play the gramophone<small>J. S. Bach · Aria · digital harpsichord · Membeth, CC0</small></span>';
     b.onclick = function () { var on = gm.toggle(); b.setAttribute('aria-pressed', on); b.querySelector('.tag').firstChild.nodeValue = on ? 'Lift the needle' : 'Play the gramophone'; };
     box.appendChild(b);
     var t = document.createElement('div'); t.className = 'gtable'; t.setAttribute('role', 'img');
