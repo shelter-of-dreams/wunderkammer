@@ -343,7 +343,7 @@
       '<div class="pg" data-pg="about" hidden></div>' +
       '<div class="pg" data-pg="how" hidden>' +
         '<ol class="dir">' +
-        '<li><b>i.</b><span>Touch any object on the shelves: its card opens beside the cabinet. Some lift their lids, spread their wings, or roll their eyes.</span></li>' +
+        '<li><b>i.</b><span>Touch any object on the shelves, and a card with its particulars opens.</span></li>' +
         '<li><b>ii.</b><span>Open a drawer below to see what is kept there. Drag an object onto a shelf, or click it and then one of the lit shelves; <i>Cancel</i> or Escape stops.</span></li>' +
         '<li><b>iii.</b><span>Drag a displayed object off the shelves to put it away again. Tapping the glass opens the doors; the words at the foot of the room close them.</span></li>' +
         '<li><b>iv.</b><span>Turn the wheel to come closer, and back again. When close, drag the bare wall to look about; <i>Whole view</i> returns you to the doorway.</span></li>' +
@@ -358,10 +358,10 @@
         '<div class="lead"><span><kbd>+</kbd> <kbd>−</kbd></span><i></i><span>closer, farther</span></div>' +
         '<div class="lead"><span><kbd>0</kbd></span><i></i><span>whole view</span></div>' +
         '</div>' +
-        '<p class="note">Your arrangement is kept in this browser. The browser’s own zoom is left alone, and the wheel over a page only turns the page.</p>' +
+        '<p class="note">Come back in the same browser and your cabinet will be as you left it. The browser’s own zoom is left alone, and the wheel over a page only turns the page.</p>' +
       '</div>' +
       '<div class="pg" data-pg="room" hidden><div class="links" id="roomLinks"><button type="button" data-do="again">Draw the curtains again</button></div>' +
-        '<p class="note">The papers are Cooper Hewitt wallpapers (CC0), drawn to the cabinet’s scale. Your choices are kept in this browser.</p></div>' +
+        '<p class="note">The papers are Cooper Hewitt wallpapers (CC0), drawn to the cabinet’s scale. Come back in the same browser and the room will be as you dressed it.</p></div>' +
     '</div>');
   [room, el('div', { id: 'rceil', 'aria-hidden': 'true' }), el('canvas', { id: 'rcloth', 'aria-hidden': 'true' }), el('div', { id: 'topshade', 'aria-hidden': 'true' }), el('canvas', { id: 'rrod', 'aria-hidden': 'true' }), intro, footL, footR, scrim, panel].forEach(function (n) { body.appendChild(n); });
   try { dressCords(); } catch (e) { }
