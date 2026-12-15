@@ -76,7 +76,7 @@
   function paint(spec) {
     var x0 = spec.box[0], x1 = spec.box[1], y0 = spec.box[2], y1 = spec.box[3];
     var W = Math.ceil((x1 - x0) * RS), H = Math.ceil((y1 - y0) * RS), N = W * H;
-    var hg = new Float32Array(N), mt = new Uint8Array(N), al = new Float32Array(N), up = new Uint8Array(N), ux = new Float32Array(N);
+    var hg = new Float32Array(N), mt = new Uint8Array(N), al = new Float32Array(N), up = new Uint8Array(N), ux = new Float32Array(N), nm = {};
     var shapes = spec.shapes, px, py, i, j;
     for (py = 0; py < H; py++) {
       var y = y1 - (py + 0.5) / RS;
@@ -90,7 +90,7 @@
           var h = s.h(x, y);
           Hh = A > 0 && c < 1 ? Hh + (h - Hh) * c : h; if (c >= 0.5 || !A) { Mm = s.m; Up = s.up ? 1 : 0; }
           A = A + c * (1 - A);
-          if (s.ux) ux[i] = s.ux(x, y);
+          if (s.wall) { var wl = s.wall(x, y); ux[i] = wl[3]; nm[i] = wl; }   // a hollow: its own normal and how much light gets in
         }
         hg[i] = Hh; mt[i] = Mm; al[i] = A; up[i] = Up;
       }
@@ -104,6 +104,7 @@
       if (al[i + 1] <= 0 || al[i - 1] <= 0) nx = 0; if (al[i - W] <= 0 || al[i + W] <= 0) ny = 0;
       if (up[i]) ny += 1.1;                                   // a top face: it looks up, toward the light
       var nn = Math.hypot(nx, ny, 1); nx /= nn; ny /= nn; var nz = 1 / nn;
+      if (mt[i] === M.brassIn && nm[i]) { nx = nm[i][0]; ny = nm[i][1]; nz = nm[i][2]; }
       var diff = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]), nh = Math.max(0, nx * HV[0] + ny * HV[1] + nz * HV[2]);
       var cav = clamp((blur[i] - hg[i]) / 0.8, 0, 1), cvx = clamp((hg[i] - blur[i]) / 0.6, 0, 1);
       var xc = x0 + (px + 0.5) / RS, yc = y1 - (py + 0.5) / RS;
@@ -124,10 +125,11 @@
     var R, G, B, t;
     if (m === M.brass || m === M.brassIn) {
       var bri = 0.12 + 0.75 * Math.pow(diff, 1.7) + 0.55 * Math.pow(nh, 36);
-      if (m === M.brassIn) bri *= 0.3 + 0.7 * u;            // deeper into the bell, darker
+      if (m === M.brassIn) bri = (bri + 0.1) * u;            // deeper into the bell, darker
       bri *= 0.9 + 0.2 * fbm(x * 0.6, y * 0.6, 3);
       gold(bri, c); R = c[0]; G = c[1] * 0.97; B = c[2] * 0.8;
       var tar = 0.25 * ss(0.55, 0.8, fbm(x * 0.25, y * 0.25, 11)); R += (84 - R) * tar; G += (70 - G) * tar; B += (40 - B) * tar;   // tarnish
+      if (m === M.brassIn) { t = 0.16 + 0.84 * ss(0, 0.42, u); R *= t; G *= t * (0.94 + 0.06 * t); B *= t; }   // the throat goes to near black
     } else if (m === M.gilt) {
       bri = (0.1 + 0.82 * Math.pow(diff, 2) + 0.45 * Math.pow(nh, 26)) * (0.86 + 0.26 * fbm(x * 0.4, y * 0.4, 5));
       gold(bri, c); R = c[0]; G = c[1]; B = c[2];
@@ -208,16 +210,28 @@
     }, true));
     // the bell's mouth, opening up, left and a little toward us
     var mc = [-11, 47.2], ax = norm([-2.5, 6.2, 0]), maj = 16.8, min = 7.6, cs = ax[1], sn = -ax[0];
-    S.push(region(function (x, y) {
+    // the inside is a real hollow: the sight line through each point is followed down the flare until it meets the wall.
+    // The neck bends away behind, so the throat sinks behind the near lip (lean: how far the axis slides per cm of depth).
+    var R0 = maj * 0.93, deep = 30, lean = 0.7, f = min / maj, S1 = Math.sqrt(1 - f * f);
+    function flare(t) { return 1.5 + (R0 - 1.5) * Math.pow(1 - clamp(t / deep, 0, 1), 1.9); }
+    function wall(x, y) {
+      var dx = x - mc[0], dy = y - mc[1], a = dx * cs + dy * sn, b = (-dx * sn + dy * cs) / f, t = 0, e, o = -1;
+      for (; t < deep; t += 0.1) { e = Math.hypot(a, b + lean * t) - flare(t); if (e >= 0) { t -= 0.1 * e / Math.max(e - o, 1e-6); break; } o = e; }
+      if (t >= deep) return [0, 0, 1, 0];                                                       // down the throat
+      t = Math.max(0, t); var v = b + lean * t, r = flare(t), ph = Math.atan2(v, a);
+      var sl = (flare(t) - flare(t + 0.1)) / 0.1, pn = 0.16 * Math.sin(8 * ph);                  // eight panels, each a little hollow
+      var na = -Math.cos(ph) - pn * Math.sin(ph), nb = -Math.sin(ph) + pn * Math.cos(ph), n = norm([na, nb, sl]);
+      // light reaching the wall: less with depth, and none where the bell itself stands in the way
+      var la = L[0] * cs + L[1] * sn, lp = -L[0] * sn + L[1] * cs, lb = lp * f - L[2] * S1, lo = lp * S1 + L[2] * f, over = 0;
+      for (var k = 0.5; k < 40 && t - k * lo > 0; k += 0.5) over = Math.max(over, Math.hypot(a + la * k, v + lb * k) - flare(t - k * lo));
+      var seam = Math.abs(Math.sin(4 * ph)) * r / 4, u = Math.pow(r / R0, 0.95) * (1 - 0.5 * ss(0, 1.6, over)) * (1 - 0.38 * ss(0.3, 0.05, seam));
+      var up2 = n[1] * f + n[2] * S1;
+      return [n[0] * cs - up2 * sn, n[0] * sn + up2 * cs, -n[1] * S1 + n[2] * f, u * ss(1.5, 3.6, r)];
+    }
+    var mouth = region(function (x, y) {
       var dx = x - mc[0], dy = y - mc[1], a = dx * cs + dy * sn, b = -dx * sn + dy * cs; return (Math.hypot(a / maj, b / min) - 1) * min;
-    }, function (x, y) {
-      var dx = x - mc[0], dy = y - mc[1], a = dx * cs + dy * sn, b = -dx * sn + dy * cs, q = Math.hypot(a / maj, b / min);
-      return q > 0.9 ? 3 + 10.5 + 0.9 * torus(clamp((q - 0.9) / 0.1, 0, 1)) : 3 + 2 + 9 * q * q;
-    }, M.brassIn));
-    var mouth = S[S.length - 1];
-    mouth.ux = function (x, y) { var dx = x - mc[0], dy = y - mc[1], a = dx * cs + dy * sn, b = -dx * sn + dy * cs, q = Math.hypot(a / maj, b / min); return q > 0.9 ? 1 : clamp(q * 0.9 + 0.1, 0, 1); };
-    var mouthH = mouth.h, mouthM = M.brassIn;
-    mouth.h = function (x, y) { return mouthH(x, y); };
+    }, function () { return 13.5; }, M.brassIn);
+    mouth.wall = wall; S.push(mouth);
     S.push(region(function (x, y) { var dx = x - mc[0], dy = y - mc[1], a = dx * cs + dy * sn, b = -dx * sn + dy * cs, q = Math.hypot(a / maj, b / min); return q < 0.9 ? 1 : (q - 1) * min; },
       function (x, y) { var dx = x - mc[0], dy = y - mc[1], a = dx * cs + dy * sn, b = -dx * sn + dy * cs, q = Math.hypot(a / maj, b / min); return 13.5 + 0.9 * torus(clamp((q - 0.9) / 0.1, 0, 1)); }, M.brass));   // the rolled rim
     return paint({ box: [-29.6, 20.2, -0.2, 61.4], shapes: S });
