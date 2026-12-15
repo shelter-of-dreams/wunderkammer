@@ -689,7 +689,7 @@ const bDoorsEl=$('#bDoors'),mqPhone=matchMedia('(max-width:900px)'),seatCtl=()=>
 // the closer look is the real cabinet, larger, in a round window framed as a reading glass
 const LG={cx:638.58,cy:366.5,r:306.5,w:1291};// glass centre in the frame picture, and the radius the window fills (just under the brass), px
 const lensZ=()=>mqPhone.matches?2.5:2;let zW=0,zIW=0;
-const lensD=()=>mqPhone.matches?Math.min(document.documentElement.clientWidth*.86,380):Math.min(zW*.92,innerHeight*.82,760);
+const lensD=()=>document.documentElement.classList.contains('roommode')?730:mqPhone.matches?Math.min(document.documentElement.clientWidth*.93,410):Math.min(zW*.92,innerHeight*.82,760);
 function layLoupe(){if(!zoomed)return;const D=lensD(),s=D/(2*LG.r);cabview.style.setProperty('--ld',D+'px');cab.style.width=zW*lensZ()+'px';
  const cx=cabview.offsetLeft+D/2,cy=cabview.offsetTop+D/2;
  Object.assign(lframe.style,{width:LG.w*s+'px',left:cx-LG.cx*s+'px',top:cy-LG.cy*s+'px',transformOrigin:`${LG.cx*s}px ${LG.cy*s}px`});}
@@ -917,5 +917,6 @@ saveBtn.onclick=async()=>{if(!lastBlob)return;let dl=null;try{dl=window.claude&&
 <script src="js/frames.js"></script>
 <script src="js/gramophone.js"></script>
 <script src="js/candlelight.js"></script>
+<script src="js/stag.js"></script>
 </body>
 </html>
