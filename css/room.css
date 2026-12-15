@@ -38,8 +38,10 @@ html.roommode #rtitle .title svg,.intro-title svg{width:100%;height:auto;display
 #rcab{position:absolute;left:425px;bottom:38px;width:590px}
 html.roommode .cab{max-width:none;width:100%;touch-action:none;filter:drop-shadow(0 18px 18px rgba(20,14,8,.22))}
 html.roommode body.zoomed .cab{filter:none}
+html.roommode body.zoomed #rcab{z-index:8;pointer-events:none}html.roommode body.zoomed #cabview{pointer-events:auto}   /* the glass is held in front of everything on the wall */
 html.roommode .cabview{position:relative}
-html.roommode body.zoomed .cabview{position:relative;top:-130px;box-shadow:0 0 0 1px rgba(20,14,8,.3),0 20px 40px rgba(20,14,8,.35);background:var(--w2,#c1c6a4)}
+/* the glass is as wide as the room allows between rod and floor (room px, set in index.html lensD), wider than the cabinet it stands over: centred on it, at 455 down */
+html.roommode body.zoomed .cabview{position:relative;top:calc(var(--ld)/2 - 407px);margin:0 calc((100% - var(--ld))/2);box-shadow:0 0 0 1px rgba(20,14,8,.3),0 20px 40px rgba(20,14,8,.35);background:var(--w2,#c1c6a4)}
 html.roommode #bZoom{display:none}
 
 /* ---------- wall objects ---------- */
@@ -61,7 +63,7 @@ html.roommode #bZoom{display:none}
 #oHow{left:356px;top:461px;width:73px;height:93px}
 #oHow .art svg{display:block;width:73px;height:93px}
 #oHow .art{transform-origin:50% 4px}
-#oLoupe{left:360px;top:712px;width:96px;height:98px}
+#oLoupe{left:360px;top:712px;width:96px;height:98px;z-index:2}   /* over the console table, whose empty corner would take its clicks */
 #oLoupe .art img{position:absolute;width:84px;left:6.8px;top:14px;transform:rotate(180deg)}   /* hangs straight down from its ribbon, handle up */
 #oLoupe.lifted .art{opacity:0;transform:translateY(-14px)}
 #oRoom{left:1027px;top:295px;width:108px;height:88px}
