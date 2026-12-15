@@ -230,4 +230,10 @@ html.kbd body.candlelit .rlight:focus-visible{outline-color:#e9dfc6}
 #rdarktag small,#rdarktag em{display:block;font:11px/1.3 "Fell SC",Georgia,serif;letter-spacing:.06em;color:#4c4232}
 #rdarktag b{display:block;font-weight:400}
 #rdarktag.tool em{font:italic 12.5px/1.25 "Fell",Georgia,serif;letter-spacing:normal}
-@media (prefers-reduced-motion: reduce){.flames .fb,body.candlelit #rdark i{animation:none!important}#rdark,#rdark i,.flames .fl{transition-duration:.01s!important}}
+/* the same on the phone wall (js/mcandle.js) */
+#mwall .flames{z-index:3}
+#mdark{position:absolute;left:0;top:0;z-index:13;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .9s ease-out,visibility 0s .9s}
+body.candlelit #mdark{opacity:1;visibility:visible;transition:opacity 1.9s ease-in-out}
+#rdarktag.m{position:absolute}
+body.candlelit #mwall .piece .tag{transition:none}
+@media (prefers-reduced-motion: reduce){.flames .fb,body.candlelit #rdark i{animation:none!important}#mdark,#rdark,#rdark i,.flames .fl{transition-duration:.01s!important}}
