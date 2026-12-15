@@ -378,6 +378,8 @@
   var roomPg = panel.querySelector('[data-pg="room"]');
   roomPg.insertBefore(document.querySelector('.room'), roomPg.firstChild);
 
+  [world, room, intro, footL, footR, panel].forEach(window.trDom);
+
   // ---------- view ----------
   var vw = 0, vh = 0, s0 = 1, z = 1, zT = 1, tx = 0, ty = 0, anchor = null, zAnim = 0, inRoom = false;
   function base() { return { tx: (vw - DW * s0) / 2, ty: (vh - DH * s0) / 2 }; }
@@ -595,7 +597,7 @@
   }
   // the reading glass leaves its nail while it is in use
   var lo = $('oLoupe');
-  function syncLoupe() { var on = body.classList.contains('zoomed'); lo.classList.toggle('lifted', on); lo.setAttribute('aria-pressed', String(on)); lo.querySelector('.tag').textContent = on ? 'Put the glass back' : 'Look closer'; }
+  function syncLoupe() { var on = body.classList.contains('zoomed'); lo.classList.toggle('lifted', on); lo.setAttribute('aria-pressed', String(on)); lo.querySelector('.tag').textContent = on ? T('Put the glass back') : T('Look closer'); }
   new MutationObserver(syncLoupe).observe(body, { attributes: true, attributeFilter: ['class'] });
   // an object's card and a wall page are never open together
   new MutationObserver(function () { if ($('card').classList.contains('has')) closePanel(true); }).observe($('card'), { attributes: true, attributeFilter: ['class'] });
@@ -660,7 +662,7 @@
   $('roomLinks').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b.dataset.do === 'again') replay(); });
   function openPanel(a, btn, instant) {
     opener = btn;
-    $('pKick').textContent = PAGES[a][0]; $('pTitle').textContent = PAGES[a][1];
+    $('pKick').textContent = T(PAGES[a][0]); $('pTitle').textContent = T(PAGES[a][1]);
     panel.querySelectorAll('.pg').forEach(function (p) { p.hidden = p.dataset.pg !== a; });
     $('pBody').scrollTop = 0;
     var g = curtain.gather * 1.1 * s0, w = Math.min(420, vw - 2 * g - 48);
@@ -709,7 +711,7 @@
   // ---------- start ----------
   addEventListener('resize', layout);
   layout();
-  var entered = false;   // the curtains are drawn on every entry, as on phones
+  var entered = !!window.LANG_TURN;   // the curtains are drawn on every entry, as on phones; only a change of language finds them open
   setRoom(false);
   curtain.setOpen(entered ? 1 : 0);
   // the page measured its cabinet before it was moved into the room: let it measure again

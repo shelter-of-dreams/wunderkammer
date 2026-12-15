@@ -183,8 +183,8 @@
     else if (k === 'loupe') hung = '<img src="img/ui/loupe.png" alt="" draggable="false">';
     else if (k === 'glass') hung = doorMini;
     else hung = '<span class="inner">' + ART[k] + '</span>';
-    return '<div class="piece mtool ' + (k === 'loupe' ? 'inspect-tool' : k) + (t.direct ? ' viewtool' : '') + '" data-tool="' + k + '" tabindex="0" role="button" aria-label="' + t.name + ': ' + t.what + '">' +
-      '<span class="tool-art">' + hung + '</span><span class="tool-name">' + t.name + '</span></div>';
+    return '<div class="piece mtool ' + (k === 'loupe' ? 'inspect-tool' : k) + (t.direct ? ' viewtool' : '') + '" data-tool="' + k + '" tabindex="0" role="button" aria-label="' + T(t.name) + ': ' + T(t.what) + '">' +
+      '<span class="tool-art">' + hung + '</span><span class="tool-name">' + T(t.name) + '</span></div>';
   }
 
   var wall = document.createElement('div');
@@ -232,7 +232,7 @@
       var sync = function () {
         var pressed = b.getAttribute('aria-pressed') === 'true';
         piece.setAttribute('aria-pressed', String(pressed)); piece.setAttribute('aria-label', b.textContent);
-        if (k === 'loupe') piece.querySelector('.tool-name').textContent = pressed ? 'Whole view' : 'Look closer';
+        if (k === 'loupe') piece.querySelector('.tool-name').textContent = T(pressed ? 'Whole view' : 'Look closer');
       };
       new MutationObserver(sync).observe(b, {attributes:true,attributeFilter:['aria-pressed'],childList:true}); sync();
     }
