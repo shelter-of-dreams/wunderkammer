@@ -20,20 +20,8 @@
   });
   var dark = document.createElement('div'); dark.id = 'rdark'; dark.setAttribute('aria-hidden', 'true'); dark.style.backgroundColor = css(base); body.appendChild(dark);
 
-  // ---------- the flames: about 5 cm tall, blue at the foot, pale at the heart ----------
-  var F = 5 * KCM;
-  function flames(tips, n) {
-    var s = '<svg class="flames" aria-hidden="true" width="10" height="10"><defs>' +
-      '<linearGradient id="flO' + n + '" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#4d6fb8" stop-opacity=".55"/><stop offset=".2" stop-color="#f0a040" stop-opacity=".85"/><stop offset=".65" stop-color="#ffcf72"/><stop offset="1" stop-color="#ffb04a" stop-opacity=".75"/></linearGradient>' +
-      '<radialGradient id="flH' + n + '"><stop offset="0" stop-color="#ffd58a" stop-opacity=".5"/><stop offset=".35" stop-color="#ffc064" stop-opacity=".17"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient></defs>';
-    tips.forEach(function (t, i) {
-      s += '<g transform="translate(' + t[0].toFixed(2) + ' ' + (t[1] + 1.5).toFixed(2) + ')"><g class="fl" style="--i:' + (i + n * 1.6) + '">' +
-        '<circle cy="' + (-F * .5) + '" r="' + (F * 1.7) + '" fill="url(#flH' + n + ')"/>' +
-        '<g class="fb"><path d="M0 0 C-' + F * .2 + ' -' + F * .08 + ' -' + F * .24 + ' -' + F * .38 + ' 0 -' + F + ' C' + F * .24 + ' -' + F * .38 + ' ' + F * .2 + ' -' + F * .08 + ' 0 0Z" fill="url(#flO' + n + ')"/>' +
-        '<path d="M0 -' + F * .14 + ' C-' + F * .12 + ' -' + F * .22 + ' -' + F * .1 + ' -' + F * .45 + ' 0 -' + F * .74 + ' C' + F * .1 + ' -' + F * .45 + ' ' + F * .12 + ' -' + F * .22 + ' 0 -' + F * .14 + 'Z" fill="#fff6d8"/></g></g></g>';
-    });
-    return s + '</svg>';
-  }
+  // the flames are drawn in js/candles.js (flamesFor)
+  var F = 5 * KCM;   // how tall they stand
 
   // ---------- the wall lights ----------
   var lamps = [];
@@ -45,7 +33,7 @@
     var tips = tipsOf(w, h), n = lamps.length, top = Math.min.apply(null, tips.map(function (t) { return t[1]; })) - F;
     var L = { lit: false, timers: [], x: px, y: py };
     tips.forEach(function (t) { L.x += t[0] / tips.length; L.y += t[1] / tips.length; });
-    piece.insertAdjacentHTML('beforeend', flames(tips, n));
+    piece.insertAdjacentHTML('beforeend', window.flamesFor(tips, n, KCM));
     L.fl = piece.querySelectorAll('.fl');
     L.glow = document.createElement('i'); L.glow.style.background = 'radial-gradient(circle at 50% 50%,' + stops.join(',') + ')'; L.glow.style.animationDelay = -2.1 * n + 's';
     dark.appendChild(L.glow);
