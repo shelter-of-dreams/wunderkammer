@@ -16,6 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script>/* wide screens with a mouse enter the cabinet through a room behind curtains (css/room.css, js/room.js); ?flat keeps the plain page */window.ROOM_MQ='(min-width:900px) and (min-height:560px) and (hover:hover) and (pointer:fine)';try{var q=new URLSearchParams(location.search);if(!q.has('flat')&&(q.has('room')||matchMedia(ROOM_MQ).matches))document.documentElement.classList.add('roommode');/* a window resized across the line (either way) starts the page afresh in the other mode */if(!q.has('flat')&&!q.has('room')){var m=matchMedia(ROOM_MQ);if(m.addEventListener)m.addEventListener('change',function(){location.reload();});}/* phones: the page stays hidden behind the colour of the curtain until js/mcurtain.js has hung it, so nothing shows first */var h=document.documentElement;if(!h.classList.contains('roommode')&&!q.has('flat')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('mcur-pre');setTimeout(function(){h.classList.remove('mcur-pre');},4000);}}catch(e){}</script>
 <style>html.mcur-pre{background:#0e2017}html.mcur-pre body>*:not(#mcur){visibility:hidden}</style>
+<link rel="stylesheet" href="css/drawer.css">
 <link rel="stylesheet" href="css/room.css">
 
 <style>
@@ -89,22 +90,6 @@ main{position:relative;z-index:1}
 .dr{position:absolute;cursor:pointer;transition:filter .2s ease,box-shadow .2s}
 .dr:hover{filter:brightness(1.25)}
 .dr.on{filter:brightness(1.35);box-shadow:0 0 0 2px #b9ab8f}
-.tray{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(940px,100vw);z-index:30;background:#17110c;border:1px solid #3a2a1d;border-bottom:0;border-radius:6px 6px 0 0;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));display:none;box-shadow:0 -10px 28px rgba(0,0,0,.45),inset 0 8px 18px #000a}
-body.trayon{padding-bottom:190px}
-.tray-x{all:unset;cursor:pointer;font:22px/1 Georgia,serif;color:#cfc6b8;padding:0 4px}.tray-x:focus-visible{outline:2px solid #e8e3da}
-.tray.show{display:block}
-.tray-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
-.tray-h b{font:400 18px "Fell SC",Georgia,serif;letter-spacing:.03em;color:#ece6da}
-.tray-h span{font-size:13.5px;color:#b9b0a2}
-.trow{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:4px;scrollbar-width:thin}
-.tit{position:relative;flex:0 0 96px;height:118px;border-radius:2px;background:#221a13;box-shadow:inset 0 0 0 1px #33261b;cursor:grab;touch-action:pan-x;padding:8px 8px 26px}
-.tit img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(3px 4px 3px rgba(0,0,0,.6));pointer-events:none}
-.tit small{position:absolute;left:6px;right:6px;bottom:4px;font-size:12px;line-height:1.3;color:#cfc6b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tit.used{opacity:.38}
-.tit.armed{box-shadow:inset 0 0 0 2px #e8e3da;opacity:1;background:#2c2219}
-.tit.ld::before{content:"";position:absolute;left:30%;right:30%;top:22%;bottom:42%;border:1px dashed #5a4836;border-radius:50%;animation:breathe 1.6s ease-in-out infinite}
-.tit.ld img,.tit.bad img{opacity:0}
-.tit.bad::before{content:"no picture";position:absolute;left:0;right:0;top:38%;text-align:center;font:italic 12px "Fell",Georgia,serif;color:#8a7d6c}
 /* placing: the chosen piece, the shelves that can take it, and a quiet label saying so */
 .picking .cell-hit.can{box-shadow:inset 0 0 0 1px rgba(236,230,218,.46);background:rgba(236,230,218,.06)}
 .picking .cell-hit.can:hover,.picking .cell-hit.can:focus-visible{background:rgba(236,230,218,.13);box-shadow:inset 0 0 0 2px rgba(236,230,218,.62);outline:0}
@@ -210,7 +195,7 @@ footer a{color:#cfc6b8}
  body.placing aside.has{transform:translateY(105%)}
  .lede{line-height:1.45}.lede2{line-height:1.42}
  .cabctl{display:none}#viewRow{display:contents}.room{margin-top:14px}
- .cab{max-width:none}#trayHint{display:none}.tray{width:100vw}.tit{flex-basis:84px;height:100px}
+ .cab{max-width:none}
 }
 @media(prefers-reduced-motion:reduce){.door{transition:none}.it .ob,.it .top,.it .bot,.it .wl,.it .wr{animation:none!important}}
 
@@ -304,9 +289,9 @@ html[data-wall="sage"] .btn:hover{background:rgba(255,255,248,.8)}
     <div class="loupe" id="loupe" hidden><img class="lframe" id="lframe" src="img/ui/loupe.png" alt="" draggable="false"></div>
     <div class="cabctl"><button type="button" id="bZoom" aria-pressed="false">Look closer</button><button type="button" id="bDoors">Close the glass doors</button></div>
     <div class="placenote" id="placenote" role="status" hidden><span><b id="pnT"></b> · <span id="pnH">choose a lit shelf</span></span><button type="button" id="pnX">Cancel</button></div>
-    <div class="tray" id="tray" aria-live="polite">
-      <div class="tray-h"><b id="trayT"></b><span id="trayHint">Drag onto a shelf, or tap an object and then a shelf</span><button class="tray-x" id="trayX" type="button" aria-label="Close the drawer">×</button></div>
-      <div class="trow" id="trow"></div>
+    <div class="tray" id="tray">
+      <canvas aria-hidden="true"></canvas><div class="trow" id="trow"></div>
+      <div class="tface"><b id="trayT" aria-live="polite"></b><button class="tray-x" id="trayX" type="button" aria-label="Shut the drawer">Shut</button></div>
     </div>
   </div>
 <div class="side">
@@ -603,18 +588,15 @@ const roman2=n=>{let s='';for(const [v,r] of [[10,'X'],[9,'IX'],[5,'V'],[4,'IV']
 let DGROUP=[],openDrawer=-1,armed=null;
 const tray=$('#tray'),trow=$('#trow');
 function showDrawer(i){openDrawer=i;document.querySelectorAll('.dr').forEach(d=>d.classList.toggle('on',+d.dataset.d===i));
- if(i<0){tray.classList.remove('show');document.body.classList.remove('trayon');return;}
- const g=DGROUP[i];if(!g){tray.classList.remove('show');document.body.classList.remove('trayon');toast('This drawer is empty');return;}
- $('#trayT').textContent=`Drawer ${roman2(i+1)} · ${g.cat}`;const used=placedSet();
- trow.innerHTML=g.ids.map(id=>{const o=BY[id];return `<div class="tit ld${used.has(id)?' used':''}${armed===id?' armed':''}" data-id="${esc(id)}" role="button" tabindex="0" aria-label="${esc(o.title)}${used.has(id)?', on a shelf':''}"><img src="${esc(o.img)}" alt=""><small>${esc(o.ko||o.title)}</small></div>`;}).join('');
- trow.querySelectorAll('.tit').forEach(t=>watchImg(t.querySelector('img'),t));
- tray.classList.add('show');document.body.classList.add('trayon');
- // keep the shelves in view above the docked drawer: bring the cabinet's glass part up if it sits too low
- if(!zoomed&&!document.documentElement.classList.contains('roommode'))requestAnimationFrame(()=>{const r=cab.getBoundingClientRect(),shelvesTop=r.top+r.height*.12,room=innerHeight-tray.offsetHeight;if(shelvesTop<0||r.top+r.height*.645>room)scrollBy({top:Math.min(shelvesTop-8,r.top+r.height*.645-room+6),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});}
+ const g=DGROUP[i];if(i<0||!g){DrawerSheet.hide();tray.classList.remove('show');document.body.classList.remove('trayon');if(i>=0)toast('This drawer is empty');return;}
+ // js/drawer.js draws the drawer and lays the things in it; it is shown once they are in place
+ DrawerSheet.show({tray,cab,i,name:`${roman2(i+1)} · ${g.cat}`,list:g.ids.map(id=>BY[id]),used:placedSet(),armed:()=>armed}).then(ok=>{if(!ok||openDrawer!==i)return;const was=tray.classList.contains('show');
+  tray.classList.add('show');document.body.classList.add('trayon');
+  // keep the shelves in view above the docked drawer: bring the cabinet's glass part up if it sits too low
+  if(!was&&!zoomed&&!document.documentElement.classList.contains('roommode'))requestAnimationFrame(()=>{const r=cab.getBoundingClientRect(),shelvesTop=r.top+r.height*.12,room=innerHeight-tray.offsetHeight;if(shelvesTop<0||r.top+r.height*.645>room)scrollBy({top:Math.min(shelvesTop-8,r.top+r.height*.645-room+6),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});});}
 document.getElementById('trayX').onclick=()=>showDrawer(-1);
-// the docked drawer sits under the cabinet column, not across the side panel
-const dockTray=()=>{if(innerWidth<=900){tray.style.left='';tray.style.width='';return;}const r=cab.getBoundingClientRect();tray.style.left=(r.left+r.width/2)+'px';tray.style.width=Math.max(420,r.width)+'px';};
-addEventListener('resize',dockTray);new MutationObserver(()=>{if(tray.classList.contains('show'))dockTray();}).observe(tray,{attributes:true,attributeFilter:['class']});
+// the drawer is laid out for the size of the window: a new size lays it out again
+let reTray=0;addEventListener('resize',()=>{clearTimeout(reTray);reTray=setTimeout(()=>{if(openDrawer>=0&&tray.classList.contains('show'))showDrawer(openDrawer);},160);});
 drawersEl.addEventListener('click',e=>{const d=e.target.closest('.dr');if(!d)return;const i=+d.dataset.d;showDrawer(openDrawer===i?-1:i);});
 drawersEl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const d=e.target.closest('.dr');if(d){e.preventDefault();d.click();}}});
 
@@ -649,7 +631,7 @@ const cellAt=(x,y)=>{for(const el of cellsEl.children){const r=el.getBoundingCli
 let drag=null;
 function startDrag(e,id,fromEl){drag={id,x:e.clientX,y:e.clientY,moved:false,fromEl,pid:e.pointerId,ghost:null,over:null};}
 document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- if(!drag.moved&&Math.hypot(dx,dy)>7){if(e.pointerType==='touch'&&drag.fromEl.classList.contains('tit')&&Math.abs(dx)>Math.abs(dy)){drag=null;return;}drag.moved=true;const o=BY[drag.id];const g=document.createElement('div');g.className='ghost';const r=drag.fromEl.getBoundingClientRect();g.style.width=Math.max(60,r.width)+'px';g.style.height=Math.max(60,r.height)+'px';g.innerHTML=`<img src="${esc(o.img)}" alt="">`;document.body.append(g);drag.ghost=g;cab.classList.add('picking');drag.fromEl.style.opacity=.3;}
+ if(!drag.moved&&Math.hypot(dx,dy)>7){drag.moved=true;const o=BY[drag.id];const g=document.createElement('div');g.className='ghost';const r=drag.fromEl.getBoundingClientRect();const fd=drag.fromEl.dataset;g.style.width=Math.max(60,+fd.w||r.width)+'px';g.style.height=Math.max(60,+fd.h||r.height)+'px';g.innerHTML=`<img src="${esc(o.img)}" alt="">`;document.body.append(g);drag.ghost=g;cab.classList.add('picking');drag.fromEl.style.opacity=.3;}
  if(drag.moved){drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';const c=cellAt(e.clientX,e.clientY);if(drag.over!==c){drag.over&&drag.over.classList.remove('over');c&&c.classList.add('over');drag.over=c;}}});
 document.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;if(!armed)cab.classList.remove('picking');
  if(d.ghost){d.ghost.remove();d.fromEl.style.opacity='';d.over&&d.over.classList.remove('over');
@@ -663,7 +645,6 @@ document.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.pid)retur
  select(d.id,true);});
 document.addEventListener('pointercancel',()=>{if(drag){drag.ghost&&drag.ghost.remove();drag.fromEl.style.opacity='';drag.over&&drag.over.classList.remove('over');if(!armed)cab.classList.remove('picking');drag=null;}});
 itemsEl.addEventListener('pointerdown',e=>{const it=e.target.closest('.it');if(!it||!cab.classList.contains('open'))return;if(e.pointerType!=='touch'||!zoomed)e.preventDefault();startDrag(e,it.dataset.id,it);});
-// touch: a sideways swipe scrolls the drawer (the browser takes it and cancels the drag); lifting a piece upward drags it
 trow.addEventListener('pointerdown',e=>{const t=e.target.closest('.tit');if(!t)return;if(e.pointerType!=='touch')e.preventDefault();startDrag(e,t.dataset.id,t);});
 trow.addEventListener('keydown',e=>{const t=e.target.closest('.tit');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(armed===t.dataset.id)disarm();else arm(t.dataset.id);}});
 // ---------- placing: one piece taken up, shelves lit, a label saying so, until it is set down or cancelled ----------
@@ -937,6 +918,8 @@ saveBtn.onclick=async()=>{if(!lastBlob)return;let dl=null;try{dl=window.claude&&
 }
 
 </script>
+<script src="js/drawer-baked.js"></script>
+<script src="js/drawer.js"></script>
 <script src="js/candles.js"></script>
 <script src="js/curtain.js"></script>
 <script src="js/room.js"></script>
