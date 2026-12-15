@@ -5,6 +5,7 @@
   'use strict';
   var GW = 98, GH = 175, PW = 782, PH = 1400;            // the grid, and the units of the picture
   var AX = 397, AZ = -70, Y0 = 930, Y1 = 1290;            // the axis it turns on; the turn is whole above Y0 and gone at Y1
+  var REACH = 250, HEAD = 0.63;                           // it minds the hand only this near its head (px of the 1440 x 900 room); the head's middle, down the picture
   var PAD = 40;                                          // room at the sides for what swings out
   function load(u) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = u; }); }
   // host: an element the size of the picture on the wall (w x h css px); res: canvas px per css px
@@ -66,7 +67,8 @@
       S.canvas.addEventListener('webglcontextlost', function () { S.canvas.remove(); img.style.opacity = ''; });
       addEventListener('pointermove', function (e) {
         if (e.pointerType === 'touch' || !document.body.classList.contains('in-room')) return;
-        var r = host.getBoundingClientRect(); S.look((e.clientX - r.left - r.width / 2) / r.width);
+        var r = host.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height * HEAD;
+        if (Math.hypot(dx, dy) > REACH * r.width / host.offsetWidth) S.rest(); else S.look(dx / r.width);
       }, { passive: true });
       document.documentElement.addEventListener('mouseleave', S.rest);
       window.__stag = S;
