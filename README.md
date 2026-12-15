@@ -24,6 +24,8 @@ Photographs were cut out and lightly retouched for display; the museum photograp
 
 The gramophone in the room plays J. S. Bach, Aria from the Goldberg Variations, BWV 988, on a digital harpsichord (Yamaha Clavinova CLP-470) tuned to Werckmeister III, by Membeth ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bach.Aria.Goldberg-Variationen.WerckmeisterIII.Harpsichord.Raumklang.ogg), 2012, CC0; `audio/`). The horn's tone, the surface noise and the turntable's speed are added in the browser; the file is the MP3 copy made by Wikimedia Commons, unaltered. The gramophone and its console table are drawn in code, the table after a gilt limewood console of 1750 in the Rijksmuseum (BK-16855-A).
 
+While it plays, the room has small sounds of its own. The curtain rings are cut from "Open Close Curtain" by shelbyshark ([Freesound](https://freesound.org/people/shelbyshark/sounds/521218/), CC0; `audio/`), made mono and played a little lower; the drawers and the glass doors are made in the browser.
+
 ## Type
 
 IM Fell English and IM Fell French Canon (Igino Marini), UnifrakturMaguntia, Monsieur La Doulaise and Pinyon Script, all under the SIL Open Font License (licence texts in `fonts/`).
