@@ -100,7 +100,7 @@
     ['pd_312ea94f', 2.5, 'pw', 17, .75, 460, 117.8, 'Peacock · Jacques de Fornazeris, 1594', 'Rijksmuseum'],
     ['pd_bd71a947', 4, 'pw', 34, 1.356, 97.42, 700.18, 'Ferrante Imperato’s museum · 1599', 'Wellcome Collection'],
     ['pd_75d896b1', 2.5, 'pw', 17, .753, 460, 55, 'Barn owl · Jacques de Fornazeris, 1594', 'Rijksmuseum'],
-    ['met_461607', 0, '', 54.5, .738, 1192, 534.92, 'Mirror frame · c. 1480', 'The Met'],
+    ['met_461607', 0, '', 54.5, .738, 1436, 523, 'Mirror frame · c. 1480', 'The Met'],
     ['pd_71cd4c17', 4, 'pw', 38, 1.117, -95, 183, 'Ole Worm’s museum · 1655', 'Smithsonian Libraries and Archives'],
     ['met_684911', 0, '', 49, .993, -58, 55, 'Shield · 17th century', 'The Met'],
     ['cma_329319', 4, 'gi', 32, .683, -92, 292, 'Study of a Tulip · c. 1645', 'Cleveland Museum of Art'],
@@ -110,9 +110,9 @@
     ['pd_a64decca', 6, 'eb', 82.6, .655, 1027, 58.04, 'Vanitas Still Life · Jacques de Gheyn II, 1603', 'The Met'],
     ['pd_e56c17d3', 4, 'pw', 40, .719, 1200.31, 180.2, 'Fishes of the Moluccas · Louis Renard, 1754', 'Ernst Mayr Library, Harvard'],
     ['pd_fb7d1a74', 4, 'pw', 40, .72, 1200.21, 55, 'Fishes and a crab · Louis Renard, 1754', 'Ernst Mayr Library, Harvard'],
-    ['met_189747', 0, '', 29.2, 1.257, 1356, 760.24, 'Two-light wall bracket · c. 1810', 'The Met', CANDLES],
+    ['met_189747', 0, '', 29.2, 1.257, 244, 432, 'Two-light wall bracket · c. 1810', 'The Met', CANDLES],
     ['met_25415', 0, '', 56.5, .989, 1027, 393, 'Shield · c. 1560', 'The Met'],
-    ['met_27218', 0, '', 48.3, .968, 1171.11, 409, 'Shield · first half 17th century', 'The Met'],
+    ['met_27218', 0, '', 48.3, .968, 1436, 395, 'Shield · first half 17th century', 'The Met'],
     ['pd_682f05f1', 2.5, 'pw', 40, 1.458, 1027, 704, 'A mermaid · Louis Renard, 1754', 'Ernst Mayr Library, Harvard'],
     ['pd_aa48095e', 3, 'pw', 33, .752, 1200.31, 305.4, 'Great Barrier Reef fishes · William Saville-Kent, 1893', 'Collection not identified'],
     ['pd_888f3c82', 2.5, 'gi', 14.2, .804, 965, 132.92, 'Stag beetle · Albrecht Dürer, 1505', 'J. Paul Getty Museum'],
@@ -126,13 +126,14 @@
     // Additional pieces on the outer wall; narrow views reveal less behind the curtains.
     ['met_436976', 4, 'eb', 68.3, .77, -58, 612, 'Still Life with Poppy, Insects, and Reptiles · Otto Marseus van Schrieck, c. 1670', 'The Met'],
     ['rijks_bk-16896-a', 0, '', 81.6, .624, -105, 400, 'Gilt-bronze wall light · c. 1750–60', 'Rijksmuseum'],
-    ['rijks_bk-1980-26-a', 0, '', 75, .531, 1436, 398, 'Gilt-limewood wall light · c. 1755–70', 'Rijksmuseum'],
-    ['rijks_bk-15782-b', 0, '', 60.4, .633, 1436, 610, 'Silver wall sconce · Hendrik Swierinck, 1745', 'Rijksmuseum'],
+    ['rijks_bk-1980-26-a', 0, '', 75, .531, 1184, 462, 'Gilt-limewood wall light · c. 1755–70', 'Rijksmuseum'],
+    ['rijks_bk-15782-b', 0, '', 60.4, .633, 1436, 664, 'Silver wall sconce · Hendrik Swierinck, 1745', 'Rijksmuseum'],
+    // The two gilt wall lights, either side of the cabinet where the tied curtains leave the wall bare, can be lit (js/candlelight.js).
     // Small objects, one to a gap between the larger pieces (never in a group), at the same 2.4 px/cm. The strip between the
     // woodpecker and the gramophone's console (js/gramophone.js) takes the small ones that stood where the console now stands.
     ['met_190455', 0, '', 12.7, 0.393, 244, 580, 'Key with a crowned cipher · c. 1808–13', 'The Met'],
     ['met_186982', 0, '', 14, 3.432, 1042, 666, 'Key · c. 1600–1620', 'The Met'],
-    ['cma_94392', 0, '', 7, 2.2, 1192, 675.72, 'Winged pectoral scarab · Egypt, 664–525 BCE', 'Cleveland Museum of Art'],
+    ['cma_94392', 0, '', 7, 2.2, 1224, 668, 'Winged pectoral scarab · Egypt, 664–525 BCE', 'Cleveland Museum of Art'],
     ['met_226426', 0, '', 15.9, 0.695, 207, 574, 'Charles I · Wenceslaus Hollar, 1650–70', 'The Met'],
     ['met_193696', 0, '', 13.7, 0.602, 1158, 322, 'Portrait of a lady · 1560–80', 'The Met'],
     ['cma_140480', 0, '', 5.6, 0.424, 227, 708, 'Spoon with Saint Paul as an athlete · 350–400', 'Cleveland Museum of Art'],
@@ -729,7 +730,7 @@
   // ---------- start ----------
   addEventListener('resize', layout);
   layout();
-  var entered = load(KEY) === '1' && !qs.has('intro');
+  var entered = false;   // the curtains are drawn on every entry, as on phones
   setRoom(false);
   curtain.setOpen(entered ? 1 : 0);
   // the page measured its cabinet before it was moved into the room: let it measure again
