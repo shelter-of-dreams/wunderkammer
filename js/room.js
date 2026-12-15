@@ -65,15 +65,15 @@
       '<rect x="46" y="116" width="94" height="17" fill="#ece4cf" stroke="#3b2f22" stroke-width=".6"/><text x="93" y="128" text-anchor="middle" font-family="Fell SC" font-size="8.6" letter-spacing=".8" fill="#2b2118">Papers &amp; Colours</text>' +
     '</svg></span><span class="tag">Dress the room</span></button>' +
     // V. the key on a brass hook: put everything back
-    '<div class="obj rtool" id="oKey" data-act="restore" role="button" tabindex="0" aria-label="Restore the cabinet" aria-expanded="false" aria-controls="keyTag"><span class="art" style="width:46px;height:102px"><svg class="hang" style="left:14px;top:-8px" width="20" height="30"><path d="M4 2 h12 v4 h-12z" fill="#5e4a2a"/><path d="M10 6 v10 c0 6 -6 6 -6 1" stroke="#7a6436" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>' +
-    '<img src="img/ui/ui_rijks_bk-kog-2264.webp" alt="" draggable="false"></span><span class="tag" id="keyTag"><a class="act" href="#" tabindex="-1">Restore</a><em>Put everything back as it was</em></span></div>' +
+    '<button class="obj tool3" id="oKey" data-act="restore" aria-label="Restore the cabinet"><span class="art" style="width:46px;height:102px"><svg class="hang" style="left:14px;top:-8px" width="20" height="30"><path d="M4 2 h12 v4 h-12z" fill="#5e4a2a"/><path d="M10 6 v10 c0 6 -6 6 -6 1" stroke="#7a6436" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>' +
+    '<img src="img/ui/ui_rijks_bk-kog-2264.webp" alt="" draggable="false"></span><span class="tag">Restore<em>Put everything back as it was</em></span></button>' +
     // VI. the brush on a cord: sweep the shelves into the drawers
-    '<div class="obj rtool" id="oBrush" data-act="empty" role="button" tabindex="0" aria-label="Empty the shelves" aria-expanded="false" aria-controls="brushTag"><span class="art" style="width:84px;height:140px"><i class="nail" style="left:39px;top:-4px"></i>' +
+    '<button class="obj tool3" id="oBrush" data-act="empty" aria-label="Empty the shelves"><span class="art" style="width:84px;height:140px"><i class="nail" style="left:39px;top:-4px"></i>' +
     '<svg class="hang" style="left:30px;top:-1px" width="30" height="30"><path d="M12.5 1 C9 6 9 12 12 16 M12.5 1 C16 6 16 12 13 16" stroke="#5a4a2e" stroke-width="1.2" fill="none"/></svg>' +
-    '<img src="img/ui/ui_rijks_bk-14913-ix-b.webp" alt="" draggable="false"></span><span class="tag" id="brushTag"><a class="act" href="#" tabindex="-1">Empty</a><em>Sweep every shelf back into the drawers</em></span></div>' +
+    '<img src="img/ui/ui_rijks_bk-14913-ix-b.webp" alt="" draggable="false"></span><span class="tag">Empty<em>Sweep every shelf back into the drawers</em></span></button>' +
     // VII. the empty mirror frame, as on the phone: it frames your cabinet as a picture (hung at the wall's own 2.4 px/cm)
-    '<div class="obj rtool" id="oMirror" data-act="share" role="button" tabindex="0" aria-label="Share your cabinet" aria-expanded="false" aria-controls="mirrorTag"><span class="art" style="width:96.5px;height:130.8px">' +
-    '<img src="img/hang/met_461607.webp" alt="" draggable="false" style="width:96.5px;height:130.8px"></span><span class="tag" id="mirrorTag"><a class="act" href="#" tabindex="-1">Share</a><em>Save your cabinet as a picture</em><small>Mirror frame · c. 1480, The Met</small></span></div>' +
+    '<button class="obj tool3" id="oMirror" data-act="share" aria-label="Share your cabinet"><span class="art" style="width:96.5px;height:130.8px">' +
+    '<img src="img/hang/met_461607.webp" alt="" draggable="false" style="width:96.5px;height:130.8px"></span><span class="tag">Share<em>Save your cabinet as a picture</em><small>Mirror frame · c. 1480, The Met</small></span></button>' +
     // VIII. the bell-pull beside the curtain: draw them again
     '<button class="obj" id="oBell" data-act="replay" aria-label="Draw the curtains again"><span class="art"><i class="bellrope"></i><canvas class="bellpull" width="400" height="2270" aria-hidden="true"></canvas>' +
     '</span><span class="tag">Draw the curtains again</span></button>';
@@ -334,7 +334,7 @@
     '<svg class="fleuron" viewBox="0 0 120 12" aria-hidden="true"><path d="M2 6 H48 M72 6 H118" stroke="#efe5cc" stroke-width=".8"/><path d="M60 1 C56 4 56 8 60 11 C64 8 64 4 60 1 Z M50 6 C53 3 56 4 57 6 C56 8 53 9 50 6 Z M70 6 C67 3 64 4 63 6 C64 8 67 9 70 6 Z" fill="#efe5cc"/></svg>' +
     '<button class="enter" id="enter" type="button">Enter the room</button></div>');
   var footL = el('div', { class: 'rfoot', id: 'footL', hidden: '' }, '<button type="button" id="zIn">Closer</button><button type="button" id="zOut">Farther</button><button type="button" id="zAll">Whole view</button><span class="zl" id="zLvl" aria-live="polite">1×</span>');
-  var footR = el('div', { class: 'rfoot', id: 'footR', hidden: '' }, '<button type="button" id="savePic">Save as a picture</button><button type="button" id="again">Draw the curtains again</button>');
+  var footR = el('div', { class: 'rfoot', id: 'footR', hidden: '' }, '<button type="button" id="again">Draw the curtains again</button>');
   footR.insertBefore($('bDoors'), footR.firstChild);
   var scrim = el('div', { id: 'rscrim', hidden: '' });
   var panel = el('section', { class: 'rpanel', id: 'rpanel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pTitle', hidden: '' },
@@ -348,7 +348,7 @@
         '<li><b>iii.</b><span>Drag a displayed object off the shelves to put it away again. Tapping the glass opens the doors; the words at the foot of the room close them.</span></li>' +
         '<li><b>iv.</b><span>Turn the wheel to come closer, and back again. When close, drag the bare wall to look about; <i>Whole view</i> returns you to the doorway.</span></li>' +
         '<li><b>v.</b><span>Take the reading glass from its nail to see small pieces larger. Everything works through it; Escape, or the empty nail, puts it back.</span></li>' +
-        '<li><b>vi.</b><span>The key puts every object back as it was; the brush sweeps the shelves into the drawers; the gilt mirror frame, or <i>Save as a picture</i> at the foot of the room, keeps your cabinet as an image. The pattern board dresses the room, and the bell-pull draws the curtains again.</span></li>' +
+        '<li><b>vi.</b><span>The key puts every object back as it was; the brush sweeps the shelves into the drawers; the gilt mirror frame keeps your cabinet as an image. The pattern board dresses the room, and the bell-pull draws the curtains again.</span></li>' +
         '</ol>' +
         '<p class="kick" style="margin:16px 0 8px;text-align:center">By the keyboard</p>' +
         '<div class="keys">' +
@@ -497,7 +497,6 @@
   }
   // close whatever is open in the room: page, card, drawer, placing, reading glass
   function leaveAll() {
-    closeTools(null);
     closePanel(true);
     if (document.querySelector('.placenote:not([hidden])')) { var px = $('pnX'); if (px) px.click(); }
     if (tray && tray.classList.contains('show')) { var tx_ = $('trayX'); if (tx_) tx_.click(); }
@@ -519,7 +518,10 @@
   var FLOAT = '.rfoot, .enter, .rpanel, #rscrim, #card, #tray, #placenote, .wpm, .toast';
   function isBare(t) { return t === room || t === world || (t.closest && t.closest('.rwall, .rskirt, .rfloor, #rtitle, .piece')); }
   function setCloth(on) { if (on !== overCloth) { overCloth = on; body.classList.toggle('over-cloth', on); } }
+  // focus marks are for the Tab key only: closing something with Escape hands focus back, and must not draw a box on the wall
+  addEventListener('keydown', function (e) { if (e.key === 'Tab') html.classList.add('kbd'); }, true);
   addEventListener('pointerdown', function (e) {
+    html.classList.remove('kbd'); suppressClick = false;   // a click a pan should have eaten may never have come
     if (e.button !== 0 || e.pointerType === 'touch') return;
     last = [e.clientX, e.clientY];
     if (!panel.hidden) return;
@@ -563,43 +565,14 @@
   addEventListener('pointercancel', cancel);
   addEventListener('blur', cancel);
   document.addEventListener('mouseleave', function () { setCloth(false); });
-  // Only the link in an open tool label may reset or empty the cabinet.
-  function closeTools(except, returnFocus) {
-    world.querySelectorAll('.rtool').forEach(function (p) {
-      if (p === except) return;
-      var focused = p.contains(document.activeElement);
-      p.classList.remove('on'); p.setAttribute('aria-expanded', 'false');
-      p.querySelector('a.act').tabIndex = -1;
-      if (returnFocus && focused) p.focus({ preventScroll: true });
-    });
-  }
-  function toggleTool(p, focusLink) {
-    var open = !p.classList.contains('on');
-    closeTools(null);
-    if (!open) return;
-    p.classList.add('on'); p.setAttribute('aria-expanded', 'true');
-    var a = p.querySelector('a.act'); a.tabIndex = 0;
-    if (focusLink) a.focus({ preventScroll: true });
-  }
+  // the key, the brush and the mirror act at one click
+  var TOOLS = { restore: 'bReset', empty: 'bClear', share: 'bCode' };
   room.addEventListener('click', function (e) {
     if (suppressClick) { suppressClick = false; e.stopPropagation(); e.preventDefault(); return; }
     var b = e.target.closest && e.target.closest('.obj'); if (!b) return;
-    if (b.classList.contains('rtool')) {
-      var a = e.target.closest('a.act');
-      if (a) {
-        e.preventDefault(); e.stopPropagation();
-        if (!b.classList.contains('on')) return;
-        closeTools(null, true);
-        $({ restore: 'bReset', empty: 'bClear', share: 'bCode' }[b.dataset.act]).click();
-      } else toggleTool(b, e.detail === 0);
-      return;
-    }
-    closeTools(null);
+    if (TOOLS[b.dataset.act]) { if (e.detail < 2) $(TOOLS[b.dataset.act]).click(); return; }   // a double click is one click
     act(b.dataset.act, b);
   }, true);
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest || !e.target.closest('.rtool')) closeTools(null);
-  });
   function act(a, b) {
     if (a === 'replay') return replay();
     if (a === 'loupe') return $('bZoom').click();
@@ -629,7 +602,6 @@
   $('zOut').addEventListener('click', function () { zoomTo(zT / 1.5, vw / 2, vh / 2); });
   $('zAll').addEventListener('click', function () { wholeView(); });
   $('again').addEventListener('click', replay);
-  $('savePic').addEventListener('click', function () { $('bCode').click(); });
 
   // ---------- keyboard (runs before the page's own Escape handling, so one key does one thing) ----------
   function busy() { return !!(document.querySelector('.placenote:not([hidden])') || (tray && tray.classList.contains('show')) || $('card').classList.contains('has')); }
@@ -640,13 +612,6 @@
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closePanel(); }
       else if (e.key === 'Tab') trap(e);
       return;
-    }
-    var tool = e.target.closest && e.target.closest('.rtool');
-    if (e.key === 'Escape' && world.querySelector('.rtool.on')) {
-      e.preventDefault(); e.stopImmediatePropagation(); closeTools(null, true); return;
-    }
-    if (tool && e.target === tool && (e.key === 'Enter' || e.key === ' ')) {
-      e.preventDefault(); e.stopImmediatePropagation(); toggleTool(tool, true); return;
     }
     var a = document.activeElement, free = !a || a === body || a === html || (a.classList && a.classList.contains('obj'));
     if (!inRoom) {
@@ -680,7 +645,6 @@
   var PAGES = { about: ['Plate I', 'Of this Cabinet'], how: ['Plate II', 'How to Look'], room: ['Plate III', 'Dress the Room'] };
   $('roomLinks').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b.dataset.do === 'again') replay(); });
   function openPanel(a, btn, instant) {
-    closeTools(null);
     opener = btn;
     $('pKick').textContent = PAGES[a][0]; $('pTitle').textContent = PAGES[a][1];
     panel.querySelectorAll('.pg').forEach(function (p) { p.hidden = p.dataset.pg !== a; });
