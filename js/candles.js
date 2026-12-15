@@ -37,4 +37,24 @@
     });
     return s + '</svg>';
   };
+  // The frames and the gilding near a light at lx, ly (px of root, a wall) catch it, as far off as reach. Each is laid over itself once more,
+  // only its bright edges kept (.glint, css/room.css), as strong as it is near the candles. It lies in its piece, under the dark and the
+  // curtains. To be called when a light is first lit: the frames are painted by then (js/frames.js). Gives the glints, shown while they have .on
+  var METAL = /(met_189747|rijks_bk-1980-26-a|rijks_bk-16896-a|rijks_bk-15782-b|met_461607|met_190455|met_27218|met_25415)\./;
+  window.glintsFor = function (root, lx, ly, reach) {
+    var out = [];
+    root.querySelectorAll('.piece .frcv, .piece:not(.framed)>img, .obj img').forEach(function (e) {
+      var bg = e.tagName === 'IMG' ? (METAL.test(e.src) ? 'url("' + e.src + '")' : '') : e.style.backgroundImage; if (!bg) return;
+      var x = e.offsetLeft, y = e.offsetTop, w = e.offsetWidth, h = e.offsetHeight, dx = lx - x, dy = ly - y;
+      for (var p = e.offsetParent; p && p !== root; p = p.offsetParent) { dx -= p.offsetLeft; dy -= p.offsetTop; }
+      if (Math.hypot(Math.max(-dx, 0, dx - w), Math.max(-dy, 0, dy - h)) > reach) return;
+      var g = document.createElement('i'), m = 'radial-gradient(circle at ' + dx.toFixed(1) + 'px ' + dy.toFixed(1) + 'px,' +
+        [0, .15, .3, .45, .6, .8, 1].map(function (t) { return 'rgba(0,0,0,' + Math.pow(1 - t, 1.5).toFixed(3) + ') ' + (t * reach).toFixed(0) + 'px'; }).join(',') + ')';
+      g.className = 'glint'; g.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px';
+      g.style.backgroundImage = bg; g.style.webkitMaskImage = m; g.style.maskImage = m;
+      if (/bk-15782-b/.test(bg)) g.style.filter = 'contrast(1.6) brightness(.4)';   // silver is bright already: more of it would be a white patch
+      e.parentNode.insertBefore(g, e.nextSibling); out.push(g);
+    });
+    return out;
+  };
 })();

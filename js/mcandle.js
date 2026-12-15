@@ -7,7 +7,7 @@
   'use strict';
   var frame = document.querySelector('#mwall .mframe'); if (!frame || !window.flamesFor) return;
   var K = 343 / 590 * 2.4;                 // px per cm on the design phone (js/mwall.js)
-  var LEFT = .26, FOOT = .64, REACH = 230, CELL = 8;   // light left in the dark (0..1), and under the cabinet, where the tools and settings are read; how far a light carries (design px), page px per canvas pixel
+  var LEFT = .26, FOOT = .64, REACH = 150, CATCH = 180, CELL = 8;   // light left in the dark (0..1), and under the cabinet, where the tools and settings are read; how far a light carries, and how far off a frame or gilding still catches it (design px), page px per canvas pixel
   var body = document.body, root = document.documentElement;
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]reduced\b/.test(location.search);
 
@@ -34,7 +34,7 @@
   if (!lamps.length) return;
   function say(L) {
     L.piece.setAttribute('aria-pressed', L.lit);
-    L.piece.setAttribute('aria-label', (L.lit ? 'Snuff the candles: ' : 'Light the candles: ') + L.name);
+    L.piece.setAttribute('aria-label', T(L.lit ? 'Snuff the candles' : 'Light the candles') + ': ' + L.name);
   }
   function set(L, on) {
     L.lit = on; L.timers.forEach(clearTimeout); L.timers = [];
@@ -96,6 +96,10 @@
       paint(performance.now());
       if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); }
     } else running = false;   // the last light out keeps its pool while the day's light comes back
+    lamps.forEach(function (L) {
+      if (L.lit && !L.glints) L.glints = window.glintsFor(frame, L.piece.offsetLeft + L.x, L.piece.offsetTop + L.y, CATCH);
+      (L.glints || []).forEach(function (g) { g.offsetWidth; g.classList.toggle('on', L.lit); });
+    });
     body.classList.toggle('candlelit', now);
     label();
   }

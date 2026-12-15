@@ -3,19 +3,22 @@
    The dark is one layer multiplied over the whole room, curtains too. Each light is screened into it: full strength at its
    candles, falling away with distance as light does, and warmer as it goes. A light is drawn small (1000 px for SPAN room px)
    and enlarged, and follows the room's zoom. Cards, pages and the words at the foot stand above the dark; the wall labels are
-   shown again above it so that they can be read. */
+   shown again above it so that they can be read.
+   The frames and the gilding near a light catch it as well (glintsFor in js/candles.js). */
 (function () {
   'use strict';
   var world = document.getElementById('world'); if (!world) return;
   var KCM = 2.4, SPAN = 6000, body = document.body;
-  var LEFT = .09;   // the little light left in a dark room (0..1)
+  var LEFT = .11;   // the little light left in a dark room (0..1)
+  var CARRY = 235;  // how far a light carries (room px): the wall round it is bright, the far side of the room is not
+  var CATCH = 300;  // how far off a frame or gilding still catches it (room px)
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]reduced\b/.test(location.search);
-  function rgb(a, v) { return [a, Math.pow(a, 1.16) * (.85 + .1 * v), Math.pow(a, 1.32) * (.6 + .24 * v)]; }
+  function rgb(a, v) { return [a, Math.pow(a, 1.16) * (.85 + .085 * v), Math.pow(a, 1.32) * (.6 + .15 * v)]; }
   function css(c) { return 'rgb(' + c.map(function (x) { return Math.round(255 * Math.max(0, Math.min(1, x))); }).join(',') + ')'; }
 
   // ---------- the dark, and what one light adds to it ----------
   var base = rgb(LEFT, 0), stops = [0, 25, 60, 100, 150, 210, 280, 360, 460, 580, 720, 900, 1150, 1500, 2000, 3000].map(function (d) {
-    var v = d === 3000 ? 0 : Math.pow(1 / (1 + Math.pow(d / 330, 2)), .68);   // the inverse square, eased for the screen
+    var v = d === 3000 ? 0 : Math.pow(1 / (1 + Math.pow(d / CARRY, 2)), .9);   // the inverse square, eased for the screen
     return css(rgb(LEFT + (1 - LEFT) * v, v).map(function (t, i) { return 1 - (1 - t) / (1 - base[i]); })) + ' ' + (d / SPAN * 1000).toFixed(1) + 'px';
   });
   var dark = document.createElement('div'); dark.id = 'rdark'; dark.setAttribute('aria-hidden', 'true'); dark.style.backgroundColor = css(base); body.appendChild(dark);
@@ -44,7 +47,7 @@
     world.appendChild(b); lamps.push(L); say(L);
   }
   function say(L) {
-    var t = L.lit ? 'Snuff the candles' : 'Light the candles';
+    var t = T(L.lit ? 'Snuff the candles' : 'Light the candles');
     L.b.setAttribute('aria-pressed', L.lit); L.b.setAttribute('aria-label', t + ': ' + L.b.querySelector('.tag').childNodes[1].nodeValue); L.b.querySelector('b').textContent = t;
   }
   function set(L, on) {
@@ -58,6 +61,7 @@
   function light() {
     var was = body.classList.contains('candlelit'), now = anyLit();
     if (now) lamps.forEach(function (l) { l.glow.style.transition = was ? '' : 'none'; l.glow.style.opacity = l.lit ? 1 : 0; });   // the last light out keeps its pool while the room's light comes back
+    lamps.forEach(function (l) { if (l.lit && !l.glints) l.glints = window.glintsFor(world, l.x, l.y, CATCH); (l.glints || []).forEach(function (g) { g.offsetWidth; g.classList.toggle('on', l.lit); }); });
     body.classList.toggle('candlelit', now);
   }
   lamp('met_189747', function () { return [[7.8, -29.8], [62, -27.5]]; });   // its candles are drawn in room.js (CANDLES)
