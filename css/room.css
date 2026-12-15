@@ -114,6 +114,14 @@ html.kbd .obj:focus-visible .art{outline:1.5px dashed rgba(33,26,19,.7);outline-
 #world .piece,#world .obj,#world .rlight,#rgram .gplay{transition:z-index 0s .25s}
 #world .piece:hover,#world .obj:hover,#world .rlight:hover,#rgram .gplay:hover,
 html.kbd #world .obj:focus-visible,html.kbd #world .rlight:focus-visible,html.kbd #rgram .gplay:focus-visible{z-index:20;transition-delay:0s}
+/* the bell-pull hangs in front of the wall, so it stays before whatever is pointed at as it swings. Only labels pass in front of it:
+   the pieces beside it (.end) keep no layer of their own, their shadow being cast by the picture or frame instead, so their labels can.
+   (A sconce keeps its layer, for its candles stand behind it; the lit one's label is .rlight's.) */
+#world #oBell{z-index:21}
+#world .rlight:hover,html.kbd #world .rlight:focus-visible{z-index:22}
+#world .piece.end.fx,#world .piece.end:not(.framed):not(:has(.candles2)){filter:none;z-index:auto}
+#world .piece.end.fx>.frcv,#world .piece.end:not(.framed):not(:has(.candles2))>img{filter:drop-shadow(2px 5px 4px rgba(25,18,10,.32))}
+#world .piece.end .tag{z-index:22}
 
 /* ---------- curtain layers ---------- */
 #rcloth,#rrod{position:fixed;inset:0;pointer-events:none}
