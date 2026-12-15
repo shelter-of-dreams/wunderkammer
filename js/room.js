@@ -441,7 +441,21 @@
       if (t < 1) requestAnimationFrame(f); else if (done) done();
     })(t0);
   }
-  // an open drawer tray floats over the foot of the window: the room itself never moves for it
+  // an open drawer floats over the foot of the window and the room stays still for it, except in a closer view, where the
+  // lowest shelf may sit too near the foot: then js/drawer.js has the room raised by d pixels. Returns how far it can go up.
+  window.roomLift = function (d) {
+    var can = Math.max(0, ty - Math.min(vh - DH * s0 * z, (vh - DH * s0 * z) / 2));
+    if (z <= 1.001) return 0;
+    d = Math.min(d, can); if (d < 1) return can;
+    if (zAnim) { cancelAnimationFrame(zAnim); zAnim = 0; zT = z; }
+    var y0 = ty, t0 = performance.now(), z0 = z, dur = reduced ? 0 : 420;
+    (function f(now) {
+      if (z !== z0) return;
+      var t = dur ? clamp((now - t0) / dur, 0, 1) : 1; ty = y0 - d * (1 - Math.pow(1 - t, 3)); apply();
+      if (t < 1) requestAnimationFrame(f);
+    })(t0);
+    return can;
+  };
   var tray = $('tray');
 
   // ---------- the curtain and the way in ----------
