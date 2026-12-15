@@ -88,13 +88,13 @@
   function showTag(e) {
     if (!anyLit()) return;
     var n = e.target.closest && e.target.closest('#world .piece, #world .obj, #rgram .gplay, #rgram .gtable, .rlight'), t = n && n.querySelector('.tag');
-    if (!t || (n.classList.contains('rtool') && !n.classList.contains('on'))) { hideTag(); return; }
+    if (!t || (e.type === 'focusin' && !document.documentElement.classList.contains('kbd'))) { hideTag(); return; }
     if (n === host && e.type !== 'click') return;
-    host = n; lab.innerHTML = t.innerHTML; lab.querySelectorAll('a').forEach(function (a) { a.tabIndex = -1; a.removeAttribute('href'); });
+    host = n; lab.innerHTML = t.innerHTML;
     var r = t.getBoundingClientRect(), cs = getComputedStyle(t), k = r.width / t.offsetWidth;
     ['font', 'letterSpacing', 'padding', 'textAlign'].forEach(function (p) { lab.style[p] = cs[p]; });
     lab.style.width = t.offsetWidth + 'px'; lab.style.transform = 'translate(' + r.left + 'px,' + r.top + 'px) scale(' + k + ')';
-    lab.className = 'on' + (n.classList.contains('rtool') ? ' tool' : '');
+    lab.className = 'on' + (n.classList.contains('tool3') ? ' tool' : '');
   }
   document.addEventListener('pointerover', showTag);
   document.addEventListener('focusin', showTag);
