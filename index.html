@@ -317,7 +317,7 @@ html[data-wall="sage"] .btn:hover{background:rgba(255,255,248,.8)}
       <p>Its particulars appear here, with the museum that keeps it and whether it is on view today. Some lift their lids, spread their wings, or roll their eyes.</p>
       <p>Open a drawer below to see what is stored there. Drag an object onto a shelf, or tap it and then tap one of the lit shelves; Cancel or Escape stops. Drag a displayed object off the shelves to put it away again.</p>
       <p>The words under the cabinet close and open the glass doors; tapping the glass opens them too. ‘Look closer’ shows the shelves larger through a reading glass, for small pieces: move the view about, and everything works in it as usual.</p>
-      <p>Your arrangement is kept in this browser. To share it, press the seal and save it as a picture for your phone or desktop.</p>
+      <p>Your arrangement is kept in this browser. To share it, press the mirror frame and save it as a picture for your phone or desktop.</p>
     </div>
     
   </aside>
@@ -815,7 +815,7 @@ try{Object.assign(room,JSON.parse(localStorage.getItem(RKEY)||'{}'));}catch(e){}
 if(!['plain','stars','lily','bdamask','scroll'].includes(room.paper))room.paper='plain';
 const PSZ={stars:[1000,1000]};
 // real repeat sizes from the museum records (cm), drawn at the cabinet's scale (taken as 2 m wide)
-const PCM={bdamask:[41.6,25],scroll:[16.8,45],pomegranate:[14.9,14.9],lily:[25,46.5],relief:[10.6,3.8]},CAB_CM=200;
+const PCM={bdamask:[46.8,58.1],scroll:[45.3,47.6],pomegranate:[14.9,14.9],lily:[42.6,78.9],relief:[10.6,3.8]},CAB_CM=200;
 const patPx=(k,cabW)=>PCM[k]?[PCM[k][0]*cabW/CAB_CM,PCM[k][1]*cabW/CAB_CM]:PSZ[k]||null;
 const DROWS=2,DTILE_CM=.064;
 const layDado=()=>{const d=document.getElementById('dado'),c=document.getElementById('cab');if(!d||!c)return;if(room.paper!=='delft'){d.style.display='none';return;}const r=c.getBoundingClientRect(),t=r.width*DTILE_CM,floor=r.bottom+scrollY-r.width*.004;d.style.display='block';d.style.backgroundImage=DELFT;d.style.backgroundSize=`${t*2}px ${t}px`;d.style.height=`${t*DROWS}px`;d.style.top=`${floor-t*DROWS}px`;};
