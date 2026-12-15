@@ -47,7 +47,7 @@
     world.appendChild(b); lamps.push(L); say(L);
   }
   function say(L) {
-    var t = T(L.lit ? 'Snuff the candles' : 'Light the candles');
+    var t = L.lit ? 'Snuff the candles' : 'Light the candles';
     L.b.setAttribute('aria-pressed', L.lit); L.b.setAttribute('aria-label', t + ': ' + L.b.querySelector('.tag').childNodes[1].nodeValue); L.b.querySelector('b').textContent = t;
   }
   function set(L, on) {
