@@ -22,7 +22,7 @@ Photographs were cut out and lightly retouched for display; the museum photograp
 
 ## Music
 
-The gramophone in the room plays J. S. Bach, Aria from the Goldberg Variations, BWV 988, recorded by Kimiko Ishizaka for the Open Goldberg Variations (2012, CC0; `audio/`). The horn's tone, the surface noise and the turntable's speed are added in the browser; the file is unaltered. The gramophone and its console table are drawn in code, the table after a gilt limewood console of 1750 in the Rijksmuseum (BK-16855-A).
+The gramophone in the room plays J. S. Bach, Aria from the Goldberg Variations, BWV 988, on a digital harpsichord (Yamaha Clavinova CLP-470) tuned to Werckmeister III, by Membeth ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bach.Aria.Goldberg-Variationen.WerckmeisterIII.Harpsichord.Raumklang.ogg), 2012, CC0; `audio/`). The horn's tone, the surface noise and the turntable's speed are added in the browser; the file is the MP3 copy made by Wikimedia Commons, unaltered. The gramophone and its console table are drawn in code, the table after a gilt limewood console of 1750 in the Rijksmuseum (BK-16855-A).
 
 ## Type
 
