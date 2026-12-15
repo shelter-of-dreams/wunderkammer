@@ -68,6 +68,7 @@ html.roommode #bZoom{display:none}
 #oLoupe.lifted .art{opacity:0;transform:translateY(-14px)}
 #oRoom{left:1027px;top:295px;width:108px;height:88px}
 #oRoom .art svg{display:block;width:108px;height:88px}
+#oMirror{left:1046px;top:393px;width:96.5px;height:130.8px}
 #oKey{left:1042px;top:554px;width:46px;height:102px}
 #oKey .art img{position:absolute;width:92px;left:-23px;top:38.9px;transform:rotate(-85deg)}
 #oBrush{left:1098px;top:554px;width:84px;height:140px}

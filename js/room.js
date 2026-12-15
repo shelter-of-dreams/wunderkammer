@@ -71,6 +71,9 @@
     '<div class="obj rtool" id="oBrush" data-act="empty" role="button" tabindex="0" aria-label="Empty the shelves" aria-expanded="false" aria-controls="brushTag"><span class="art" style="width:84px;height:140px"><i class="nail" style="left:39px;top:-4px"></i>' +
     '<svg class="hang" style="left:30px;top:-1px" width="30" height="30"><path d="M12.5 1 C9 6 9 12 12 16 M12.5 1 C16 6 16 12 13 16" stroke="#5a4a2e" stroke-width="1.2" fill="none"/></svg>' +
     '<img src="img/ui/ui_rijks_bk-14913-ix-b.webp" alt="" draggable="false"></span><span class="tag" id="brushTag"><a class="act" href="#" tabindex="-1">Empty</a><em>Sweep every shelf back into the drawers</em></span></div>' +
+    // VII. the empty mirror frame, as on the phone: it frames your cabinet as a picture (hung at the wall's own 2.4 px/cm)
+    '<div class="obj rtool" id="oMirror" data-act="share" role="button" tabindex="0" aria-label="Share your cabinet" aria-expanded="false" aria-controls="mirrorTag"><span class="art" style="width:96.5px;height:130.8px">' +
+    '<img src="img/hang/met_461607.webp" alt="" draggable="false" style="width:96.5px;height:130.8px"></span><span class="tag" id="mirrorTag"><a class="act" href="#" tabindex="-1">Share</a><em>Save your cabinet as a picture</em><small>Mirror frame · c. 1480, The Met</small></span></div>' +
     // VIII. the bell-pull beside the curtain: draw them again
     '<button class="obj" id="oBell" data-act="replay" aria-label="Draw the curtains again"><span class="art"><i class="bellrope"></i><canvas class="bellpull" width="400" height="2270" aria-hidden="true"></canvas>' +
     '</span><span class="tag">Draw the curtains again</span></button>';
@@ -100,7 +103,6 @@
     ['pd_312ea94f', 2.5, 'pw', 17, .75, 460, 117.8, 'Peacock · Jacques de Fornazeris, 1594', 'Rijksmuseum'],
     ['pd_bd71a947', 4, 'pw', 34, 1.356, 97.42, 700.18, 'Ferrante Imperato’s museum · 1599', 'Wellcome Collection'],
     ['pd_75d896b1', 2.5, 'pw', 17, .753, 460, 55, 'Barn owl · Jacques de Fornazeris, 1594', 'Rijksmuseum'],
-    ['met_461607', 0, '', 54.5, .738, 1436, 523, 'Mirror frame · c. 1480', 'The Met'],
     ['pd_71cd4c17', 4, 'pw', 38, 1.117, -95, 183, 'Ole Worm’s museum · 1655', 'Smithsonian Libraries and Archives'],
     ['met_684911', 0, '', 49, .993, -58, 55, 'Shield · 17th century', 'The Met'],
     ['cma_329319', 4, 'gi', 32, .683, -92, 292, 'Study of a Tulip · c. 1645', 'Cleveland Museum of Art'],
@@ -111,7 +113,7 @@
     ['pd_e56c17d3', 4, 'pw', 40, .719, 1200.31, 180.2, 'Fishes of the Moluccas · Louis Renard, 1754', 'Ernst Mayr Library, Harvard'],
     ['pd_fb7d1a74', 4, 'pw', 40, .72, 1200.21, 55, 'Fishes and a crab · Louis Renard, 1754', 'Ernst Mayr Library, Harvard'],
     ['met_189747', 0, '', 29.2, 1.257, 244, 432, 'Two-light wall bracket · c. 1810', 'The Met', CANDLES],
-    ['met_25415', 0, '', 56.5, .989, 1027, 393, 'Shield · c. 1560', 'The Met'],
+    ['met_25415', 0, '', 56.5, .989, 1430, 521, 'Shield · c. 1560', 'The Met'],
     ['met_27218', 0, '', 48.3, .968, 1436, 395, 'Shield · first half 17th century', 'The Met'],
     ['pd_682f05f1', 2.5, 'pw', 40, 1.458, 1027, 704, 'A mermaid · Louis Renard, 1754', 'Ernst Mayr Library, Harvard'],
     ['pd_aa48095e', 3, 'pw', 33, .752, 1200.31, 305.4, 'Great Barrier Reef fishes · William Saville-Kent, 1893', 'Collection not identified'],
@@ -346,7 +348,7 @@
         '<li><b>iii.</b><span>Drag a displayed object off the shelves to put it away again. Tapping the glass opens the doors; the words at the foot of the room close them.</span></li>' +
         '<li><b>iv.</b><span>Turn the wheel to come closer, and back again. When close, drag the bare wall to look about; <i>Whole view</i> returns you to the doorway.</span></li>' +
         '<li><b>v.</b><span>Take the reading glass from its nail to see small pieces larger. Everything works through it; Escape, or the empty nail, puts it back.</span></li>' +
-        '<li><b>vi.</b><span>The key puts every object back as it was; the brush sweeps the shelves into the drawers; <i>Save as a picture</i>, at the foot of the room, keeps your cabinet as an image. The pattern board dresses the room, and the bell-pull draws the curtains again.</span></li>' +
+        '<li><b>vi.</b><span>The key puts every object back as it was; the brush sweeps the shelves into the drawers; the gilt mirror frame, or <i>Save as a picture</i> at the foot of the room, keeps your cabinet as an image. The pattern board dresses the room, and the bell-pull draws the curtains again.</span></li>' +
         '</ol>' +
         '<p class="kick" style="margin:16px 0 8px;text-align:center">By the keyboard</p>' +
         '<div class="keys">' +
@@ -588,7 +590,7 @@
         e.preventDefault(); e.stopPropagation();
         if (!b.classList.contains('on')) return;
         closeTools(null, true);
-        $(b.dataset.act === 'restore' ? 'bReset' : 'bClear').click();
+        $({ restore: 'bReset', empty: 'bClear', share: 'bCode' }[b.dataset.act]).click();
       } else toggleTool(b, e.detail === 0);
       return;
     }
@@ -601,7 +603,6 @@
   function act(a, b) {
     if (a === 'replay') return replay();
     if (a === 'loupe') return $('bZoom').click();
-    if (a === 'share') return $('bCode').click();
     if ($('card').classList.contains('has')) $('cX').click();
     openPanel(a, b);
   }
