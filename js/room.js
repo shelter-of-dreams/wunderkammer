@@ -75,7 +75,7 @@
     '<button class="obj tool3" id="oMirror" data-act="share" aria-label="Share your cabinet"><span class="art" style="width:96.5px;height:130.8px">' +
     '<img src="img/hang/met_461607.webp" alt="" draggable="false" style="width:96.5px;height:130.8px"></span><span class="tag">Share<em>Save your cabinet as a picture</em><small>Mirror frame · c. 1480, The Met</small></span></button>' +
     // VIII. the bell-pull beside the curtain: draw them again
-    '<button class="obj" id="oBell" data-act="replay" aria-label="Draw the curtains again"><span class="art"><i class="bellrope"></i><canvas class="bellpull" width="400" height="2270" aria-hidden="true"></canvas>' +
+    '<button class="obj" id="oBell" data-act="replay" aria-label="Draw the curtains again"><span class="art"><i class="bellrope"></i><canvas class="bellpull" width="680" height="2270" aria-hidden="true"></canvas>' +
     '</span><span class="tag">Draw the curtains again</span></button>';
 
   // ---------- the collection hung on the walls around the cabinet ----------
@@ -170,10 +170,10 @@
   function bellPull(PM) {
     var btn = $('oBell'), cv = btn && btn.querySelector('.bellpull'); if (!cv) return;
     var rope = btn.querySelector('.bellrope'); if (rope) rope.style.display = 'none';
-    var g = cv.getContext('2d'), RS = cv.width / 200;                 // canvas px per room px (the canvas is 200 room px wide, the rope 80 in)
-    var OX = 80, X0 = 20.5, LEN = 1002, N = 60, SEG = LEN / N, TK = 1.35;
+    var g = cv.getContext('2d'), RS = cv.width / 340;                 // canvas px per room px (the canvas is 340 room px wide, the bell's box 150 in)
+    var OX = 150, WL = -80, WR = 120, X0 = 20.5, LEN = 1002, N = 60, SEG = LEN / N, TK = 1.35;
     // part: the hand parts the rope as it passes (links within partR room px are sent away from it at up to partV px/s, matched,
-    // never added); grabR: how near a press must land to take the rope in hand; wall: the rope never leaves its canvas
+    // never added); grabR: how near a press must land to take the rope in hand; wall: the rope stays this far within WL..WR (room px); the canvas is wider, so the tassel is not cut when it swings past them
     var B = { g: 2354, air: 1.2, iters: 6, bend: 0.04, tassel: 24, brush: 0.35, brushR: 70, partR: 44, partV: 150, grabR: 12, reachX: 45, throwV: 700, wall: 4, tugV: 240, tugW: 13, tugZ: 0.38, still: 0.25 };
     var grab = 0, gx = 0, gy = 0, gMoved = 0, gStart = null, eatClick = false;   // grab: the link held in hand (0: none)
     var IM = new Float64Array(N + 1); IM.fill(1); IM[N] = 1 / B.tassel;     // inverse masses: rope links 1, the tassel 1/B.tassel
@@ -232,8 +232,8 @@
         var fx = x[i] - x[i - 1], fy = y[i] - y[i - 1], fl = Math.hypot(fx, fy) || 1;
         x[i] = x[i - 1] + fx / fl * SEG; y[i] = y[i - 1] + fy / fl * SEG;
       }
-      // the rope stays within its own canvas (a soft stop: it loses most of its speed against it)
-      var wl = -OX + B.wall, wr = cv.width / RS - OX - B.wall;
+      // the rope stays between WL and WR (a soft stop: it loses most of its speed against it)
+      var wl = WL + B.wall, wr = WR - B.wall;
       for (i = 1; i <= N; i++) if (x[i] < wl || x[i] > wr) { x[i] = x[i] < wl ? wl : wr; px[i] = x[i] + (px[i] - x[i]) * 0.3; }
       var mx = 0;
       for (i = 1; i <= N; i++) {
@@ -287,7 +287,7 @@
         gx = Math.max(X0 - B.reachX, Math.min(X0 + B.reachX, lx)); gy = ly; gMoved = Math.max(gMoved, Math.abs(e.clientX - gStart[0]) + Math.abs(e.clientY - gStart[1])); wake(); return;
       }
       var t = performance.now(), prev = lastE;
-      var near = ly > -B.partR && ly < LEN + 84 * TK && lx > -OX && lx < cv.width / RS - OX;
+      var near = ly > -B.partR && ly < LEN + 84 * TK && lx > WL && lx < WR;
       lastE = near ? [lx, t] : null;
       if (!near || !prev || t - prev[1] > 80) return;
       var hv = Math.max(-900, Math.min(900, (lx - prev[0]) / Math.max(0.008, (t - prev[1]) / 1000)));
