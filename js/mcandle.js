@@ -34,7 +34,7 @@
   if (!lamps.length) return;
   function say(L) {
     L.piece.setAttribute('aria-pressed', L.lit);
-    L.piece.setAttribute('aria-label', T(L.lit ? 'Snuff the candles' : 'Light the candles') + ': ' + L.name);
+    L.piece.setAttribute('aria-label', (L.lit ? 'Snuff the candles: ' : 'Light the candles: ') + L.name);
   }
   function set(L, on) {
     L.lit = on; L.timers.forEach(clearTimeout); L.timers = [];
