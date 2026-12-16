@@ -172,10 +172,8 @@ footer a{color:#cfc6b8}
 @keyframes roll{0%{transform:translateX(0) rotate(0)}45%{transform:translateX(28%) rotate(360deg)}100%{transform:translateX(0) rotate(720deg)}}
 @keyframes wob{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(1.5deg)}}
 @keyframes hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-12%)}60%{transform:translateY(0)}75%{transform:translateY(-4%)}}
-@keyframes lid{0%,100%{transform:translateY(0) rotate(0)}30%,70%{transform:translateY(-22%) rotate(-14deg)}}
-@keyframes jaw{0%,100%{transform:rotate(0)}30%,70%{transform:rotate(14deg)}}
-@keyframes wingL{0%,100%{transform:rotateY(0)}25%,75%{transform:rotateY(62deg)}50%{transform:rotateY(10deg)}}
-@keyframes wingR{0%,100%{transform:rotateY(0)}25%,75%{transform:rotateY(-62deg)}50%{transform:rotateY(-10deg)}}
+@keyframes wingL{0%,100%{transform:rotateY(0)}14%,46%,78%{transform:rotateY(58deg)}30%,62%{transform:rotateY(6deg)}}
+@keyframes wingR{0%,100%{transform:rotateY(0)}14%,46%,78%{transform:rotateY(-58deg)}30%,62%{transform:rotateY(-6deg)}}
 @keyframes swing{0%,100%{transform:rotate(0)}25%{transform:rotate(9deg)}50%{transform:rotate(-7deg)}75%{transform:rotate(4deg)}}
 @keyframes turn{0%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
 .a-roll .ob{animation:roll 1.6s cubic-bezier(.3,.1,.3,1)}
@@ -183,11 +181,11 @@ footer a{color:#cfc6b8}
 .a-hop .ob{animation:hop .8s ease}
 .a-swing .ob{animation:swing 1.6s ease;transform-origin:50% 0}
 .a-turn .ob{animation:turn 1.4s ease-in-out}
-.a-lid .top{animation:lid 1.8s ease;transform-origin:20% 100%}
-.a-jaw .bot{animation:jaw 1.6s ease;transform-origin:20% 0}
-.a-wings .wl{animation:wingL 1.4s ease;transform-origin:100% 50%}
-.a-wings .wr{animation:wingR 1.4s ease;transform-origin:0 50%}
-.ob.split img{position:absolute}
+.a-wings .wl{animation:wingL 1.8s ease-in-out}
+.a-wings .wr{animation:wingR 1.8s ease-in-out}
+.ob.split .bd{z-index:1}
+/* in a box or a lens the picture keeps its own proportions, so the body outline still falls on the body */
+.mount-pinbox .split img,.mount-lens .split img{height:auto;aspect-ratio:var(--ar);bottom:22%;margin:auto 0}.mount-lens .split img{bottom:26%}
 @media(max-width:900px){
  main{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
  main>.side{display:contents}.sidehead{grid-column:1;grid-row:2}.stagewrap{grid-row:3}main .room{grid-column:1;grid-row:4;margin-top:6px}.sidehead{text-align:center}.sidehead .lede{text-align:center}.sidehead .tools{justify-content:center}
@@ -198,7 +196,7 @@ footer a{color:#cfc6b8}
  .cabctl{display:none}#viewRow{display:contents}.room{margin-top:14px}
  .cab{max-width:none}
 }
-@media(prefers-reduced-motion:reduce){.door{transition:none}.it .ob,.it .top,.it .bot,.it .wl,.it .wr{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.door{transition:none}.it .ob,.it .wl,.it .wr{animation:none!important}}
 
 /* ---- wall treatments (17th-c. Dutch interiors) ---- */
 html[data-wall] body{background-attachment:fixed}
@@ -569,9 +567,19 @@ function renderItems(){
  // how far roof-top pieces rise above the drawing (svg units → % of cabinet width for margin-top)
  {let rise=0;for(const k of ['T1','T2'])for(const id of (layout[k]||[])){const o=BY[id];if(!o)continue;const d=sizeOf(o);rise=Math.max(rise,d.h*extraOf(d.m)-88+6);}TOPRISE=Math.max(0,rise);setTopRoom();}
 }
+// where each butterfly's wings join its body: [body axis x, left edge of the body, right edge], top to bottom, in % of the picture.
+// The feelers belong to the body. The wings turn about the axis; the body stays still in front of them.
+const WINGS={
+ si_nmnheducation_10005484:[49.5,[[45,-5],[45,58],[45,68],[45.5,86],[49,87],[49,105]],[[54.5,-5],[54.5,58],[53.5,66],[50,86],[49,87],[49,105]]],
+ si_nmnheducation_10866571:[50.5,[[27,-5],[31,13],[40,25],[46,36],[45.5,60],[46.5,72],[47,87],[50,88],[50,105]],[[76,-5],[69,13],[60.5,25],[55,38],[56,60],[55,72],[53,87],[50,88],[50,105]]],
+ si_nmnheducation_11038228:[50,[[39,-5],[42.8,12],[46.5,17.5],[46,40],[49,71],[52,72],[52,105]],[[63,-5],[62,6.3],[53.8,17.5],[54,40],[53.5,71],[52,72],[52,105]]],
+ si_nmnheducation_11038234:[48.5,[[37,-5],[39.5,16],[43,25],[46,33],[46.5,45],[46,60],[45.5,79],[49,80],[49,105]],[[63,-5],[58.7,19],[55,27],[51.2,33],[50.5,45],[49.8,60],[49.5,79],[49,80],[49,105]]],
+ si_nmnheducation_11038227:[50,[[31,-5],[34,7],[40,15],[46,29],[47,42],[48,50],[49,70],[50,71],[50,105]],[[61,-5],[58,15],[52.7,29],[53,42],[52,50],[51,70],[50,71],[50,105]]]
+};
 function objHtml(o){const src=esc(o.img);
- if(o.anim==='lid'||o.anim==='jaw'){const s=(o.split||.3)*100;return `<div class="ob split"><img class="top" src="${src}" alt="" style="clip-path:inset(0 0 ${100-s}% 0)"><img class="bot" src="${src}" alt="" style="clip-path:inset(${s}% 0 0 0)"></div>`;}
- if(o.anim==='wings')return `<div class="ob split" style="perspective:400px"><img class="wl" src="${src}" alt="" style="clip-path:inset(0 50% 0 0)"><img class="wr" src="${src}" alt="" style="clip-path:inset(0 0 0 50%)"></div>`;
+ const g=o.anim==='wings'&&WINGS[o.id];
+ if(g){const[ax,L,R]=g,pts=a=>a.map(([x,y])=>x+'% '+y+'%'),lap=(a,d)=>pts(a.map(([x,y])=>[x+d,y])),im=(c,p)=>`<img class="${c}" src="${src}" alt="" style="clip-path:polygon(${p.join(',')});transform-origin:${ax}% 50%">`;
+  return `<div class="ob split" style="--ar:${o.ar};perspective:400px;perspective-origin:${ax}% 50%">${im('bd',[...pts(L),...pts(R).reverse()])}${im('wl',['-5% -5%',...lap(L,.6),'-5% 105%'])}${im('wr',['105% -5%',...lap(R,-.6),'105% 105%'])}</div>`;}
  return `<img src="${src}" alt="">`;}
 
 // ---------- drawers ----------
@@ -726,7 +734,7 @@ function select(id,anim){const o=BY[id];if(!o)return;sel=id;itemsEl.querySelecto
  const rowBtn=w&&!CBY[w].top&&mates>1?`<button type="button" data-a="row">${T(itEl&&itEl.classList.contains('back')?'Bring to the front':'Send to the back')}</button>`:'';
  const MOUNTS=[['none','as is'],['stand','on a stand'],['dome','under glass'],['lens','in a lens'],['pinbox','pinned in a box']];
  // "Move it again" only ever replayed the object's little motion; name the motion instead, and give real moving its own button
- const PLAY={lid:'Lift the lid',jaw:'Open the jaw',wings:'Spread the wings',roll:'Roll it',swing:'Swing it',turn:'Turn it round',hop:'Make it hop',wob:'Rock it'};
+ const PLAY={wings:'Spread the wings',roll:'Roll it',swing:'Swing it',turn:'Turn it round',hop:'Make it hop',wob:'Rock it'};
  cBody.className='';cBody.innerHTML=`<h2>${esc(o.title)}</h2>${known(o.date)?`<p class="en">${esc(o.date)}</p>`:''}<figure class="pic"><div class="ph ld"><img src="orig/${esc(o.id)}.webp" alt="${esc(T('…, museum photograph').replace('…',o.title))}" decoding="async"><div class="st"><span class="ldt">${T('Fetching the museum photograph…')}</span><span class="bdt" hidden>${T('The photograph could not be loaded.')}<br>${T('The particulars below and the museum’s record still hold.').replace(T('the museum’s record'),s=>`<a href="${esc(o.object_page_url)}">${s}</a>`)}</span></div></div><figcaption>${T('Museum photograph')}</figcaption></figure>
  ${o.story?`<p class="story">${esc(o.story)}</p>`:''}${o.how?`<p class="how">${esc(o.how)}</p>`:''}<dl>${row(T(o.id.startsWith('si_')?'Collected':'Made in'),o.origin)}${row(T('Material'),o.medium)}${row(T('Size'),o.dimensions)}<dt>${T('Location')}</dt><dd>${esc(o.source_museum)}</dd><dt>${T('On view')}</dt><dd>${esc(viewTxt(o.on_view))}</dd><dt>${T('Record')}</dt><dd><a href="${esc(o.object_page_url)}">${T('The museum’s record')}</a></dd></dl>
  
