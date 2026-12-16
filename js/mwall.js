@@ -117,7 +117,11 @@
     '#mwall .piece{cursor:pointer;-webkit-tap-highlight-color:transparent}' +
     '#mwall .piece:focus-visible{outline:1.5px dashed var(--ink);outline-offset:3px}' +
     '#mwall .piece .tag{white-space:normal;width:max-content;max-width:250px;text-wrap:balance}' +
-    '#mwall .piece.on{z-index:6}#mwall .piece.on .tag{opacity:1;transform:translate(-50%,0)}' +
+    // the open label's piece comes before its neighbours and steps back only after the label has faded, as in the room
+    '#mwall .piece{z-index:0;transition:z-index 0s .25s}#mwall .piece.on,#mwall .piece:hover{z-index:6;transition-delay:0s}' +
+    '#mwall .piece.on .tag{opacity:1;transform:translate(-50%,0)}' +
+    // a finger leaves :hover behind on the piece last tapped: there only a tap opens a label, so that the next tap can close it
+    '@media (hover:none){#mwall .piece:not(.on){z-index:0;transition-delay:.25s}#mwall .piece:not(.on) .tag{opacity:0}}' +
     '#mwall .piece.end.on .tag,#mwall .piece.start.on .tag{transform:translate(0,0)}' +
     '#mwall .piece.up .tag{top:auto;bottom:calc(100% + 10px)}' +
     // a tool: the hung thing, its name below
