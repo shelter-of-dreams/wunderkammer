@@ -169,21 +169,19 @@ footer .copy{display:block;margin-top:8px}
 footer{max-width:1440px;margin:0 auto;padding:20px max(3vw,16px) 40px;border-top:1px solid var(--rule);color:var(--mute);font-size:12px;line-height:1.55}
 footer a{color:#cfc6b8}
 /* motions */
-@keyframes roll{0%{transform:translateX(0) rotate(0)}45%{transform:translateX(28%) rotate(360deg)}100%{transform:translateX(0) rotate(720deg)}}
-@keyframes wob{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(1.5deg)}}
-@keyframes hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-12%)}60%{transform:translateY(0)}75%{transform:translateY(-4%)}}
+@keyframes shiver{0%,100%{transform:rotate(0)}6%,30%,54%,78%{transform:rotate(1.3deg)}18%,42%,66%,90%{transform:rotate(-1.3deg)}}
 @keyframes wingL{0%,100%{transform:rotateY(0)}14%,46%,78%{transform:rotateY(58deg)}30%,62%{transform:rotateY(6deg)}}
 @keyframes wingR{0%,100%{transform:rotateY(0)}14%,46%,78%{transform:rotateY(-58deg)}30%,62%{transform:rotateY(-6deg)}}
 @keyframes swing{0%,100%{transform:rotate(0)}25%{transform:rotate(9deg)}50%{transform:rotate(-7deg)}75%{transform:rotate(4deg)}}
-@keyframes turn{0%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
-.a-roll .ob{animation:roll 1.6s cubic-bezier(.3,.1,.3,1)}
-.a-wob .ob{animation:wob .9s ease}
-.a-hop .ob{animation:hop .8s ease}
+@keyframes turn{0%,100%{transform:perspective(500px) rotateY(0)}28%{transform:perspective(500px) rotateY(-26deg)}68%{transform:perspective(500px) rotateY(22deg)}}
+.a-shiver .ob{animation:shiver .5s linear;transform-origin:50% 38%}
 .a-swing .ob{animation:swing 1.6s ease;transform-origin:50% 0}
-.a-turn .ob{animation:turn 1.4s ease-in-out}
+.a-turn .ob{animation:turn 2s ease-in-out}
 .a-wings .wl{animation:wingL 1.8s ease-in-out}
 .a-wings .wr{animation:wingR 1.8s ease-in-out}
 .ob.split .bd{z-index:1}
+/* a cover photographed beside its case: the floor shadow draws in with it */
+.it.a-cover::after{transition:right 1.1s .2s}.it.shut::after{right:54%}.refl .ob{position:absolute;inset:0}.refl .split img{position:absolute;left:0;top:0}
 /* in a box or a lens the picture keeps its own proportions, so the body outline still falls on the body */
 .mount-pinbox .split img,.mount-lens .split img{height:auto;aspect-ratio:var(--ar);bottom:22%;margin:auto 0}.mount-lens .split img{bottom:26%}
 @media(max-width:900px){
@@ -522,7 +520,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(layout));}catch(e){}
 const placedSet=()=>new Set(Object.values(layout).flat());
 
 function renderItems(){
- let h='';
+ let h='';for(const id in shut)if(!where(id))delete shut[id];
  for(const c of CELLS){const ids=(layout[c.id]||[]).filter(id=>BY[id]);if(!ids.length)continue;
   const [x0,x1,y0,y1]=c.r,cw=x1-x0-14,ch=y1-y0-12,n=ids.length;
   const totW=ids.reduce((s,id)=>s+sizeOf(BY[id]).w,0),two=!c.top&&n>=2&&(totW>cw*.95||ids.some(id=>ROWOVR[id]));
@@ -552,8 +550,8 @@ function renderItems(){
    let xs=gx?dims.map(d=>gx.get(d.id)):settle(dims,()=>base);
    // sizes never change here: every object keeps its real-size ratio (fitsAll already refused anything that cannot clear the arch)
    let out='';dims.forEach((d,i)=>{const {o,m,w}=d,hh=d.h,left=xs[i]/W*100,bottom=(H-base)/H*100;const pedH=m==='stand'?hh*.16:0;
-    if(c.mirror)out+=`<div class="refl" aria-hidden="true" style="left:${(left+w/W*100*.12)}%;bottom:${bottom+1.2}%;width:${w/W*100*.8}%;height:${hh/H*100*.8}%;z-index:${z-1}"><img src="${esc(o.img)}" alt=""></div>`;
-    out+=`<div class="it mount-${m} ${cls}" tabindex="0" role="button" aria-label="${esc(o.title)}" data-id="${esc(o.id)}" style="left:${left}%;bottom:${bottom}%;width:${w/W*100}%;height:${(hh+pedH)/H*100}%;z-index:${z+i}">${m==='stand'?'<i class="ped"></i>':''}${m==='lens'?'<i class="ring"></i>':''}${m==='pinbox'?'<i class="box"></i>':''}<div class="ob" style="${pedH?`bottom:${pedH/(hh+pedH)*100}%`:''}">${objHtml(o)}</div>${m==='pinbox'?'<i class="pin"></i>':''}${m==='dome'?'<i class="dome"></i>':''}</div>`;});
+    if(c.mirror)out+=`<div class="refl" aria-hidden="true" data-of="${esc(o.id)}" style="left:${(left+w/W*100*.12)}%;bottom:${bottom+1.2}%;width:${w/W*100*.8}%;height:${hh/H*100*.8}%;z-index:${z-1}">${shut[o.id]?objHtml(o):`<img src="${esc(o.img)}" alt="">`}</div>`;
+    out+=`<div class="it mount-${m} ${cls}${shut[o.id]?' shut':''}" tabindex="0" role="button" aria-label="${esc(o.title)}" data-id="${esc(o.id)}" style="left:${left}%;bottom:${bottom}%;width:${w/W*100}%;height:${(hh+pedH)/H*100}%;z-index:${z+i}">${m==='stand'?'<i class="ped"></i>':''}${m==='lens'?'<i class="ring"></i>':''}${m==='pinbox'?'<i class="box"></i>':''}<div class="ob" style="${pedH?`bottom:${pedH/(hh+pedH)*100}%`:''}">${objHtml(o)}</div>${m==='pinbox'?'<i class="pin"></i>':''}${m==='dome'?'<i class="dome"></i>':''}</div>`;});
    return out;};
   if(two){// horizontal order follows the visitor's order across the whole shelf; size only decides back or front row
    const inBack=new Set(back.map(o=>o.id)),all=order.map(({id})=>{const d=sizeOf(BY[id]);return {id,m:d.m,h:d.h,w:d.w};});
@@ -576,7 +574,23 @@ const WINGS={
  si_nmnheducation_11038234:[48.5,[[37,-5],[39.5,16],[43,25],[46,33],[46.5,45],[46,60],[45.5,79],[49,80],[49,105]],[[63,-5],[58.7,19],[55,27],[51.2,33],[50.5,45],[49.8,60],[49.5,79],[49,80],[49,105]]],
  si_nmnheducation_11038227:[50,[[31,-5],[34,7],[40,15],[46,29],[47,42],[48,50],[49,70],[50,71],[50,105]],[[61,-5],[58,15],[52.7,29],[53,42],[52,50],[51,70],[50,71],[50,105]]]
 };
+// a cover photographed lying beside its case: cut: where the two part; c: the middle of the cover's rim; path: the way that point goes
+// (a curve, over the top of what it covers); k: its size once on, a little farther off than it lay. All in shares of the picture.
+const COVERS=window.COVERS={met_452963:{cut:.58,c:[.814,.997],path:[[0,0],[0,-1.299],[-.566,-1.45],[-.566,-.622]],k:.955}},shut={};
+function coverAt(id,t){const g=COVERS[id],u=1-t,[x,y]=[0,1].map(i=>3*u*u*t*g.path[1][i]+3*u*t*t*g.path[2][i]+t*t*t*g.path[3][i]);
+ return `translate(${(x*100).toFixed(2)}%,${(y*100).toFixed(2)}%) rotate(${(-5*Math.sin(Math.PI*t)**2).toFixed(2)}deg) scale(${(1+(g.k-1)*t).toFixed(4)})`;}
+// on it goes and stays; the next time it comes off. Under glass, in a lens or a box there is no room to lift it: there it fades across
+function cover(it,o){const l=it.querySelector('.cl'),on=!shut[o.id],m=o.mount||'none',from=coverAt(o.id,on?0:1),to=coverAt(o.id,on?1:0);if(!l)return;
+ if(on)shut[o.id]=1;else delete shut[o.id];l.getAnimations().forEach(a=>a.cancel());it.classList.add('a-cover');it.classList.toggle('shut',on);l.style.transform=to;
+ const rf=itemsEl.querySelector(`.refl[data-of="${CSS.escape(o.id)}"]`);if(rf)rf.innerHTML=objHtml(o);
+ if(calm.matches)return;
+ if(m!=='none'&&m!=='stand'){l.animate([{transform:from,opacity:1},{transform:from,opacity:0,offset:.5},{transform:to,opacity:0,offset:.5},{transform:to,opacity:1}],{duration:700});return;}
+ const F=[];for(let i=0;i<=40;i++){const e=(1-Math.cos(Math.PI*i/40))/2;F.push({transform:coverAt(o.id,on?e:1-e)});}l.animate(F,{duration:1500});}
+const PLAY={wings:'Spread the wings',roll:'Roll it',swing:'Swing it',turn:'Turn it round',shiver:'Make it shiver',wob:'Rock it'};
+const playName=o=>o.anim==='cover'?(shut[o.id]?'Take the lid off':'Put the lid on'):PLAY[o.anim]||'Rock it';
 function objHtml(o){const src=esc(o.img);
+ const v=o.anim==='cover'&&COVERS[o.id];
+ if(v)return `<div class="ob split" style="--ar:${o.ar}"><img src="${src}" alt="" style="clip-path:inset(-5% ${100-v.cut*100}% -5% -5%)"><img class="cl" src="${src}" alt="" style="clip-path:inset(-5% -5% -5% ${v.cut*100}%);transform-origin:${v.c[0]*100}% ${v.c[1]*100}%;transform:${coverAt(o.id,shut[o.id]?1:0)}"></div>`;
  const g=o.anim==='wings'&&WINGS[o.id];
  if(g){const[ax,L,R]=g,pts=a=>a.map(([x,y])=>x+'% '+y+'%'),lap=(a,d)=>pts(a.map(([x,y])=>[x+d,y])),im=(c,p)=>`<img class="${c}" src="${src}" alt="" style="clip-path:polygon(${p.join(',')});transform-origin:${ax}% 50%">`;
   return `<div class="ob split" style="--ar:${o.ar};perspective:400px;perspective-origin:${ax}% 50%">${im('bd',[...pts(L),...pts(R).reverse()])}${im('wl',['-5% -5%',...lap(L,.6),'-5% 105%'])}${im('wr',['105% -5%',...lap(R,-.6),'105% 105%'])}</div>`;}
@@ -722,7 +736,30 @@ cabview.addEventListener('click',e=>{if(panMoved){e.stopPropagation();e.preventD
 
 // ---------- card ----------
 const card=$('#card'),cBody=$('#cBody');let sel=null;
-function animate(id){const it=itemsEl.querySelector(`.it[data-id="${CSS.escape(id)}"]`);if(!it)return;const a=BY[id].anim||'wob';const cls='a-'+(a==='none'?'wob':a);it.classList.remove(cls);void it.offsetWidth;it.classList.add(cls);setTimeout(()=>it.classList.remove(cls),2000);}
+// Rocking and rolling: the thing's own outline rolls on the shelf without slipping. At every small step it turns about the point it
+// then rests on, so a cup tips from one edge of its foot to the other, an egg rolls as far as it turns, and nothing sinks into the wood.
+const calm=matchMedia('(prefers-reduced-motion: reduce)'),hulls={};
+function hullOf(id,img){if(hulls[id])return hulls[id];const W=120,H=Math.max(1,Math.round(W*img.naturalHeight/img.naturalWidth)),c=document.createElement('canvas');c.width=W;c.height=H;
+ const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,W,H);const d=x.getImageData(0,0,W,H).data,P=[];
+ for(let j=0;j<H;j++){let a=-1,b=-1;for(let i=0;i<W;i++)if(d[(j*W+i)*4+3]>128){if(a<0)a=i;b=i+1;}if(a>=0)P.push([a/W,(j+1)/H],[b/W,(j+1)/H]);}
+ P.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const half=Q=>{const h=[];for(const p of Q){while(h.length>1){const[a,b]=[h[h.length-2],h[h.length-1]];if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])>0)break;h.pop();}h.push(p);}return h;};
+ return hulls[id]=[...half(P),...half(P.reverse())];}
+function roller(P,w,h){P=P.map(([x,y])=>[x*w,y*h]);const low=a=>{const s=Math.sin(a),c=Math.cos(a);let m=P[0],v=-1e9;for(const p of P){const y=p[0]*s+p[1]*c;if(y>v){v=y;m=p;}}return[m,v];},st=Math.PI/360,memo=[[0],[0]];
+ const x=a=>{const g=a<0?-1:1,M=memo[a<0?1:0],n=Math.abs(a)/st,k=Math.floor(n);const go=(x0,a0,a1)=>{const[m]=low((a0+a1)/2);return x0+m[0]*(Math.cos(a0)-Math.cos(a1))-m[1]*(Math.sin(a0)-Math.sin(a1));};
+  for(let i=M.length;i<=k;i++)M[i]=go(M[i-1],g*(i-1)*st,g*i*st);return go(M[k],g*k*st,a);};
+ const f0=low(0)[1];return a=>[x(a),f0-low(a)[1]];}
+// to: the angles it comes to, one after the other; each swing eases in and out
+function tumble(ob,at,to,ms){const F=[],N=12;let a=0;for(const b of to){for(let i=0;i<N;i++){const t=a+(b-a)*(1-Math.cos(Math.PI*i/N))/2,[x,y]=at(t);F.push({transform:`translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${t.toFixed(4)}rad)`});}a=b;}
+ F.push({transform:'none'});F.forEach(f=>f.transformOrigin='0 0');ob.getAnimations().forEach(a=>a.cancel());return ob.animate(F,{duration:ms});}
+function animate(id){const it=itemsEl.querySelector(`.it[data-id="${CSS.escape(id)}"]`);if(!it)return;const o=BY[id];if(o.anim==='cover'){cover(it,o);return;}if(calm.matches)return;const m=o.mount||'none';let a=o.anim||'wob';if(a==='none')a='wob';
+ if(a==='wob'||a==='roll'){const ob=it.querySelector('.ob'),img=ob.querySelector('img'),w=ob.offsetWidth,h=ob.offsetHeight;if(!img.naturalWidth)return;
+  // pinned in a box it turns a little about the pin, in a lens about its middle; on a stand it has no room to roll
+  if(m==='pinbox'||m==='lens'){const cx=w/2,cy=h*(m==='lens'?.43:.36);tumble(ob,t=>[cx-cx*Math.cos(t)+cy*Math.sin(t),cy-cx*Math.sin(t)-cy*Math.cos(t)],[-.09,.07,-.04,0],1100);return;}
+  const at=roller(hullOf(id,img),w,h);
+  if(a==='roll'&&m!=='stand'){const far=w*(m==='dome'?.07:.32);let t=0;while(t<3&&at(t)[0]<far)t+=.02;tumble(ob,at,[t,-t*.3,t*.1,0],2200);}
+  else{const t=Math.min(.085,.1*h/w);tumble(ob,at,[-t,t*.75,-t*.45,t*.2,0],1300);}
+  return;}
+ const cls='a-'+a;it.classList.remove(cls);void it.offsetWidth;it.classList.add(cls);setTimeout(()=>it.classList.remove(cls),2100);}
 // bare web addresses in a credit line become links (the full address stays readable and wraps in the card)
 const linkify=s=>esc(s).replace(/https?:\/\/[^\s<]+[^\s<.,;:)]/g,u=>`<a href="${u}" rel="noopener">${u}</a>`);
 const known=v=>v&&!/^(unknown|not applicable|not given)/i.test(String(v).trim());
@@ -734,14 +771,13 @@ function select(id,anim){const o=BY[id];if(!o)return;sel=id;itemsEl.querySelecto
  const rowBtn=w&&!CBY[w].top&&mates>1?`<button type="button" data-a="row">${T(itEl&&itEl.classList.contains('back')?'Bring to the front':'Send to the back')}</button>`:'';
  const MOUNTS=[['none','as is'],['stand','on a stand'],['dome','under glass'],['lens','in a lens'],['pinbox','pinned in a box']];
  // "Move it again" only ever replayed the object's little motion; name the motion instead, and give real moving its own button
- const PLAY={wings:'Spread the wings',roll:'Roll it',swing:'Swing it',turn:'Turn it round',hop:'Make it hop',wob:'Rock it'};
  cBody.className='';cBody.innerHTML=`<h2>${esc(o.title)}</h2>${known(o.date)?`<p class="en">${esc(o.date)}</p>`:''}<figure class="pic"><div class="ph ld"><img src="orig/${esc(o.id)}.webp" alt="${esc(T('…, museum photograph').replace('…',o.title))}" decoding="async"><div class="st"><span class="ldt">${T('Fetching the museum photograph…')}</span><span class="bdt" hidden>${T('The photograph could not be loaded.')}<br>${T('The particulars below and the museum’s record still hold.').replace(T('the museum’s record'),s=>`<a href="${esc(o.object_page_url)}">${s}</a>`)}</span></div></div><figcaption>${T('Museum photograph')}</figcaption></figure>
  ${o.story?`<p class="story">${esc(o.story)}</p>`:''}${o.how?`<p class="how">${esc(o.how)}</p>`:''}<dl>${row(T(o.id.startsWith('si_')?'Collected':'Made in'),o.origin)}${row(T('Material'),o.medium)}${row(T('Size'),o.dimensions)}<dt>${T('Location')}</dt><dd>${esc(o.source_museum)}</dd><dt>${T('On view')}</dt><dd>${esc(viewTxt(o.on_view))}</dd><dt>${T('Record')}</dt><dd><a href="${esc(o.object_page_url)}">${T('The museum’s record')}</a></dd></dl>
  
- <div class="acts"><button type="button" data-a="move">${T(w?'Move to another shelf':'Place on a shelf')}</button>${w?`<button type="button" data-a="back">${T('Put away')}</button>`:''}${o.anim&&o.anim!=='none'?`<button type="button" data-a="play">${T(PLAY[o.anim]||'Rock it')}</button>`:''}<button type="button" data-a="mount">${T('Shown '+MOUNTS.find(m=>m[0]===(o.mount||'none'))[1])}</button>${rowBtn}</div>
+ <div class="acts"><button type="button" data-a="move">${T(w?'Move to another shelf':'Place on a shelf')}</button>${w?`<button type="button" data-a="back">${T('Put away')}</button>`:''}${o.anim&&o.anim!=='none'?`<button type="button" data-a="play">${T(playName(o))}</button>`:''}<button type="button" data-a="mount">${T('Shown '+MOUNTS.find(m=>m[0]===(o.mount||'none'))[1])}</button>${rowBtn}</div>
  <p class="lic">${esc(o.licence)}${o.credit_line?` · ${linkify(o.credit_line)}`:''} · data of ${esc(o.retrieved_date||'')}</p>`;
  {const ph=cBody.querySelector('.ph'),im=ph.querySelector('img'),sync=()=>{ph.querySelector('.ldt').hidden=!ph.classList.contains('ld');ph.querySelector('.bdt').hidden=!ph.classList.contains('bad');};watchImg(im,ph);sync();im.addEventListener('load',sync);im.addEventListener('error',sync);}
- cBody.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='play')animate(id);if(b.dataset.a==='move'){arm(id);return;}if(b.dataset.a==='back'){unplace(id);select(id,false);}if(b.dataset.a==='row'){const isB=itEl&&itEl.classList.contains('back');ROWOVR[id]=isB?'front':'back';saveR();renderItems();select(id,false);toast(isB?'Brought to the front':'Sent to the back');return;}if(b.dataset.a==='mount'){const i=MOUNTS.findIndex(m=>m[0]===(o.mount||'none'));const cid=where(id),prev=o.mount||'none';for(let j=1;j<=MOUNTS.length;j++){o.mount=MOUNTS[(i+j)%MOUNTS.length][0];if(!cid||fitsAll(CBY[cid],layout[cid]))break;}if(o.mount===prev)toast('No other mount fits here');MOUNT_OVR[id]=o.mount;saveM();renderItems();select(id,false);}};}
+ cBody.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='play'){animate(id);b.textContent=T(playName(o));}if(b.dataset.a==='move'){arm(id);return;}if(b.dataset.a==='back'){unplace(id);select(id,false);}if(b.dataset.a==='row'){const isB=itEl&&itEl.classList.contains('back');ROWOVR[id]=isB?'front':'back';saveR();renderItems();select(id,false);toast(isB?'Brought to the front':'Sent to the back');return;}if(b.dataset.a==='mount'){const i=MOUNTS.findIndex(m=>m[0]===(o.mount||'none'));const cid=where(id),prev=o.mount||'none';for(let j=1;j<=MOUNTS.length;j++){o.mount=MOUNTS[(i+j)%MOUNTS.length][0];if(!cid||fitsAll(CBY[cid],layout[cid]))break;}if(o.mount===prev)toast('No other mount fits here');MOUNT_OVR[id]=o.mount;saveM();renderItems();select(id,false);}};}
 let ROWOVR={};const RWKEY='curio-rows-v1';const saveR=()=>{try{localStorage.setItem(RWKEY,JSON.stringify(ROWOVR));}catch(e){}};
 let MOUNT_OVR={};const MKEY='curio-mounts-v1';const saveM=()=>{try{localStorage.setItem(MKEY,JSON.stringify(MOUNT_OVR));}catch(e){}};
 $('#cX').onclick=()=>{card.classList.remove('has');sel=null;itemsEl.querySelectorAll('.it').forEach(x=>x.classList.remove('sel'));cBody.className='intro';cBody.innerHTML=INTRO;$('#cNo').textContent=T('A Guide');};
@@ -902,7 +938,9 @@ async function render(f){
   const bx=el.querySelector('.box');if(bx){const q=bx.getBoundingClientRect(),bw=4*s;ctx.fillStyle='#3b2a1d';ctx.fillRect(X(q.left),Y(q.top),q.width*s,q.height*s);ctx.fillStyle='#ebe3d0';ctx.fillRect(X(q.left)+bw,Y(q.top)+bw,q.width*s-2*bw,q.height*s-2*bw);}
   const ob=el.querySelector('.ob'),img=el.querySelector('img');if(!ob||!img)continue;const o=ob.getBoundingClientRect();let im;try{im=await loadImg(img.currentSrc||img.src);}catch(e){continue;}
   const k=Math.min(o.width/im.width,o.height/im.height),dw=im.width*k,dh=im.height*k;
-  ctx.save();ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowOffsetX=5*s;ctx.shadowOffsetY=1*s;ctx.shadowBlur=4*s;ctx.drawImage(im,X(o.left+(o.width-dw)/2),Y(o.bottom-dh),dw*s,dh*s);ctx.restore();
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowOffsetX=5*s;ctx.shadowOffsetY=1*s;ctx.shadowBlur=4*s;const ix=X(o.left+(o.width-dw)/2),iy=Y(o.bottom-dh),iw=dw*s,ih=dh*s,v=el.classList.contains("shut")&&window.COVERS[el.dataset.id];
+  if(v){const a=im.width*v.cut,e=v.path[3],q=v.k;ctx.drawImage(im,0,0,a,im.height,ix,iy,iw*v.cut,ih);ctx.drawImage(im,a,0,im.width-a,im.height,ix+iw*(v.c[0]+e[0]+q*(v.cut-v.c[0])),iy+ih*(v.c[1]+e[1]-q*v.c[1]),iw*(1-v.cut)*q,ih*q);}
+  else ctx.drawImage(im,ix,iy,iw,ih);ctx.restore();
   const dome=el.querySelector('.dome');if(dome){const d=dome.getBoundingClientRect();ctx.save();ctx.strokeStyle='rgba(235,242,245,.45)';ctx.fillStyle='rgba(255,255,255,.07)';ctx.lineWidth=1.2*s;const x0=X(d.left),x1=X(d.right),y0=Y(d.top),y1=Y(d.bottom),rr=(x1-x0)/2;ctx.beginPath();ctx.moveTo(x0,y1);ctx.lineTo(x0,y0+rr*.7);ctx.ellipse((x0+x1)/2,y0+rr*.7,rr,rr*.7,0,Math.PI,0);ctx.lineTo(x1,y1);ctx.fill();ctx.stroke();ctx.restore();}}
  if(tok!==rtok)return null;const out=document.getElementById('wpc');out.width=F.w;out.height=F.h;out.getContext('2d').drawImage(cv,0,0);
  return await new Promise(r=>cv.toBlob(r,'image/png'));}
