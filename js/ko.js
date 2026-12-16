@@ -36,8 +36,6 @@ window.KO={"ui":{"A digital cabinet modelled on those kept by Dutch collectors i
 "Move to another shelf":"다른 선반으로 옮기기",
 "Place on a shelf":"선반에 놓기",
 "Put away":"서랍에 넣기",
-"Lift the lid":"뚜껑 열기",
-"Open the jaw":"턱 벌리기",
 "Spread the wings":"날개 펴기",
 "Roll it":"굴리기",
 "Swing it":"매달아 흔들기",
