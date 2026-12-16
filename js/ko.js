@@ -40,6 +40,8 @@ window.KO={"ui":{"A digital cabinet modelled on those kept by Dutch collectors i
 "Roll it":"굴리기",
 "Swing it":"매달아 흔들기",
 "Turn it round":"돌려 보기",
+"Lift the lid":"뚜껑 열기",
+"Open the jaw":"입 벌리기",
 "Put the lid on":"뚜껑 덮기",
 "Take the lid off":"뚜껑 열기",
 "Make it shiver":"바르르 떨기",
