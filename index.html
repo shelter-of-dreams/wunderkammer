@@ -697,7 +697,7 @@ function layLoupe(){if(!zoomed)return;const D=lensD(),s=D/(2*LG.r);cabview.style
  Object.assign(lframe.style,{width:LG.w*s+'px',left:cx-LG.cx*s+'px',top:cy-LG.cy*s+'px',transformOrigin:`${LG.cx*s}px ${LG.cy*s}px`});}
 function setZoom(on,fx,fy){on=!!on;if(on===zoomed)return;
  const keepX=fx??.5,keepY=fy??.32;if(on){zW=cab.offsetWidth;zIW=innerWidth;}
- zoomed=on;document.body.classList.toggle('zoomed',on);bZoom.textContent=T(on?'Whole cabinet':'Look closer');bZoom.setAttribute('aria-pressed',on);loupe.hidden=!on;
+ zoomed=on;document.body.classList.toggle('zoomed',on);bZoom.textContent=T(on?'Put the glass back':'Look closer');bZoom.setAttribute('aria-pressed',on);loupe.hidden=!on;
  if(on){layLoupe();setTopRoom();requestAnimationFrame(()=>{const cw=cab.offsetWidth,ch=cab.offsetHeight;cabview.scrollLeft=Math.max(0,cw*keepX-cabview.clientWidth/2);cabview.scrollTop=Math.max(0,cab.offsetTop+ch*keepY-cabview.clientHeight/2);
   const r=cabview.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)scrollBy({top:r.top-24,behavior:'auto'});});}
  else{cab.style.width='';cabview.style.removeProperty('--ld');setTopRoom();requestAnimationFrame(()=>{const r=cabview.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)cabview.scrollIntoView({block:'start'});});}}

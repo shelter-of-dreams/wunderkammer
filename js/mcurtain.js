@@ -42,7 +42,7 @@
   box.setAttribute('aria-label', 'Curtains');
   box.innerHTML = '<canvas id="mcloth"></canvas><canvas id="mrod"></canvas>' +
     '<div class="mt" aria-hidden="true"><i class="cord l"></i><i class="cord r"></i>' + t2 + '</div>' +
-    '<div class="mi"><p>Draw the curtains. Discover your curiosities.</p><button type="button">Enter the cabinet</button></div>';
+    '<div class="mi"><p>Draw the curtains. Discover your curiosities.</p><button type="button">Enter the room</button></div>';
   window.trDom(box);
   document.body.appendChild(box);
   html.classList.add('mcur-on');

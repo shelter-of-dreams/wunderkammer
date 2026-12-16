@@ -232,7 +232,8 @@
       var sync = function () {
         var pressed = b.getAttribute('aria-pressed') === 'true';
         piece.setAttribute('aria-pressed', String(pressed)); piece.setAttribute('aria-label', b.textContent);
-        if (k === 'loupe') piece.querySelector('.tool-name').textContent = T(pressed ? 'Whole view' : 'Look closer');
+        // the same words as in the room on a wide screen; the English for the doors is too long for this row and keeps its short name
+        if (k === 'loupe' || window.LANG === 'ko') piece.querySelector('.tool-name').textContent = b.textContent;
       };
       new MutationObserver(sync).observe(b, {attributes:true,attributeFilter:['aria-pressed'],childList:true}); sync();
     }
