@@ -28,4 +28,4 @@ While it plays, the room has small sounds of its own. The curtain rings are cut 
 
 ## Type
 
-IM Fell English and IM Fell French Canon (Igino Marini), UnifrakturMaguntia, Monsieur La Doulaise and Pinyon Script, all under the SIL Open Font License (licence texts in `fonts/`).
+IM Fell English and IM Fell French Canon (Igino Marini), UnifrakturMaguntia, Monsieur La Doulaise, Pinyon Script, and for Korean Noto Serif KR and Song Myung (both cut down to the letters used), all under the SIL Open Font License (licence texts in `fonts/`).

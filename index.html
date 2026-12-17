@@ -269,8 +269,8 @@ html[data-wall="sage"] .btn:hover{background:rgba(255,255,248,.8)}
 .langlink{all:unset;cursor:pointer;font:italic 15px/1.2 "Fell",Georgia,serif;color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;white-space:nowrap}
 .langlink:focus-visible{outline:1.5px dashed currentColor;outline-offset:3px}
 .langlink[lang="ko"],.rfoot .langlink[lang="ko"]{font:13.5px/1.2 "KoLink",serif}
-/* on a phone: a paper slip at the middle of the screen's foot, under the tray, the card and the curtain */
-main>.langlink{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:20;box-sizing:border-box;padding:9px 18px calc(9px + env(safe-area-inset-bottom,0px));background:#ece6da;color:#1d1a16;border:1px solid #7c7468;border-bottom:0;font-size:13px}main>.langlink[lang="ko"]{font-size:12.5px}@media(max-width:900px){main{padding-bottom:64px}}
+/* on a phone: the last line of the page */
+main>.langlink{display:block;grid-column:1/-1;width:max-content;margin:14px auto 0;padding:10px 18px;font-size:14px}main>.langlink[lang="ko"]{font-size:13px}@media(max-width:900px){main>.langlink{grid-row:6;margin-top:0}}
 </style>
 <script src="js/lang.js"></script>
 </head>
@@ -1021,7 +1021,7 @@ saveBtn.onclick=async()=>{if(!lastBlob)return;let dl=null;try{dl=window.claude&&
 <script src="js/mcandle.js"></script>
 <script src="js/stag.js"></script>
 <script src="js/roomsounds.js"></script>
-<script>/* the language link: last of the words at the foot of the room; fixed at the foot of the screen on a phone; beside the cabinet's two words on the plain page */
+<script>/* the language link: last of the words at the foot of the room; the last line of the page on a phone; beside the cabinet's two words on the plain page */
 {const r=document.getElementById('footR'),n=matchMedia('(max-width:900px),(hover:none) and (pointer:coarse)'),a=langLink();if(r)r.append(a);else{const seat=()=>document.querySelector(n.matches?'main':'.cabctl').append(a);n.addEventListener('change',seat);seat();}}</script>
 </body>
 </html>
