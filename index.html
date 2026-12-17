@@ -794,7 +794,7 @@ function animate(id){const it=itemsEl.querySelector(`.it[data-id="${CSS.escape(i
 const linkify=s=>esc(s).replace(/https?:\/\/[^\s<]+[^\s<.,;:)]/g,u=>`<a href="${u}" rel="noopener">${u}</a>`);
 const known=v=>v&&!/^(unknown|not applicable|not given)/i.test(String(v).trim());
 const row=(k,v)=>known(v)?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';
-const viewTxt=v=>{v=String(v||'');let m=v.match(/On view,\s*(.*?),\s*Gallery\s*(\w+)/i);if(m)return T('On view · …').replace('…',`${m[1]}, Gallery ${m[2]}`);if(/not on view/i.test(v))return T('In storage, not on view');if(/Q\?rius/i.test(v))return T('Teaching collection; some pieces shown at Q?rius, Washington DC');return T('Display status not recorded');};
+const viewTxt=v=>{v=String(v||'');if(/not on view/i.test(v))return T('Not currently on view');const m=v.match(/^(?:On view,\s*)?(.*?),\s*Gallery\s*(\w+)/i);if(m)return T('On view · …').replace('…',`${m[1]}, Gallery ${m[2]}`);if(/Q\?rius/i.test(v))return T('Teaching collection; some pieces shown at Q?rius, Washington DC');return T('Display status not recorded');};
 function select(id,anim){const o=BY[id];if(!o)return;sel=id;itemsEl.querySelectorAll('.it').forEach(x=>x.classList.toggle('sel',x.dataset.id===id));if(anim)animate(id);
  const w=where(id);card.classList.add('has');{const di=drawerOf[id],g=DGROUP[di];$('#cNo').textContent=g?T('Drawer VII · No. 8').replace('VII',roman2(di+1)).replace('8',g.ids.indexOf(id)+1):(o.museum_short||o.source_museum);}
  const itEl=itemsEl.querySelector(`.it[data-id="${CSS.escape(id)}"]`),mates=w?(layout[w]||[]).length:0;
@@ -832,7 +832,7 @@ const alignCard=()=>{const roll=document.querySelector('.title svg rect[rx]'),m=
 document.fonts&&document.fonts.ready.then(()=>alignCard());
 addEventListener('resize',alignCard);addEventListener('load',alignCard);requestAnimationFrame(alignCard);
 function boot(data){
- OBJ=data.items;if(window.KO)OBJ.forEach(o=>{const k=KO.items[o.id];if(k){o.title=k[0];o.short=k[1];if(k[2])o.story=k[2];}});DEFAULT=data.layout||{};CATS=data.cats||[...new Set(OBJ.map(o=>o.cat))];
+ OBJ=data.items;if(window.KO)OBJ.forEach(o=>{const k=KO.items[o.id];if(k){o.title=k[0];o.short=k[1];if(k[2])o.story=k[2];if(k[3])o.how=k[3];}});DEFAULT=data.layout||{};CATS=data.cats||[...new Set(OBJ.map(o=>o.cat))];
  OBJ.forEach(o=>{o.mount0=o.mount||'none';});BY=Object.fromEntries(OBJ.map(o=>[o.id,o]));
  try{MOUNT_OVR=JSON.parse(localStorage.getItem(MKEY)||'{}')||{};}catch(e){MOUNT_OVR={};}
  try{ROWOVR=JSON.parse(localStorage.getItem(RWKEY)||'{}')||{};}catch(e){ROWOVR={};}
