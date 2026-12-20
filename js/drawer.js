@@ -98,8 +98,8 @@ const cache={};let job=0,last=-1;
 /* o: {tray, cab, i, name, list (items), used (Set of ids), armed()}; resolves true once the drawer is drawn, false if another call overtook it */
 async function show(o){const me=++job,{tray,cab,i}=o,cr=cab.getBoundingClientRect(),ph=innerWidth<=900,roomy=document.documentElement.classList.contains('roommode');
  // the drawer takes the room under the lowest shelf and never covers it; where that is little it grows sideways instead
- const foot=cr.top+cr.height*.632,under=innerHeight-foot,lift=roomy&&window.roomLift?window.roomLift(0):0;
- const H=Math.round(ph?Math.min(330,innerHeight*.42):roomy?Math.min(360,Math.max(under,Math.min(210,under+lift))):250);
+ const foot=cr.top+cr.height*.632,under=innerHeight-foot;
+ const H=Math.round(ph?Math.min(330,innerHeight*.42):roomy?Math.min(360,under):250);
  const low=!ph&&H<230,face=low?34:40,wall=ph?8:low?9:11,back=ph?17:low?14:22,ih=H-face-wall-back;
  const W=Math.round(ph?innerWidth:Math.min(innerWidth-24,900,Math.max(420,cr.width,85000/ih+wall*2))),iw=W-wall*2,s=Math.min(2,Math.max(1.5,devicePixelRatio||1)),key=[i,W,H].join();
  let L=cache[key]||(cache[key]=baked(o.list,iw,ih));
@@ -111,7 +111,6 @@ async function show(o){const me=++job,{tray,cab,i}=o,cr=cab.getBoundingClientRec
  cv.width=W*s;cv.height=H*s;cv.style.width=W+'px';cv.style.height=H+'px';const x=cv.getContext('2d'),pens=()=>{x.drawImage(box(W,H,s,wall,back,face),0,0);for(const r of L.res)if(r.im&&o.used.has(r.o.id))x.drawImage(outline(r,s),Math.round((wall+r.x-6)*s),Math.round((back+r.y-6)*s));};
  pens();if(L.res.some(r=>!r.im))Promise.all(late).then(()=>{if(me===job)pens();});
  tray.style.width=W+'px';tray.style.height=H+'px';tray.style.left=(ph?innerWidth/2:Math.min(Math.max(cr.left+cr.width/2,W/2+12),innerWidth-W/2-12))+'px';document.body.style.setProperty('--trayh',H+'px');tray.style.setProperty('--face',face+'px');
- if(roomy&&H>under+1&&window.roomLift)window.roomLift(H-under);
  trow.style.cssText=`left:${wall}px;top:${back}px;width:${iw}px;height:${ih}px`;
  trow.innerHTML=L.res.map(r=>{const t=r.o,u=o.used.has(t.id);return `<div class="tit${u?' used':''}${armed===t.id?' armed':''}" data-id="${esc(t.id)}" data-w="${r.iw.toFixed(1)}" data-h="${r.ih.toFixed(1)}" role="button" tabindex="0" aria-label="${esc(u?T('…, on a shelf').replace('…',t.title):t.title)}" style="left:${r.x.toFixed(1)}px;top:${r.y.toFixed(1)}px;width:${r.w.toFixed(1)}px;height:${r.h.toFixed(1)}px"><img src="${esc(t.img)}" alt="" draggable="false" style="width:${r.iw.toFixed(1)}px;height:${r.ih.toFixed(1)}px;rotate:${r.a.toFixed(1)}deg">${t.cat==='Insecta'?'<i class="pin"></i>':''}<small style="top:${(r.ly-r.y).toFixed(1)}px;max-width:${r.lw.toFixed(0)}px">${esc(short(t))}</small></div>`;}).join('');
  tray.querySelector('.tface b').textContent=o.name;

@@ -9,7 +9,7 @@
   var qs = new URLSearchParams(location.search);
   var reduced = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || qs.has('reduced');
   var KEY = 'curio-room-entered';
-  var DW = 1440, DH = 900, ZMAX = 4;
+  var DW = 1440, DH = 900;
   var ARCH = { x0: 360, xt: 66, xb: 96, cord: 120 };   // tied-back curtain edge in room units: under the rod, at the cord, at the floor
   if (qs.has('fresh')) { try { localStorage.removeItem(KEY); } catch (e) {} }
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -44,7 +44,7 @@
       '<path d="M101 2 L100 128 L96 127 L97 3 Z" fill="rgba(80,62,38,.10)"/>' +
       '<text x="52" y="26" text-anchor="middle" font-family="Fell SC" font-size="10.5" letter-spacing="1.2" fill="#2b2118">Directions</text>' +
       '<path d="M30 32 H74" stroke="#3b2f22" stroke-width=".5"/>' +
-      '<g font-family="Fell" font-style="italic" font-size="6.6" fill="#3b3024"><text x="14" y="48">i.  touch an object</text><text x="14" y="61">ii.  open a drawer</text><text x="14" y="74">iii. place it on a shelf</text><text x="14" y="87">iv. turn the wheel</text><text x="14" y="100">v.  take the glass</text></g>' +
+      '<g font-family="Fell" font-style="italic" font-size="6.6" fill="#3b3024"><text x="14" y="49">i.  touch an object</text><text x="14" y="64">ii.  open a drawer</text><text x="14" y="79">iii. place it on a shelf</text><text x="14" y="94">iv. take the glass</text></g>' +
       '<path d="M18 112 C40 108 64 116 86 110" stroke="#3b2f22" stroke-width=".4" fill="none"/>' +
       '<circle cx="52" cy="8" r="3.4" fill="#5b4a33"/><circle cx="51" cy="7" r="1.2" fill="#b39a6a"/>' +
     '</svg></span><span class="tag">How to look</span></button>' +
@@ -333,7 +333,6 @@
     '<div class="invite" id="invite"><p id="inviteText">Draw the curtains. Discover your curiosities.</p>' +
     '<svg class="fleuron" viewBox="0 0 120 12" aria-hidden="true"><path d="M2 6 H48 M72 6 H118" stroke="#efe5cc" stroke-width=".8"/><path d="M60 1 C56 4 56 8 60 11 C64 8 64 4 60 1 Z M50 6 C53 3 56 4 57 6 C56 8 53 9 50 6 Z M70 6 C67 3 64 4 63 6 C64 8 67 9 70 6 Z" fill="#efe5cc"/></svg>' +
     '<button class="enter" id="enter" type="button">Enter the room</button></div>');
-  var footL = el('div', { class: 'rfoot', id: 'footL', hidden: '' }, '<button type="button" id="zIn">Closer</button><button type="button" id="zOut">Farther</button><button type="button" id="zAll">Whole view</button><span class="zl" id="zLvl" aria-live="polite">1×</span>');
   var footR = el('div', { class: 'rfoot', id: 'footR', hidden: '' }, '<button type="button" id="again">Draw the curtains again</button>');
   footR.insertBefore($('bDoors'), footR.firstChild);
   var scrim = el('div', { id: 'rscrim', hidden: '' });
@@ -346,24 +345,21 @@
         '<li><b>i.</b><span>Touch any object on the shelves, and a card with its particulars opens.</span></li>' +
         '<li><b>ii.</b><span>Open a drawer below to see what is kept there. Drag an object onto a shelf, or click it and then one of the lit shelves; <i>Cancel</i> or Escape stops.</span></li>' +
         '<li><b>iii.</b><span>Drag a displayed object off the shelves to put it away again. Tapping the glass opens the doors; the words at the foot of the room close them.</span></li>' +
-        '<li><b>iv.</b><span>Turn the wheel to come closer, and back again. When close, drag the bare wall to look about; <i>Whole view</i> returns you to the doorway.</span></li>' +
-        '<li><b>v.</b><span>Take the reading glass from its nail to see small pieces larger. Everything works through it; Escape, or the empty nail, puts it back.</span></li>' +
-        '<li><b>vi.</b><span>The key puts every object back as it was; the brush sweeps the shelves into the drawers; the gilt mirror frame keeps your cabinet as an image. The pattern board dresses the room, and the bell-pull draws the curtains again.</span></li>' +
+        '<li><b>iv.</b><span>Take the reading glass from its nail to see small pieces larger. Everything works through it; Escape, or the empty nail, puts it back.</span></li>' +
+        '<li><b>v.</b><span>The key puts every object back as it was; the brush sweeps the shelves into the drawers; the gilt mirror frame keeps your cabinet as an image. The pattern board dresses the room, and the bell-pull draws the curtains again.</span></li>' +
         '</ol>' +
         '<p class="kick" style="margin:16px 0 8px;text-align:center">By the keyboard</p>' +
         '<div class="keys">' +
         '<div class="lead"><span><kbd>Tab</kbd></span><i></i><span>from one thing to the next</span></div>' +
         '<div class="lead"><span><kbd>Enter</kbd></span><i></i><span>open, choose, or enter</span></div>' +
         '<div class="lead"><span><kbd>Esc</kbd></span><i></i><span>close, one thing at a time</span></div>' +
-        '<div class="lead"><span><kbd>+</kbd> <kbd>−</kbd></span><i></i><span>closer, farther</span></div>' +
-        '<div class="lead"><span><kbd>0</kbd></span><i></i><span>whole view</span></div>' +
         '</div>' +
-        '<p class="note">Come back in the same browser and your cabinet will be as you left it. The browser’s own zoom is left alone, and the wheel over a page only turns the page.</p>' +
+        '<p class="note">Come back in the same browser and your cabinet will be as you left it.</p>' +
       '</div>' +
       '<div class="pg" data-pg="room" hidden><div class="links" id="roomLinks"><button type="button" data-do="again">Draw the curtains again</button></div>' +
         '<p class="note">The papers are Cooper Hewitt wallpapers (CC0), drawn to the cabinet’s scale. Come back in the same browser and the room will be as you dressed it.</p></div>' +
     '</div>');
-  [room, el('div', { id: 'rceil', 'aria-hidden': 'true' }), el('canvas', { id: 'rcloth', 'aria-hidden': 'true' }), el('div', { id: 'topshade', 'aria-hidden': 'true' }), el('canvas', { id: 'rrod', 'aria-hidden': 'true' }), intro, footL, footR, scrim, panel].forEach(function (n) { body.appendChild(n); });
+  [room, el('div', { id: 'rceil', 'aria-hidden': 'true' }), el('canvas', { id: 'rcloth', 'aria-hidden': 'true' }), el('div', { id: 'topshade', 'aria-hidden': 'true' }), el('canvas', { id: 'rrod', 'aria-hidden': 'true' }), intro, footR, scrim, panel].forEach(function (n) { body.appendChild(n); });
   try { dressCords(); } catch (e) { }
   // the page's own card, drawer tray and placing note float above the room
   ['card', 'tray', 'placenote'].forEach(function (id) { var n = $(id); if (n) body.appendChild(n); });
@@ -378,31 +374,18 @@
   var roomPg = panel.querySelector('[data-pg="room"]');
   roomPg.insertBefore(document.querySelector('.room'), roomPg.firstChild);
 
-  [world, room, intro, footL, footR, panel].forEach(window.trDom);
+  [world, room, intro, footR, panel].forEach(window.trDom);
 
   // ---------- view ----------
-  var vw = 0, vh = 0, s0 = 1, z = 1, zT = 1, tx = 0, ty = 0, anchor = null, zAnim = 0, inRoom = false;
+  // the whole room always fits the window and stands still; small things are seen larger through the reading glass
+  var vw = 0, vh = 0, s0 = 1, inRoom = false;
   function base() { return { tx: (vw - DW * s0) / 2, ty: (vh - DH * s0) / 2 }; }
-  function clampPan() {
-    var S = s0 * z, w = DW * S, h = DH * S, cx = (vw - w) / 2, cy = (vh - h) / 2;
-    tx = clamp(tx, Math.min(vw - w, cx), Math.max(0, cx));
-    ty = clamp(ty, Math.min(vh - h, cy), Math.max(0, cy));
-  }
-  function apply() {
-    clampPan();
-    world.style.transform = 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + (s0 * z).toFixed(5) + ')';
-    $('zLvl').textContent = (Math.round(z * 10) / 10).toFixed(1).replace('.0', '') + '×';
-    $('zOut').disabled = z <= 1.001; $('zAll').disabled = z <= 1.001; $('zIn').disabled = z >= ZMAX - 0.001;
-    room.classList.toggle('can-pan', inRoom && z > 1.001);
-  }
   var curtain = null, lastO = 0;
   function layout() {
-    var oldS0 = s0;
     vw = window.innerWidth; vh = window.innerHeight;
     s0 = Math.min(vw / DW, vh / DH);
-    if (z <= 1.001) { var b = base(); tx = b.tx; ty = b.ty; }
-    else { var cxw = (vw / 2 - tx) / (oldS0 * z), cyw = (vh / 2 - ty) / (oldS0 * z); tx = vw / 2 - cxw * s0 * z; ty = vh / 2 - cyw * s0 * z; }
-    apply();
+    var b = base();
+    world.style.transform = 'translate(' + b.tx.toFixed(2) + 'px,' + b.ty.toFixed(2) + 'px) scale(' + s0.toFixed(5) + ')';
     if (curtain) {
       curtain.resize();
       // the curtains hang in the room's own units (frame), so the tied-back arch is given in room units too:
@@ -415,49 +398,11 @@
       $('rceil').style.background = 'linear-gradient(180deg,#120c08 ' + lt(0) + ',#21170f ' + lt(0.62) + ',#4a3626 ' + lt(0.70) +
         ',#2a1d13 ' + lt(0.78) + ',#18100a ' + lt(0.9) + ',#0e0905 ' + lt(1) + ')';
       $('rceil').style.boxShadow = '0 ' + (6 * s0).toFixed(1) + 'px ' + (8 * s0).toFixed(1) + 'px rgba(10,6,3,.4)';
-      footL.style.left = (g * 1.32 + 22) + 'px'; footR.style.right = (g * 1.32 + 22) + 'px';
+      footR.style.right = (g * 1.32 + 22) + 'px';
       $('card').style.right = (g * 1.1 + 26) + 'px';
     }
     placeIntro(lastO);
   }
-  function zoomTo(target, ax, ay) {
-    zT = clamp(target, 1, ZMAX); anchor = [ax, ay];
-    if (reduced) { stepZoom(1); return; }
-    if (!zAnim) zAnim = requestAnimationFrame(zoomFrame);
-  }
-  function stepZoom(k) {
-    var S = s0 * z, wx = (anchor[0] - tx) / S, wy = (anchor[1] - ty) / S;
-    z = z + (zT - z) * k; if (Math.abs(zT - z) < 0.0005) z = zT;
-    var S2 = s0 * z; tx = anchor[0] - wx * S2; ty = anchor[1] - wy * S2;
-    apply();
-  }
-  function zoomFrame() { zAnim = 0; stepZoom(0.2); if (z !== zT) zAnim = requestAnimationFrame(zoomFrame); }
-  function wholeView(done) {
-    if (zAnim) { cancelAnimationFrame(zAnim); zAnim = 0; }
-    var z0 = z, x0 = tx, y0 = ty, b = base(), t0 = performance.now(), dur = reduced ? 0 : 520;
-    zT = 1;
-    if (z0 <= 1.001 && Math.abs(x0 - b.tx) < 0.5 && Math.abs(y0 - b.ty) < 0.5) { z = 1; tx = b.tx; ty = b.ty; apply(); if (done) done(); return; }
-    (function f(now) {
-      var t = dur ? clamp((now - t0) / dur, 0, 1) : 1, e = 1 - Math.pow(1 - t, 3);
-      z = z0 + (1 - z0) * e; tx = x0 + (b.tx - x0) * e; ty = y0 + (b.ty - y0) * e; apply();
-      if (t < 1) requestAnimationFrame(f); else if (done) done();
-    })(t0);
-  }
-  // an open drawer floats over the foot of the window and the room stays still for it, except in a closer view, where the
-  // lowest shelf may sit too near the foot: then js/drawer.js has the room raised by d pixels. Returns how far it can go up.
-  window.roomLift = function (d) {
-    var can = Math.max(0, ty - Math.min(vh - DH * s0 * z, (vh - DH * s0 * z) / 2));
-    if (z <= 1.001) return 0;
-    d = Math.min(d, can); if (d < 1) return can;
-    if (zAnim) { cancelAnimationFrame(zAnim); zAnim = 0; zT = z; }
-    var y0 = ty, t0 = performance.now(), z0 = z, dur = reduced ? 0 : 420;
-    (function f(now) {
-      if (z !== z0) return;
-      var t = dur ? clamp((now - t0) / dur, 0, 1) : 1; ty = y0 - d * (1 - Math.pow(1 - t, 3)); apply();
-      if (t < 1) requestAnimationFrame(f);
-    })(t0);
-    return can;
-  };
   var tray = $('tray');
 
   // ---------- the curtain and the way in ----------
@@ -481,8 +426,7 @@
     room.inert = !on;
     intro.hidden = on;
     $('rtitle').style.visibility = on ? 'visible' : 'hidden';
-    footL.hidden = !on; footR.hidden = !on;
-    apply();
+    footR.hidden = !on;
   }
   window.DAMASK = 'img/wall/bdamask.webp';
   curtain = new window.Curtain($('rcloth'), $('rrod'), {
@@ -497,7 +441,7 @@
     },
     onState: function (st) {
       if (st === 'open') { if (!inRoom) setRoom(true); store(KEY, '1'); }
-      else if (st === 'closing' || st === 'closed') { if (inRoom) { leaveAll(); wholeView(); setRoom(false); } }
+      else if (st === 'closing' || st === 'closed') { if (inRoom) { leaveAll(); setRoom(false); } }
     }
   });
   function enter(side) {
@@ -521,23 +465,20 @@
   }
   function replay() {
     leaveAll();
-    wholeView(function () {
-      setRoom(false);
-      if (reduced) { curtain.setOpen(0); $('invite').style.opacity = 1; }
-      else curtain.close();
-      setTimeout(function () { $('enter').focus({ preventScroll: true }); }, reduced ? 0 : 1200);
-    });
+    setRoom(false);
+    if (reduced) { curtain.setOpen(0); $('invite').style.opacity = 1; }
+    else curtain.close();
+    setTimeout(function () { $('enter').focus({ preventScroll: true }); }, reduced ? 0 : 1200);
   }
 
   // ---------- pointer ----------
-  var last = null, pan = null, suppressClick = false, overCloth = false;
+  var last = null, overCloth = false;
   var FLOAT = '.rfoot, .enter, .rpanel, #rscrim, #card, #tray, #placenote, .wpm, .toast';
-  function isBare(t) { return t === room || t === world || (t.closest && t.closest('.rwall, .rskirt, .rfloor, #rtitle, .piece')); }
   function setCloth(on) { if (on !== overCloth) { overCloth = on; body.classList.toggle('over-cloth', on); } }
   // focus marks are for the Tab key only: closing something with Escape hands focus back, and must not draw a box on the wall
   addEventListener('keydown', function (e) { if (e.key === 'Tab') html.classList.add('kbd'); }, true);
   addEventListener('pointerdown', function (e) {
-    html.classList.remove('kbd'); suppressClick = false;   // a click a pan should have eaten may never have come
+    html.classList.remove('kbd');
     if (e.button !== 0 || e.pointerType === 'touch') return;
     last = [e.clientX, e.clientY];
     if (!panel.hidden) return;
@@ -548,35 +489,22 @@
       try { html.setPointerCapture(e.pointerId); } catch (er) {}
       return;
     }
-    if (inRoom && z > 1.001 && isBare(t)) {
-      pan = { x: e.clientX, y: e.clientY, tx: tx, ty: ty, moved: 0 };
-      room.classList.add('panning'); e.preventDefault();
-      try { html.setPointerCapture(e.pointerId); } catch (er) {}
-    }
   }, true);
   addEventListener('pointermove', function (e) {
     var dx = last ? e.clientX - last[0] : 0, dy = last ? e.clientY - last[1] : 0;
     last = [e.clientX, e.clientY];
     if (curtain.dragging) { curtain.move(e.clientX, e.clientY, dx, dy); return; }
-    if (pan) {
-      if (zAnim) { cancelAnimationFrame(zAnim); zAnim = 0; zT = z; }
-      tx = pan.tx + (e.clientX - pan.x); ty = pan.ty + (e.clientY - pan.y);
-      pan.moved = Math.max(pan.moved, Math.abs(e.clientX - pan.x) + Math.abs(e.clientY - pan.y));
-      apply(); return;
-    }
     if (!panel.hidden || (e.target.closest && e.target.closest(FLOAT)) || body.classList.contains('dragging')) { setCloth(false); return; }
     var over = curtain.move(e.clientX, e.clientY, dx, dy) || !!curtain.hit(e.clientX, e.clientY);
     setCloth(over);
   });
   function up() {
     if (curtain.dragging) { curtain.up(); body.classList.remove('grabbing'); }
-    if (pan) { if (pan.moved > 5) suppressClick = true; pan = null; room.classList.remove('panning'); }
   }
   addEventListener('pointerup', up);
   // a cancelled pointer or a lost window lets the curtain fall back to where it was: it never confirms an entrance
   function cancel() {
     if (curtain.dragging) { curtain.up(true); body.classList.remove('grabbing'); }
-    if (pan) { pan = null; room.classList.remove('panning'); }
   }
   addEventListener('pointercancel', cancel);
   addEventListener('blur', cancel);
@@ -584,7 +512,6 @@
   // the key, the brush and the mirror act at one click
   var TOOLS = { restore: 'bReset', empty: 'bClear', share: 'bCode' };
   room.addEventListener('click', function (e) {
-    if (suppressClick) { suppressClick = false; e.stopPropagation(); e.preventDefault(); return; }
     var b = e.target.closest && e.target.closest('.obj'); if (!b) return;
     if (TOOLS[b.dataset.act]) { if (e.detail < 2) $(TOOLS[b.dataset.act]).click(); return; }   // a double click is one click
     act(b.dataset.act, b);
@@ -602,21 +529,7 @@
   // an object's card and a wall page are never open together
   new MutationObserver(function () { if ($('card').classList.contains('has')) closePanel(true); }).observe($('card'), { attributes: true, attributeFilter: ['class'] });
 
-  addEventListener('wheel', function (e) {
-    if (e.ctrlKey || e.metaKey) return;                                   // leave the browser's own zoom alone
-    var t = e.target;
-    if (t.closest && t.closest('.rpanel, #card, #tray, .wpm, #placenote')) return;   // pages and trays scroll themselves
-    if (body.classList.contains('zoomed') && t.closest && t.closest('#cabview')) return;  // the reading glass scrolls itself
-    e.preventDefault();
-    if (!inRoom || !panel.hidden) return;
-    var d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? vh : 1);
-    zoomTo(zT * Math.exp(-clamp(d, -240, 240) * 0.0017), e.clientX, e.clientY);
-  }, { passive: false });
-
   $('enter').addEventListener('click', function () { enter('L'); });
-  $('zIn').addEventListener('click', function () { zoomTo(zT * 1.5, vw / 2, vh / 2); });
-  $('zOut').addEventListener('click', function () { zoomTo(zT / 1.5, vw / 2, vh / 2); });
-  $('zAll').addEventListener('click', function () { wholeView(); });
   $('again').addEventListener('click', replay);
 
   // ---------- keyboard (runs before the page's own Escape handling, so one key does one thing) ----------
@@ -629,30 +542,16 @@
       else if (e.key === 'Tab') trap(e);
       return;
     }
-    var a = document.activeElement, free = !a || a === body || a === html || (a.classList && a.classList.contains('obj'));
+    var a = document.activeElement;
     if (!inRoom) {
       if ((e.key === 'Enter' || e.key === ' ') && (!a || a === body || a === html)) { e.preventDefault(); enter('L'); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); enter('L'); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); enter('R'); }
       return;
     }
-    var k = e.key;
-    if (k === 'Escape') {
+    if (e.key === 'Escape') {
       if (busy()) return;                                                  // the page closes its own things first
-      if (body.classList.contains('zoomed')) { e.preventDefault(); e.stopImmediatePropagation(); $('bZoom').click(); lo.focus({ preventScroll: true }); return; }
-      if (z > 1.001) { e.preventDefault(); wholeView(); }
-      return;
-    }
-    if (a && a.closest && a.closest('#card, #tray, .rpanel, input, textarea, select')) return;
-    if (k === '+' || k === '=') { e.preventDefault(); zoomTo(zT * 1.4, vw / 2, vh / 2); }
-    else if (k === '-' || k === '_') { e.preventDefault(); zoomTo(zT / 1.4, vw / 2, vh / 2); }
-    else if (k === '0') { e.preventDefault(); wholeView(); }
-    else if (free && z > 1.001 && /^Arrow/.test(k)) {
-      e.preventDefault();
-      var step = 80;
-      tx += k === 'ArrowLeft' ? step : k === 'ArrowRight' ? -step : 0;
-      ty += k === 'ArrowUp' ? step : k === 'ArrowDown' ? -step : 0;
-      apply();
+      if (body.classList.contains('zoomed')) { e.preventDefault(); e.stopImmediatePropagation(); $('bZoom').click(); lo.focus({ preventScroll: true }); }
     }
   }, true);
 
@@ -719,5 +618,5 @@
   // crossing the line between the room and the plain page (a window made narrow, a tablet turned) starts the page afresh
 
   // (the reload on crossing that line is set up in index.html's head, so a page that opened plain also comes back to the room)
-  window.__room = { curtain: curtain, replay: replay, enter: enter, view: function () { return { z: z, tx: tx, ty: ty, s0: s0 }; }, zoomTo: zoomTo, wholeView: wholeView, openPanel: function (a) { openPanel(a, document.querySelector('.obj[data-act="' + a + '"]')); } };
+  window.__room = { curtain: curtain, replay: replay, enter: enter, view: function () { var b = base(); return { tx: b.tx, ty: b.ty, s0: s0 }; }, openPanel: function (a) { openPanel(a, document.querySelector('.obj[data-act="' + a + '"]')); } };
 })();

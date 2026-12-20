@@ -6,10 +6,8 @@ html.roommode body::after{display:none}
 html.roommode main,html.roommode #foot,html.roommode #dado{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* ---------- the room (one 1440 x 900 picture, scaled to the window, zoomed and moved as a whole) ---------- */
+/* ---------- the room (one 1440 x 900 picture, scaled to the window) ---------- */
 #room{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:default;color:#211a13}
-#room.can-pan{cursor:grab}
-#room.panning,#room.panning *{cursor:grabbing!important}
 #world{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0}
 .rwall{position:absolute;left:-1600px;top:-1300px;width:4640px;height:2116px}
 html[data-wall="sage"] .rwall{background-attachment:scroll;background-position:1600px 1300px,0 0,0 0,0 0,0 0}
@@ -147,8 +145,6 @@ html.kbd #world .obj:focus-visible,html.kbd #world .rlight:focus-visible,html.kb
 .rfoot button{all:unset;cursor:pointer;color:#e7dcc0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(231,220,192,.45);padding:3px 2px;text-shadow:0 1px 2px rgba(0,0,0,.6);font:italic 15px/1 "Fell",Georgia,serif;border:0}
 .rfoot button:hover{text-decoration-color:#e7dcc0}
 .rfoot button:focus-visible{outline:1.5px dashed #e7dcc0;outline-offset:3px}
-.rfoot button[disabled]{opacity:.4;cursor:default;text-decoration:none}
-.rfoot .zl{color:rgba(231,220,192,.6);font:13px/1 "Fell SC",Georgia,serif;letter-spacing:.08em;min-width:34px}
 
 /* ---------- pages that come off the wall ---------- */
 #rscrim{position:fixed;inset:0;z-index:30;background:rgba(18,13,8,.30);opacity:0;transition:opacity .35s}
