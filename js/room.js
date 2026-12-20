@@ -411,7 +411,7 @@
     lastO = o;
     var b0 = base(), it = $('introTitle');
     var rx = b0.tx + 500 * s0, ry = b0.ty + 40 * s0, rsc = s0;
-    var csc = Math.min(660, vw * 0.47) / 440, cx = vw / 2 - 220 * csc, cy = vh * 0.22;
+    var csc = Math.min(660, vw * 0.47) / 440, cx = vw / 2 - 220 * csc, cy = b0.ty + DH * s0 * 0.22;
     // the invitation reads as the caption of the hanging title: a fixed gap under the title as it hangs on the closed curtain
     $('invite').style.top = Math.round(cy + it.offsetHeight * csc + 56) + 'px';
     var t = reduced ? (o > 0.5 ? 1 : 0) : smooth(0.03, 0.8, o);
