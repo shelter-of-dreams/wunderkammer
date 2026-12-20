@@ -145,6 +145,7 @@ window.KO={"ui":{"A digital cabinet modelled on those kept by Dutch collectors i
 "Place here: shelf …":"여기에 놓기: 선반 …",
 "Place here: on top of the cabinet":"여기에 놓기: 장식장 위",
 "Play the gramophone: J. S. Bach, Aria from the Goldberg Variations, on a digital harpsichord, by Membeth":"축음기 틀기. 요한 제바스티안 바흐의 골드베르크 변주곡 중 아리아. 디지털 하프시코드 연주, Membeth.",
+"Play the gramophone: God Rest You Merry, Gentlemen, sung by the Carol Singers, an Edison recording of 1917":"축음기 틀기. 크리스마스 캐럴 「God Rest You Merry, Gentlemen」. 캐럴 싱어스 합창, 1917년 에디슨 녹음.",
 "Close the glass doors":"유리문 닫기",
 "Light the candles":"촛불 켜기",
 "How to Look":"보는 법",

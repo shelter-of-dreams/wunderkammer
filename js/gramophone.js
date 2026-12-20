@@ -356,7 +356,7 @@
     ac.style.transform = 'rotate(0.1rad)'; drawRecord();
     return { el: [bc, rc, ac], toggle: function () {
       playing = !playing;
-      if (playing && !snd && Gramophone.src) snd = Sound(Gramophone.src);
+      if (playing && !snd && Gramophone.src) snd = Sound(Gramophone.src, Gramophone.gain, Gramophone.surface);
       if (snd) snd.wake();
       if (!raf) raf = requestAnimationFrame(frame); return playing;
     }, get playing() { return playing; } };
@@ -364,12 +364,13 @@
 
   // ---------- the sound: the recording played through a horn, at the turntable's speed, with surface noise ----------
   // set(spin 0..1, needle 0..1): spin is the playback rate (so starting and stopping bend the pitch), needle the level.
+  // gain brings a recording to the level the horn wants; surface is how much groove noise is laid over it.
   var AC = null, BUF = {};
-  function Sound(url) {
+  function Sound(url, gain, surface) {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     var A = AC, out = A.createGain(); out.gain.value = 0; out.connect(A.destination);
     // the horn: no deep bass, no top, a hump around 1.5 kHz, a little edge, mono
-    var mono = A.createGain(); mono.channelCount = 1; mono.channelCountMode = 'explicit'; mono.channelInterpretation = 'speakers'; mono.gain.value = 1.15;   // the recording (about -21 dB in the horn's band) set just at the horn's edge
+    var mono = A.createGain(); mono.channelCount = 1; mono.channelCountMode = 'explicit'; mono.channelInterpretation = 'speakers'; mono.gain.value = gain;   // set just at the horn's edge
     var hp = A.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 260; hp.Q.value = 0.8;
     var pk = A.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 1500; pk.Q.value = 0.9; pk.gain.value = 5;
     var lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200; lp.Q.value = 0.7;
@@ -384,7 +385,7 @@
       for (var j = 0; j < len; j++) d[at + j] += amp * Math.exp(-j / (len / 4)) * (j % 2 ? -0.6 : 1); }
     var surf = A.createBufferSource(); surf.buffer = nb; surf.loop = true;
     var sbp = A.createBiquadFilter(); sbp.type = 'bandpass'; sbp.frequency.value = 2600; sbp.Q.value = 0.6;
-    var sg = A.createGain(); sg.gain.value = 0.12; surf.connect(sbp); sbp.connect(sg); sg.connect(out); surf.start();
+    var sg = A.createGain(); sg.gain.value = surface; surf.connect(sbp); sbp.connect(sg); sg.connect(out); surf.start();
     var LEADIN = 1.2;   // seconds of bare groove once the needle is fully down, so its landing never covers the first notes
     var src = null, pos = 0, t = 0, led = 0, buf = null, ready = false;
     (BUF[url] || (BUF[url] = fetch(url).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { A.decodeAudioData(b, ok, no); }); })))
@@ -413,6 +414,14 @@
   // The console stands against the wall left of the cabinet (its right edge 14 px short of the cabinet's 425), feet on the floor
   // line the cabinet's feet stand on (862); the gramophone's case sits in the middle of its top. Painted once the room is up, in idle time.
   var FLOOR = 862, RIGHT = 425 - 14;
+  // The record on the turntable: a carol from the first of December to Epiphany, the aria the rest of the year.
+  var ARIA = { src: 'audio/goldberg_aria_membeth.mp3', gain: 1.15, surface: 0.12,   // about -21 dB in the horn's band
+    label: 'Play the gramophone: J. S. Bach, Aria from the Goldberg Variations, on a digital harpsichord, by Membeth',
+    tag: 'J. S. Bach · Aria · digital harpsichord · Membeth, CC0' };
+  var CAROL = { src: 'audio/god_rest_carol_singers_1917.mp3', gain: 0.85, surface: 0.04,   // an old cylinder brings its own noise
+    label: 'Play the gramophone: God Rest You Merry, Gentlemen, sung by the Carol Singers, an Edison recording of 1917',
+    tag: 'God Rest You Merry, Gentlemen · The Carol Singers · Edison, 1917' };
+  function record(d) { var m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 6) ? CAROL : ARIA; }
   function mount() {
     var world = document.getElementById('world'); if (!world || document.getElementById('rgram')) return;
     var box = document.createElement('div'); box.id = 'rgram'; world.appendChild(box);
@@ -421,12 +430,12 @@
     var oy = FLOOR - c.front * SC, foot = document.createElement('i'); foot.className = 'gfoot';
     foot.style.cssText = 'left:' + (cx - 17 * SC) + 'px;top:' + (oy - 6) + 'px;width:' + (34 * SC) + 'px';
     box.appendChild(foot);
-    Gramophone.src = 'audio/goldberg_aria_membeth.mp3';
+    var rec = record(new Date()); Gramophone.src = rec.src; Gramophone.gain = rec.gain; Gramophone.surface = rec.surface;
     var gm = Gramophone(box, cx, oy, 3);
     var b = document.createElement('button'); b.className = 'gplay'; b.setAttribute('aria-pressed', 'false');
-    b.setAttribute('aria-label', 'Play the gramophone: J. S. Bach, Aria from the Goldberg Variations, on a digital harpsichord, by Membeth');
+    b.setAttribute('aria-label', rec.label);
     b.style.cssText = 'left:' + (cx - 28 * SC) + 'px;top:' + (oy - 60 * SC) + 'px;width:' + (48 * SC) + 'px;height:' + (60 * SC) + 'px';
-    b.innerHTML = '<span class="tag">Play the gramophone<small>J. S. Bach · Aria · digital harpsichord · Membeth, CC0</small></span>';
+    b.innerHTML = '<span class="tag">Play the gramophone<small>' + rec.tag + '</small></span>';
     window.trDom(b);
     b.onclick = function () { var on = gm.toggle(); b.setAttribute('aria-pressed', on); b.querySelector('.tag').firstChild.nodeValue = T(on ? 'Lift the needle' : 'Play the gramophone'); };
     box.appendChild(b);
@@ -438,5 +447,5 @@
   }
   function go() { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(mount); }
   if (document.readyState === 'complete') go(); else addEventListener('load', go);
-  window.Gramophone = { _ac: function () { return AC; } };
+  window.Gramophone = { _ac: function () { return AC; }, record: record };
 })();

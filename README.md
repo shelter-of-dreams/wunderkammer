@@ -24,6 +24,8 @@ Photographs were cut out and lightly retouched for display; the museum photograp
 
 The gramophone in the room plays J. S. Bach, Aria from the Goldberg Variations, BWV 988, on a digital harpsichord (Yamaha Clavinova CLP-470) tuned to Werckmeister III, by Membeth ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bach.Aria.Goldberg-Variationen.WerckmeisterIII.Harpsichord.Raumklang.ogg), 2012, CC0; `audio/`). The horn's tone, the surface noise and the turntable's speed are added in the browser; the file is the MP3 copy made by Wikimedia Commons, unaltered. The gramophone and its console table are drawn in code, the table after a gilt limewood console of 1750 in the Rijksmuseum (BK-16855-A).
 
+From 1 December to 6 January it plays a carol instead: "God Rest You Merry, Gentlemen", sung by the Carol Singers with orchestra, recorded by Edison in 1917 (Blue Amberol 3346; [cylinder 5588](http://www.library.ucsb.edu/OBJID/Cylinder5588), University of California, Santa Barbara Library; `audio/`). The recording is in the public domain in the United States; the file is the library's transfer, unrestored and unaltered.
+
 While it plays, the room has small sounds of its own. The curtain rings are cut from "Open Close Curtain" by shelbyshark ([Freesound](https://freesound.org/people/shelbyshark/sounds/521218/), CC0; `audio/`), made mono and played a little lower; the drawers and the glass doors are made in the browser.
 
 ## Type
