@@ -1,0 +1,66 @@
+/* js/gifts.js: the presents on the floor at Christmas and the card each thing is laid in */
+@font-face{font-family:"XmasKo";src:url(../fonts/xmas-ko.woff2) format("woff2")}
+@font-face{font-family:"XmasSong";src:url(../fonts/xmas-song.woff2) format("woff2")}
+/* 선물상자: 방 좌표(1440x900) 안에 놓인다. 벽 물건은 커서를 대면 20~22로 올라오므로 그보다 앞, 손에 든 돋보기(30)보다는 뒤 */
+.gift{all:unset;position:absolute;z-index:25;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gift img{position:absolute;display:block;max-width:none;pointer-events:none;user-select:none}
+.gift .foot{position:absolute;left:-3%;right:-5%;bottom:-3px;height:8px;border-radius:50%;background:rgba(10,6,3,.6);filter:blur(3px)}
+.gift .well{position:absolute;left:-60px;right:-60px;bottom:1px;height:300px;overflow:hidden;pointer-events:none}
+.gift .thing{left:50%;bottom:0;visibility:hidden;filter:drop-shadow(1px 2px 1.5px rgba(16,9,5,.45))}
+.gift .g-lid{filter:drop-shadow(0 1.5px 1.5px rgba(14,8,4,.45))}
+.gift .g-loose{opacity:0}
+.gift .tag{position:absolute;left:50%;bottom:calc(100% + 24px);transform:translate(-50%,4px);opacity:0;white-space:nowrap;pointer-events:none;font:italic 15px/1.3 "Fell",Georgia,serif;color:#1d1a16;background:var(--paper,#efe6d2);box-shadow:0 0 0 1px #7c7468;padding:3px 10px;transition:opacity .18s,transform .18s;z-index:20}
+.gift:hover .tag,html.kbd .gift:focus-visible .tag{opacity:1;transform:translate(-50%,0)}
+.gift:focus-visible{outline:none}
+html.kbd .gift:focus-visible{outline:1.5px dashed rgba(240,228,200,.8);outline-offset:5px}
+/* 상자가 바로 아래 놓인 벽 물건: 이름표를 위로 편다. 돋보기는 상자에서 나온 유물과 겹치지 않게 위로 옮겨 건다 (원래 left 360, top 712) */
+html.noel #oLoupe{left:381px;top:593px}
+html.noel #world .piece:is(:has(>img[src*="pd_682f05f1"]),:has(>img[src*="met_454718"]),:has(>img[src*="cma_154774"])) .tag{top:auto;bottom:calc(100% + 10px)}
+html.noel #rgram .gtable .tag{bottom:128px}
+/* 카드: 가운데가 접힌 한 장. 겉장이 왼쪽으로 넘어가며 안이 보인다 */
+.xm{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(18,12,7,.62);opacity:0;transition:opacity .35s;--w:min(410px,44vw);--h:min(600px,88vh);color:#231d16}
+.xm.on{opacity:1}
+.xbook{position:relative;width:calc(var(--w)*2);height:var(--h);perspective:2200px;transition:transform 1.15s cubic-bezier(.45,.05,.25,1)}
+.xbook.shut{transform:translateX(calc(var(--w)*-.5))}
+.xpage{position:absolute;top:0;width:var(--w);height:100%;box-sizing:border-box;background:#f0e7d1 url(../img/xmas/paper.webp);background-size:420px}
+.xpage::after{content:"";position:absolute;inset:11px;border:1px solid #8c2a22;outline:1px solid rgba(140,42,34,.45);outline-offset:3px;pointer-events:none}
+.xright{left:50%;box-shadow:5px 12px 26px rgba(10,6,3,.5)}
+.xleaf{position:absolute;left:50%;top:0;width:var(--w);height:100%;transform-origin:0 50%;transform-style:preserve-3d;transform:rotateY(-180deg);transition:transform 1.15s cubic-bezier(.45,.05,.25,1)}
+.shut .xleaf{transform:rotateY(0deg)}
+.xleaf .xpage{left:0;backface-visibility:hidden}
+.xleaf .xin{transform:rotateY(180deg)}
+.xin,.xright{--fold:rgba(70,48,28,.2)}
+.xin::before,.xright::before{content:"";position:absolute;top:0;bottom:0;width:26px;pointer-events:none}
+.xin::before{right:0;background:linear-gradient(to left,var(--fold),transparent)}
+.xright::before{left:0;background:linear-gradient(to right,var(--fold),transparent)}
+.xcover{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3%;text-align:center}
+.xcover img{height:56%;max-width:74%;object-fit:contain;filter:drop-shadow(1px 2px 1px rgba(40,22,10,.35))}
+.xcover b{font:400 clamp(27px,3vw,39px)/1.1 "Fraktur",serif;color:#7d1f1a}
+.xcover i{font:italic 17px "Fell",Georgia,serif}
+.xin{display:grid;grid-template-rows:1fr auto;padding:38px 34px 40px;text-align:center}
+.xslot{position:relative;min-height:0}
+.xin h2{margin:14px 0 2px;font:400 23px/1.2 "Fell SC",Georgia,serif;letter-spacing:.03em;text-wrap:balance}
+.xin p{margin:0;font:italic 17px/1.35 "Fell",Georgia,serif}
+/* 글은 안쪽 테두리(11px) 안에서만 구른다 */
+.xtext{position:absolute;inset:15px;box-sizing:border-box;padding:21px 19px 19px 23px;overflow:auto;scrollbar-width:thin;font:17px/1.48 "Fell",Georgia,serif;display:flex;flex-direction:column}
+.xtext>.mid{margin:auto 0}
+.xtext .to{font:27px/1.2 "Pinyon",cursive;color:#7d1f1a;margin:0 0 10px}
+.xtext p{margin:0 0 .7em;text-wrap:pretty}
+.xtext .how{font-style:italic}
+.xtext dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:14px 0 10px;padding-top:11px;border-top:1px solid rgba(125,31,26,.5);font-size:15px;line-height:1.35}
+.xtext dt{font-family:"Fell SC",Georgia,serif;color:#6b5a48}.xtext dd{margin:0}
+.xtext a{color:inherit;text-underline-offset:3px}
+.xtext .lic{font-size:13px;line-height:1.35;color:#665a4b;margin:0}
+.xacts{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}
+.xacts button{all:unset;cursor:pointer;font:italic 16px "Fell",Georgia,serif;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(35,29,22,.45)}
+.xacts button:hover{text-decoration-color:#231d16}.xacts button:focus-visible,.xtext a:focus-visible{outline:1.5px dashed #2a2119;outline-offset:3px}
+.xfly{position:fixed;z-index:71;left:0;top:0;transform-origin:0 0;pointer-events:none;filter:drop-shadow(3px 6px 5px rgba(20,12,6,.4))}
+html[lang="ko"] .xm,html[lang="ko"] .gift .tag{font-family:"Fell","Noto Serif KR","Batang",serif;word-break:keep-all}
+html[lang="ko"] .xtext{font:500 15.5px/1.72 "XmasKo","Fell","Noto Serif KR","Batang",serif}
+html[lang="ko"] .xtext dl{font-size:14px}html[lang="ko"] .xtext .lic{font-size:12.5px}
+html[lang="ko"] .xtext .to{font:400 21px/1.3 "XmasSong","Fell","Song Myung","Batang",serif}
+html[lang="ko"] .xin h2{font:400 22px/1.4 "XmasSong","Fell","Song Myung","Batang",serif;letter-spacing:0}
+html[lang="ko"] .xin p,html[lang="ko"] .xtext .how,html[lang="ko"] .xacts button,html[lang="ko"] .gift .tag{font-family:"XmasKo","Fell","Batang",serif;font-style:normal}
+html[lang="ko"] .xtext dt{font-family:"XmasSong","Batang",serif}
+@media (prefers-reduced-motion:reduce){.xm,.xbook,.xleaf,.gift .tag{transition-duration:.01s}}
+.xm.calm,.calm .xbook,.calm .xleaf{transition:none}

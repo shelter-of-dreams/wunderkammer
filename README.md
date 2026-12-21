@@ -26,6 +26,8 @@ The gramophone in the room plays J. S. Bach, Aria from the Goldberg Variations, 
 
 From 1 December to 6 January it plays a carol instead: "God Rest You Merry, Gentlemen", sung by the Carol Singers with orchestra, recorded by Edison in 1917 (Blue Amberol 3346; [cylinder 5588](http://www.library.ucsb.edu/OBJID/Cylinder5588), University of California, Santa Barbara Library; `audio/`). The recording is in the public domain in the United States; the file is the library's transfer, unrestored and unaltered.
 
+From 1 December to 6 January the room keeps Christmas. The wall is painted madder red unless the visitor has dressed it otherwise; the stag wears a wreath of holly cut from two Met prints in the public domain (a chromolithograph published by L. Prang & Co., 412757, and a watercolour of holly leaves, 386439); and three presents stand on the floor. The presents are bandboxes of about 1830 in the Cooper Hewitt, Smithsonian Design Museum (18204345, 18180245, 18438407; photographs in the public domain, from Wikimedia Commons), cut out, with string drawn in. Each holds, in turn, one of ten Met objects in the public domain, and its card names the record. The card's paper is the grain of the watercolour's blank sheet.
+
 While it plays, the room has small sounds of its own. The curtain rings are cut from "Open Close Curtain" by shelbyshark ([Freesound](https://freesound.org/people/shelbyshark/sounds/521218/), CC0; `audio/`), made mono and played a little lower; the drawers and the glass doors are made in the browser.
 
 ## Type

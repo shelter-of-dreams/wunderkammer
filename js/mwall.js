@@ -28,7 +28,7 @@
   // name: [image, frame cm (0 = bare), frame kind, cm (longest side), width/height, label, holding institution]
   var P = {
     vanitas: ['pd_a64decca', 6, 'eb', 82.6, .655, 'Vanitas Still Life · Jacques de Gheyn II, 1603', 'The Met'],
-    stag: ['wc_43853297', 0, '', 115, .557, 'Mounted stag head', 'Schloss Rothestein · documented 2013'],
+    stag: ['wc_43853297', 0, '', 115, .557, 'Mounted stag head', 'Schloss Rothestein · documented 2013', window.NOEL ? 'noel.webp' : 'webp'],
     heem: ['pd_a71a89e7', 6, 'gi', 69.6, .812, 'Vase of Flowers · Jan Davidsz de Heem, c. 1660', 'National Gallery of Art, Washington'],
     pan: ['met_257613', 0, '', 28.3, .46, 'Mask of Pan · 1st century', 'The Met'],
     durer: ['pd_888f3c82', 2.5, 'gi', 14.2, .804, 'Stag beetle · Albrecht Dürer, 1505', 'J. Paul Getty Museum'],

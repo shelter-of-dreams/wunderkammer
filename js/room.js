@@ -96,7 +96,7 @@
     ['pd_7c3af191', 2.5, 'pw', 67, 1.328, 23.5, 412.69, 'Nautilus shell · Orra White Hitchcock, 1828–40', 'Amherst College Archives'],
     ['pd_a71a89e7', 6, 'gi', 69.6, .812, 104, 55, 'Vase of Flowers · Jan Davidsz de Heem, c. 1660', 'National Gallery of Art, Washington'],
     ['met_24670', 0, '', 27.9, 2.485, 23.65, 182.6, 'Powder horn · 1770', 'The Met'],
-    ['wc_43853297', 0, '', 115, .557, 294.44, 175, 'Mounted stag head', 'Schloss Rothestein · documented 2013'],
+    ['wc_43853297', 0, '', 115, .557, 294.44, 175, 'Mounted stag head', 'Schloss Rothestein · documented 2013', '', window.NOEL ? 'noel.webp' : 'webp'],   // at Christmas with a wreath of holly (js/gifts.js)
     ['pd_970804cd', 4, 'pw', 48, .687, -240, 400, 'Metamorphosis of the insects of Surinam · Maria Sibylla Merian, 1705', 'Smithsonian Libraries and Archives'],
     ['pd_9da070e0', 4, 'pw', 48, .711, 97.42, 555.78, 'Ivory-billed woodpecker · Mark Catesby, 1731', 'Smithsonian Libraries and Archives'],
     ['met_9628', 0, '', 17.8, .693, 214, 636, 'Wall pocket · c. 1745', 'The Met'],
@@ -115,11 +115,11 @@
     ['met_189747', 0, '', 29.2, 1.257, 244, 432, 'Two-light wall bracket · c. 1810', 'The Met', CANDLES],
     ['met_25415', 0, '', 56.5, .989, 1430, 521, 'Shield · c. 1560', 'The Met'],
     ['met_27218', 0, '', 48.3, .968, 1436, 395, 'Shield · first half 17th century', 'The Met'],
-    ['pd_682f05f1', 2.5, 'pw', 40, 1.458, 1027, 704, 'A mermaid · Louis Renard, 1754', 'Ernst Mayr Library, Harvard'],
+    ['pd_682f05f1', 2.5, 'pw', 40, 1.458, 1027, window.NOEL ? 690 : 704, 'A mermaid · Louis Renard, 1754', 'Ernst Mayr Library, Harvard'],
     ['pd_aa48095e', 3, 'pw', 33, .752, 1200.31, 305.4, 'Great Barrier Reef fishes · William Saville-Kent, 1893', 'Collection not identified'],
     ['pd_888f3c82', 2.5, 'gi', 14.2, .804, 965, 132.92, 'Stag beetle · Albrecht Dürer, 1505', 'J. Paul Getty Museum'],
     ['pd_a870edd8', 2.5, 'gi', 16.6, .664, 207, 510, 'Dragonfly, pear and carnation · Joris Hoefnagel, 1561–96', 'J. Paul Getty Museum'],
-    ['met_454718', 3, 'pw', 53.7, 1.451, 1145, 704.78, 'Two sides of a Bengal river fish · c. 1804', 'The Met'],
+    ['met_454718', 3, 'pw', 53.7, 1.451, 1145, window.NOEL ? 691 : 704.78, 'Two sides of a Bengal river fish · c. 1804', 'The Met'],
     // Barometers beyond the bell-pull; the botanical prints finish both blocks.
     ['met_206967', 0, '', 116.2, .292, 1334, 55, 'Wall barometer-thermometer · c. 1760', 'The Met'],
     ['met_629573', 0, '', 106.7, .292, 1351.2, 343.88, 'Wheel barometer · c. 1841–45', 'The Met'],
@@ -140,7 +140,7 @@
     ['met_193696', 0, '', 13.7, 0.602, 1158, 322, 'Portrait of a lady · 1560–80', 'The Met'],
     ['cma_140480', 0, '', 5.6, 0.424, 227, 708, 'Spoon with Saint Paul as an athlete · 350–400', 'Cleveland Museum of Art'],
     ['cma_152340', 0, '', 5.8, 0.833, 430, 88, 'Seal of Doge Michele Steno · 1400–09', 'Cleveland Museum of Art'],
-    ['cma_154774', 0, '', 12, 2.679, 1062, 792, 'Powder horn · 17th–18th century', 'Cleveland Museum of Art']
+    ['cma_154774', 0, '', 12, 2.679, window.NOEL ? 1143 : 1062, window.NOEL ? 799 : 792, 'Powder horn · 17th–18th century', 'Cleveland Museum of Art']   // at Christmas this and the two pictures above it stand clear of the presents
   ];
   var HANG_HTML = HANG.map(function (h) {
     var L = h[3] * PXCM, w = h[4] >= 1 ? L : L * h[4], ht = h[4] >= 1 ? L / h[4] : L, f = h[1] * PXCM;

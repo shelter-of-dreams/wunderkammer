@@ -17,7 +17,7 @@
     cv.width = Math.round((w + 2 * pad) * res); cv.height = Math.round(h * res);
     cv.style.cssText = 'position:absolute;left:' + -pad + 'px;top:0;width:' + (w + 2 * pad) + 'px;height:' + h + 'px;pointer-events:none';
     var gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true }); if (!gl) return Promise.reject(new Error('no webgl'));
-    return Promise.all([load(base + 'stag.webp'), load(base + 'depth.png')]).then(function (im) {
+    return Promise.all([load(base + (window.NOEL ? 'stag_noel.webp' : 'stag.webp')), load(base + 'depth.png')]).then(function (im) {
       function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
       var p = gl.createProgram();
       gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec3 a;uniform float th;varying vec2 uv;varying float sh;' +

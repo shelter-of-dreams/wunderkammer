@@ -414,7 +414,7 @@
   // The console stands against the wall left of the cabinet (its right edge 14 px short of the cabinet's 425), feet on the floor
   // line the cabinet's feet stand on (862); the gramophone's case sits in the middle of its top. Painted once the room is up, in idle time.
   var FLOOR = 862, RIGHT = 425 - 14;
-  // The record on the turntable: a carol from the first of December to Epiphany, the aria the rest of the year.
+  // The record on the turntable: a carol at Christmas (window.NOEL: the first of December to Epiphany), the aria the rest of the year.
   var ARIA = { src: 'audio/goldberg_aria_membeth.mp3', gain: 1.15, surface: 0.12,   // about -21 dB in the horn's band
     label: 'Play the gramophone: J. S. Bach, Aria from the Goldberg Variations, on a digital harpsichord, by Membeth',
     tag: 'J. S. Bach · Aria · digital harpsichord · Membeth, CC0' };
@@ -430,7 +430,7 @@
     var oy = FLOOR - c.front * SC, foot = document.createElement('i'); foot.className = 'gfoot';
     foot.style.cssText = 'left:' + (cx - 17 * SC) + 'px;top:' + (oy - 6) + 'px;width:' + (34 * SC) + 'px';
     box.appendChild(foot);
-    var rec = record(new Date()); Gramophone.src = rec.src; Gramophone.gain = rec.gain; Gramophone.surface = rec.surface;
+    var rec = window.NOEL ? CAROL : ARIA; Gramophone.src = rec.src; Gramophone.gain = rec.gain; Gramophone.surface = rec.surface;
     var gm = Gramophone(box, cx, oy, 3);
     var b = document.createElement('button'); b.className = 'gplay'; b.setAttribute('aria-pressed', 'false');
     b.setAttribute('aria-label', rec.label);

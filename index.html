@@ -15,9 +15,11 @@
 <meta property="og:image:alt" content="Dark green curtains with a paper banner reading Cabinet of Curiosities">
 <meta name="twitter:card" content="summary_large_image">
 <script>/* wide screens with a mouse enter the cabinet through a room behind curtains (css/room.css, js/room.js); ?flat keeps the plain page */window.ROOM_MQ='(min-width:900px) and (min-height:560px) and (hover:hover) and (pointer:fine)';try{var q=new URLSearchParams(location.search);if(!q.has('flat')&&(q.has('room')||matchMedia(ROOM_MQ).matches))document.documentElement.classList.add('roommode');/* a window resized across the line (either way) starts the page afresh in the other mode */if(!q.has('flat')&&!q.has('room')){var m=matchMedia(ROOM_MQ);if(m.addEventListener)m.addEventListener('change',function(){location.reload();});}/* phones: the page stays hidden behind the colour of the curtain until js/mcurtain.js has hung it, so nothing shows first */var h=document.documentElement;if(!h.classList.contains('roommode')&&!q.has('flat')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('mcur-pre');setTimeout(function(){h.classList.remove('mcur-pre');},4000);}}catch(e){}</script>
+<script>/* Christmas, from the first of December to Epiphany: the wall, the carol, the stag's wreath and the presents (?noel=1 or ?noel=0 to see either) */window.NOEL=(function(d,q){if(q)return q==='1';return d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);})(new Date(),new URLSearchParams(location.search).get('noel'));if(window.NOEL)document.documentElement.classList.add('noel');</script>
 <style>html.mcur-pre{background:#0e2017}html.mcur-pre body>*:not(#mcur){visibility:hidden}</style>
 <link rel="stylesheet" href="css/drawer.css">
 <link rel="stylesheet" href="css/room.css">
+<link rel="stylesheet" href="css/gifts.css">
 
 <style>
 @font-face{font-family:"Fraktur";src:url(fonts/unifraktur-maguntia.ttf) format("truetype");font-display:block}
@@ -344,7 +346,7 @@ main>.langlink{display:block;grid-column:1/-1;width:max-content;margin:14px auto
     <div class="wpact"><button type="button" class="wplink" id="wpSave">Save this picture</button><button type="button" class="wplink" id="wpClose">Close</button></div>
   </div>
 </div>
-<footer id="foot">Images and data: The Metropolitan Museum of Art (public domain), Smithsonian Institution (CC0), Rijksmuseum (CC0 and Public Domain Mark), Cooper Hewitt, Smithsonian Design Museum (wallpapers, CC0), National Museums Liverpool (CC0; pink-headed duck CC BY 4.0, National Museums Liverpool), Naturalis Biodiversity Center (CC0), Finnish Museum of Natural History (CC0), Natural History Museum of Utah (public domain), Wellcome Collection (CC BY 4.0: eye models, anatomical and memento mori figures, a microscope, a mandrake and other marvels). Music: J. S. Bach, Aria from the Goldberg Variations, on a digital harpsichord, by Membeth, Wikimedia Commons (CC0); at Christmas, God Rest You Merry, Gentlemen, sung by the Carol Singers, Edison, 1917, UC Santa Barbara Library (public domain in the United States). Each card gives its source and licence. Gallery locations are as of the date the data was gathered. Type: IM Fell and IM Fell French Canon, digitally reproduced by Igino Marini, UnifrakturMaguntia, Monsieur La Doulaise and Pinyon Script (SIL Open Font Licence).<span class="copy">© 2026 Shelter of Dreams: design, drawing and code. Museum images, data and typefaces remain under their own licences.</span></footer>
+<footer id="foot">Images and data: The Metropolitan Museum of Art (public domain), Smithsonian Institution (CC0), Rijksmuseum (CC0 and Public Domain Mark), Cooper Hewitt, Smithsonian Design Museum (wallpapers, CC0; at Christmas, three bandboxes of about 1830, public domain), National Museums Liverpool (CC0; pink-headed duck CC BY 4.0, National Museums Liverpool), Naturalis Biodiversity Center (CC0), Finnish Museum of Natural History (CC0), Natural History Museum of Utah (public domain), Wellcome Collection (CC BY 4.0: eye models, anatomical and memento mori figures, a microscope, a mandrake and other marvels). Music: J. S. Bach, Aria from the Goldberg Variations, on a digital harpsichord, by Membeth, Wikimedia Commons (CC0); at Christmas, God Rest You Merry, Gentlemen, sung by the Carol Singers, Edison, 1917, UC Santa Barbara Library (public domain in the United States). Each card gives its source and licence. Gallery locations are as of the date the data was gathered. Type: IM Fell and IM Fell French Canon, digitally reproduced by Igino Marini, UnifrakturMaguntia, Monsieur La Doulaise and Pinyon Script (SIL Open Font Licence).<span class="copy">© 2026 Shelter of Dreams: design, drawing and code. Museum images, data and typefaces remain under their own licences.</span></footer>
 <div class="toast" id="toast"></div>
 <script>
 {
@@ -892,9 +894,9 @@ const SWATCH={walnut:'#3a2a20',ebony:'#151312',oxblood:'#4a1c18',verdigris:'#233
 const RKEY='curio-room-v1';let room={wall:'sage',paper:'plain',wood:'walnut'};
 try{Object.assign(room,JSON.parse(localStorage.getItem(RKEY)||'{}'));}catch(e){}
 if(!['plain','stars','lily','bdamask','scroll'].includes(room.paper))room.paper='plain';
-// From the first of December to Epiphany (the carol's dates, js/gramophone.js) a room never dressed is painted madder red, and the red joins
+// At Christmas (window.NOEL, at the top of the page) a room never dressed is painted madder red, and the red joins
 // the wall colours. It is lent: what is stored is the wall it covers, with noel 'on' or 'off' once the visitor has chosen, forgotten afterwards.
-const NOEL=(d=>d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6))(new Date());let ownWall=room.wall;
+const NOEL=window.NOEL;let ownWall=room.wall;
 if(!NOEL)delete room.noel;else{WALLS.madder=['#8f3a32','#7c2f29','#642420'];if(room.noel==='on'||(!room.noel&&room.wall==='sage'&&room.paper==='plain'))room.wall='madder';}
 const dress=o=>{Object.assign(room,o);if(room.wall!=='madder')ownWall=room.wall;if(NOEL)room.noel=room.wall==='madder'?'on':'off';applyRoom();};
 const PSZ={stars:[1000,1000]};
@@ -1028,6 +1030,7 @@ saveBtn.onclick=async()=>{if(!lastBlob)return;let dl=null;try{dl=window.claude&&
 <script src="js/candlelight.js"></script>
 <script src="js/mcandle.js"></script>
 <script src="js/stag.js"></script>
+<script src="js/gifts.js"></script>
 <script src="js/roomsounds.js"></script>
 <script src="js/roombake.js"></script>
 <script>/* the language link: last of the words at the foot of the room; the last line of the page on a phone; beside the cabinet's two words on the plain page */
