@@ -17,7 +17,7 @@
     cv.width = Math.round((w + 2 * pad) * res); cv.height = Math.round(h * res);
     cv.style.cssText = 'position:absolute;left:' + -pad + 'px;top:0;width:' + (w + 2 * pad) + 'px;height:' + h + 'px;pointer-events:none';
     var gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true }); if (!gl) return Promise.reject(new Error('no webgl'));
-    return Promise.all([load(base + (window.NOEL ? 'stag_noel.webp' : 'stag.webp')), load(base + 'depth.png')]).then(function (im) {
+    return Promise.all([load(base + (window.NOEL_ACT >= 1 ? 'stag_noel.webp' : 'stag.webp')), load(base + 'depth.png')]).then(function (im) {
       function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
       var p = gl.createProgram();
       gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec3 a;uniform float th;varying vec2 uv;varying float sh;' +
@@ -36,8 +36,9 @@
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
       // brought down to the canvas's own size first (no shimmer)
       var tc = document.createElement('canvas'); tc.width = Math.min(im[0].width, Math.round(w * res * 1.25)); tc.height = Math.round(tc.width * PH / PW);
-      var tg = tc.getContext('2d'); tg.imageSmoothingQuality = 'high'; tg.drawImage(im[0], 0, 0, tc.width, tc.height);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc);
+      var tg = tc.getContext('2d'); tg.imageSmoothingQuality = 'high';
+      function skin(pic) { tg.clearRect(0, 0, tc.width, tc.height); tg.drawImage(pic, 0, 0, tc.width, tc.height); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc); }
+      skin(im[0]);
       [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D, k[0], k[1]); });
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.viewport(0, 0, cv.width, cv.height);
       function draw() { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(th, S.angle * Math.PI / 180); gl.drawElements(gl.TRIANGLES, q.length, gl.UNSIGNED_SHORT, 0); }
@@ -53,6 +54,8 @@
       // dx: how far the hand is to the side of the head, in widths of the stag
       S.look = function (dx) { to(S.max * Math.tanh(dx / 1.2)); clearTimeout(idleT); idleT = setTimeout(function () { to(0); }, S.idle * 1000); };
       S.rest = function () { clearTimeout(idleT); to(0); };
+      // another photograph of the same head (the wreath put on it at Christmas, js/gifts.js)
+      S.wear = function (u) { return load(u).then(function (pic) { skin(pic); draw(); }); };
       S.canvas = cv; draw(); host.appendChild(cv); return S;
     });
   }

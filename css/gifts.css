@@ -64,3 +64,8 @@ html[lang="ko"] .xin p,html[lang="ko"] .xtext .how,html[lang="ko"] .xacts button
 html[lang="ko"] .xtext dt{font-family:"XmasSong","Batang",serif}
 @media (prefers-reduced-motion:reduce){.xm,.xbook,.xleaf,.gift .tag{transition-duration:.01s}}
 .xm.calm,.calm .xbook,.calm .xleaf{transition:none}
+/* the first present: the wall takes the red slowly (window.noelWall in index.html). Registered as colours so they can be eased */
+@property --w1{syntax:'<color>';inherits:true;initial-value:#ced2b4}
+@property --w2{syntax:'<color>';inherits:true;initial-value:#c1c6a4}
+@property --w3{syntax:'<color>';inherits:true;initial-value:#b1b693}
+html.dye{transition:--w1 2.2s ease-in-out,--w2 2.2s ease-in-out .15s,--w3 2.2s ease-in-out .3s}

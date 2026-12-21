@@ -359,7 +359,11 @@
       if (playing && !snd && Gramophone.src) snd = Sound(Gramophone.src, Gramophone.gain, Gramophone.surface);
       if (snd) snd.wake();
       if (!raf) raf = requestAnimationFrame(frame); return playing;
-    }, get playing() { return playing; } };
+    }, get playing() { return playing; },
+    // another record on the turntable (the needle must be up): the next play starts it
+    change: function () { if (snd) snd.dispose(); snd = null; },
+    // where the record lies, on the screen: its middle and the ellipse it makes
+    where: function () { var r = rc.getBoundingClientRect(), R = GR.rr * RS * 2; return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width * R / rc.width, h: r.height * R * K / rc.height }; } };
   }
 
   // ---------- the sound: the recording played through a horn, at the turntable's speed, with surface noise ----------
@@ -407,7 +411,8 @@
         out.gain.setTargetAtTime(0.55 * needle * Math.min(1, spin * 1.5), now, 0.04);
         if (src && needle < 0.02) { var s0 = src; setTimeout(function () { try { s0.stop(); } catch (e) {} }, 200); src = null; }
       },
-      idle: function () { out.gain.setTargetAtTime(0, A.currentTime, 0.05); }
+      idle: function () { out.gain.setTargetAtTime(0, A.currentTime, 0.05); },
+      dispose: function () { try { surf.stop(); } catch (e) {} if (src) try { src.stop(); } catch (e) {} out.disconnect(); }
     };
   }
   // ---------- in the room ----------
@@ -430,14 +435,22 @@
     var oy = FLOOR - c.front * SC, foot = document.createElement('i'); foot.className = 'gfoot';
     foot.style.cssText = 'left:' + (cx - 17 * SC) + 'px;top:' + (oy - 6) + 'px;width:' + (34 * SC) + 'px';
     box.appendChild(foot);
-    var rec = window.NOEL ? CAROL : ARIA; Gramophone.src = rec.src; Gramophone.gain = rec.gain; Gramophone.surface = rec.surface;
+    var rec = window.NOEL_ACT >= 2 ? CAROL : ARIA; Gramophone.src = rec.src; Gramophone.gain = rec.gain; Gramophone.surface = rec.surface;
     var gm = Gramophone(box, cx, oy, 3);
     var b = document.createElement('button'); b.className = 'gplay'; b.setAttribute('aria-pressed', 'false');
     b.setAttribute('aria-label', rec.label);
     b.style.cssText = 'left:' + (cx - 28 * SC) + 'px;top:' + (oy - 60 * SC) + 'px;width:' + (48 * SC) + 'px;height:' + (60 * SC) + 'px';
     b.innerHTML = '<span class="tag">Play the gramophone<small>' + rec.tag + '</small></span>';
     window.trDom(b);
-    b.onclick = function () { var on = gm.toggle(); b.setAttribute('aria-pressed', on); b.querySelector('.tag').firstChild.nodeValue = T(on ? 'Lift the needle' : 'Play the gramophone'); };
+    function says(on) { b.setAttribute('aria-pressed', on); b.querySelector('.tag').firstChild.nodeValue = T(on ? 'Lift the needle' : 'Play the gramophone'); }
+    b.onclick = function () { says(gm.toggle()); };
+    // the second present opened at Christmas holds the carol (js/gifts.js): lift the needle, then put it on and play it
+    window.Gramophone.lift = function () { if (gm.playing) says(gm.toggle()); };
+    window.Gramophone.where = gm.where;
+    window.Gramophone.carol = function () {
+      if (gm.playing) says(gm.toggle()); gm.change(); Gramophone.src = CAROL.src; Gramophone.gain = CAROL.gain; Gramophone.surface = CAROL.surface;
+      b.setAttribute('aria-label', T(CAROL.label)); b.querySelector('.tag small').textContent = T(CAROL.tag); says(gm.toggle());
+    };
     box.appendChild(b);
     var t = document.createElement('div'); t.className = 'gtable'; t.setAttribute('role', 'img');
     t.setAttribute('aria-label', 'Console table, drawn after a gilt limewood console of 1750, Rijksmuseum');

@@ -96,7 +96,7 @@
     ['pd_7c3af191', 2.5, 'pw', 67, 1.328, 23.5, 412.69, 'Nautilus shell · Orra White Hitchcock, 1828–40', 'Amherst College Archives'],
     ['pd_a71a89e7', 6, 'gi', 69.6, .812, 104, 55, 'Vase of Flowers · Jan Davidsz de Heem, c. 1660', 'National Gallery of Art, Washington'],
     ['met_24670', 0, '', 27.9, 2.485, 23.65, 182.6, 'Powder horn · 1770', 'The Met'],
-    ['wc_43853297', 0, '', 115, .557, 294.44, 175, 'Mounted stag head', 'Schloss Rothestein · documented 2013', '', window.NOEL ? 'noel.webp' : 'webp'],   // at Christmas with a wreath of holly (js/gifts.js)
+    ['wc_43853297', 0, '', 115, .557, 294.44, 175, 'Mounted stag head', 'Schloss Rothestein · documented 2013', '', window.NOEL_ACT >= 1 ? 'noel.webp' : 'webp'],   // at Christmas with a wreath of holly, once the first present is opened (js/gifts.js)
     ['pd_970804cd', 4, 'pw', 48, .687, -240, 400, 'Metamorphosis of the insects of Surinam · Maria Sibylla Merian, 1705', 'Smithsonian Libraries and Archives'],
     ['pd_9da070e0', 4, 'pw', 48, .711, 97.42, 555.78, 'Ivory-billed woodpecker · Mark Catesby, 1731', 'Smithsonian Libraries and Archives'],
     ['met_9628', 0, '', 17.8, .693, 214, 636, 'Wall pocket · c. 1745', 'The Met'],
