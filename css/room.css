@@ -208,8 +208,15 @@ html.roommode .placenote{z-index:45}
   .obj .art,.obj .tag,#rscrim,.invite,#intro,.rfoot{transition-duration:.01s!important}
   #oBell:hover .art,html.kbd #oBell:focus-visible .art{animation:none}
 }
-body.over-cloth,body.over-cloth *{cursor:grab!important}
-body.grabbing,body.grabbing *{cursor:grabbing!important}
+/* the hand in the room is a butler's white glove (img/cursor, 40 px; the hotspot is the fingertip, or the middle of the hand).
+   The page's own cursor rules stay for the plain page; in the room these win, by !important and then by specificity:
+   pointing (everywhere) < pressing (what can be clicked) < open hand / fist (what can be taken, or is held) < placing < not here */
+html.roommode body,html.roommode #room{cursor:url(../img/cursor/default.svg) 5 4,auto}
+html.roommode :where(button,a[href],select,label,[role=button],.obj,.gift,.gplay,.rlight,.door,.dr,.cell-hit,.tool,.btn){cursor:url(../img/cursor/pointer.svg) 8 8,pointer!important}
+html.roommode :is(.it,.tit),html.roommode body.zoomed .cabview,html.roommode body.over-cloth,html.roommode body.over-cloth *{cursor:url(../img/cursor/grab.svg) 18 17,grab!important}
+html.roommode .picking,html.roommode .picking *,html.roommode body.zoomed .cabview.panning,html.roommode body.grabbing,html.roommode body.grabbing *{cursor:url(../img/cursor/grabbing.svg) 19 21,grabbing!important}
+html.roommode .picking .cell-hit{cursor:url(../img/cursor/copy.svg) 19 21,copy!important}
+html.roommode .picking .cell-hit:not(.can){cursor:not-allowed!important}
 /* the gramophone on its console table, left of the cabinet (js/gramophone.js) */
 #rgram{position:absolute;left:0;top:0;width:0;height:0}   /* no layer of its own, so its labels can rise over the rest of the wall */
 #rgram canvas{pointer-events:none}
