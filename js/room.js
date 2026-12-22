@@ -614,6 +614,8 @@
   var entered = !!window.LANG_TURN;   // the curtains are drawn on every entry, as on phones; only a change of language finds them open
   setRoom(false);
   curtain.setOpen(entered ? 1 : 0);
+  // hung and painted: the colour that stood in for the curtains (html.rcur-pre, the head of index.html) gives way to them
+  requestAnimationFrame(function () { requestAnimationFrame(function () { html.classList.remove('rcur-pre'); }); });
   // the page measured its cabinet before it was moved into the room: let it measure again
   requestAnimationFrame(function () { dispatchEvent(new Event('resize')); });
   // crossing the line between the room and the plain page (a window made narrow, a tablet turned) starts the page afresh
