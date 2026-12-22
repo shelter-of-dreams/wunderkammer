@@ -472,9 +472,10 @@
   }
 
   // ---------- pointer ----------
-  var last = null, overCloth = false;
+  var last = null, onCloth = null;
   var FLOAT = '.rfoot, .enter, .rpanel, #rscrim, #card, #tray, #placenote, .wpm, .toast';
-  function setCloth(on) { if (on !== overCloth) { overCloth = on; body.classList.toggle('over-cloth', on); } }
+  // the open hand over a curtain: the cloth takes no pointer itself, so whatever lies under it there wears the cursor (n: that element, or null)
+  function setCloth(n) { if (n === onCloth) return; if (onCloth) onCloth.classList.remove('on-cloth'); onCloth = n; if (n) n.classList.add('on-cloth'); }
   // focus marks are for the Tab key only: closing something with Escape hands focus back, and must not draw a box on the wall
   addEventListener('keydown', function (e) { if (e.key === 'Tab') html.classList.add('kbd'); }, true);
   addEventListener('pointerdown', function (e) {
@@ -494,9 +495,9 @@
     var dx = last ? e.clientX - last[0] : 0, dy = last ? e.clientY - last[1] : 0;
     last = [e.clientX, e.clientY];
     if (curtain.dragging) { curtain.move(e.clientX, e.clientY, dx, dy); return; }
-    if (!panel.hidden || (e.target.closest && e.target.closest(FLOAT)) || body.classList.contains('dragging')) { setCloth(false); return; }
+    if (!panel.hidden || (e.target.closest && e.target.closest(FLOAT)) || body.classList.contains('dragging')) { setCloth(null); return; }
     var over = curtain.move(e.clientX, e.clientY, dx, dy) || !!curtain.hit(e.clientX, e.clientY);
-    setCloth(over);
+    setCloth(over && e.target.classList ? e.target : null);
   });
   function up() {
     if (curtain.dragging) { curtain.up(); body.classList.remove('grabbing'); }
@@ -508,7 +509,7 @@
   }
   addEventListener('pointercancel', cancel);
   addEventListener('blur', cancel);
-  document.addEventListener('mouseleave', function () { setCloth(false); });
+  document.addEventListener('mouseleave', function () { setCloth(null); });
   // the key, the brush and the mirror act at one click
   var TOOLS = { restore: 'bReset', empty: 'bClear', share: 'bCode' };
   room.addEventListener('click', function (e) {

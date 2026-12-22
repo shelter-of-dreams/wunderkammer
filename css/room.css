@@ -210,11 +210,13 @@ html.roommode .placenote{z-index:45}
 }
 /* the hand in the room is a butler's white glove (img/cursor, 40 px; the hotspot is the fingertip, or the middle of the hand).
    The page's own cursor rules stay for the plain page; in the room these win, by !important and then by specificity:
-   pointing (everywhere) < pressing (what can be clicked) < open hand / fist (what can be taken, or is held) < placing < not here */
-html.roommode body,html.roommode #room{cursor:url(../img/cursor/default.svg) 5 4,auto}
+   pointing (everywhere) < pressing (what can be clicked) < open hand / fist (what can be taken, or is held) < placing < not here.
+   Over a curtain only the thing under the hand is marked (.on-cloth, js/room.js), never "everything in the body": that restyled the
+   whole page at each touch of the cloth. #world names its cursor for the same reason: nothing is handed down through it */
+html.roommode body,html.roommode #room,html.roommode #world{cursor:url(../img/cursor/default.svg) 5 4,auto}
 html.roommode :where(button,a[href],select,label,[role=button],.obj,.gift,.gplay,.rlight,.door,.dr,.cell-hit,.tool,.btn){cursor:url(../img/cursor/pointer.svg) 8 8,pointer!important}
-html.roommode :is(.it,.tit),html.roommode body.zoomed .cabview,html.roommode body.over-cloth,html.roommode body.over-cloth *{cursor:url(../img/cursor/grab.svg) 18 17,grab!important}
-html.roommode:has(> body.grabbing),html.roommode .picking,html.roommode .picking *,html.roommode body.zoomed .cabview.panning,html.roommode body.grabbing,html.roommode body.grabbing *{cursor:url(../img/cursor/grabbing.svg) 19 21,grabbing!important}
+html.roommode :is(.it,.tit),html.roommode body.zoomed .cabview,html.roommode body.on-cloth,html.roommode body .on-cloth{cursor:url(../img/cursor/grab.svg) 18 17,grab!important}
+html.roommode:has(> body.grabbing),html.roommode .picking,html.roommode .picking *,html.roommode body.zoomed .cabview.panning,html.roommode body.grabbing,html.roommode body.grabbing .on-cloth{cursor:url(../img/cursor/grabbing.svg) 19 21,grabbing!important}
 html.roommode .picking .cell-hit{cursor:url(../img/cursor/copy.svg) 19 21,copy!important}
 html.roommode .picking .cell-hit:not(.can){cursor:not-allowed!important}
 /* the gramophone on its console table, left of the cabinet (js/gramophone.js) */
