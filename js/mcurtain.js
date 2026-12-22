@@ -1,5 +1,6 @@
 /* The curtains for phones and touch screens (where the room of js/room.js does not run).
-   The same cloth as the room (js/curtain.js) hangs over the plain page with the title on it. A tap, or a pull on either
+   The same cloth as the room (js/curtain.js) hangs over the plain page with the room's title worked on it
+   and the moth over that (css/room.css); the title parts with the cloth and the moth flies to the page's own title (js/moth.js). A tap, or a pull on either
    cloth, draws it; once both are gathered at the sides the two bundles slide off the screen and the page is left bare.
    Shown each time the page is entered (also when it is come back to from the history); ?flat and reduced motion skip it.
    Until it is hung, the head of index.html keeps the page hidden (html.mcur-pre), so the page never shows first. */
@@ -9,11 +10,15 @@
   function shown() { html.classList.remove('mcur-pre'); }
   if (html.classList.contains('roommode') || !window.Curtain) return shown();
   var qs = new URLSearchParams(location.search);
-  if (qs.has('flat') || window.LANG_TURN) return shown();   // also not hung again by a change of language
+  if (qs.has('flat')) return shown();
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return shown();
+  var nest = document.createElement('span'), perch = document.createElement('span');
+  nest.id = 'mothNest'; perch.id = 'mothPerch';
+  document.querySelector('h1.title').appendChild(perch);
+  var moth = window.Moth(nest, perch, { closed: function () { return cur.state === 'closed'; } });
+  if (window.LANG_TURN) { moth.land(perch); return shown(); }   // not hung again by a change of language: the moth is already in
   // come back to from the history (the page kept as it was left, curtains gone): hang them again
   addEventListener('pageshow', function (e) { if (e.persisted && done) location.reload(); });
-  var title = document.querySelector('h1.title svg');
 
   var css = document.createElement('style');
   css.textContent =
@@ -23,57 +28,64 @@
     '#mcur.gone #mrod{transform:translateY(-100%)}' +
     '#mcur .half{position:absolute;top:0;height:100%;z-index:2;transition:transform .85s cubic-bezier(.55,0,.75,.35);will-change:transform}' +
     '#mcur.gone .half.l{transform:translateX(-102%)}#mcur.gone .half.r{transform:translateX(102%)}' +
-    '#mcur .mt{position:absolute;left:50%;width:min(86vw,420px);transform:translateX(-50%);z-index:2;transition:opacity .3s;pointer-events:none}' +
-    '#mcur .mt svg{width:100%;height:auto;display:block;overflow:visible}' +
-    '#mcur .mt .cord{top:auto;bottom:calc(100% - 14px);z-index:-1}#mcur .mt .cord.roped{width:3.8px;margin-left:-1.15px;background-size:3.8px auto}#mcur .mt .cord.r.roped{margin-left:0;margin-right:-1.15px}' +
+    '#mcur .mt{position:absolute;left:0;right:0;z-index:2;text-align:center;pointer-events:none}' +
     '#mcur .mi{position:absolute;left:0;right:0;z-index:2;text-align:center;color:#efe5cc;transition:opacity .3s;pointer-events:none}' +
     '#mcur .mi p{margin:0 auto;max-width:17em;font:italic 20px/1.35 "Fell",Georgia,serif;text-shadow:0 1px 2px rgba(0,0,0,.65),0 0 18px rgba(0,0,0,.35)}' +
     '#mcur .mi button{all:unset;pointer-events:auto;margin-top:14px;display:inline-block;padding:6px 4px;font:italic 16px/1.2 "Fell",Georgia,serif;color:#efe5cc;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:rgba(239,229,204,.55);text-shadow:0 1px 2px rgba(0,0,0,.7)}' +
     '#mcur .mi button:focus-visible{outline:1.5px dashed #efe5cc;outline-offset:4px}' +
-    '#mcur.moving .mt,#mcur.moving .mi{opacity:0}' +
+    '#mcur.moving .mi{opacity:0}' +
     'html.mcur-on,html.mcur-on body{overflow:hidden}';
   document.head.appendChild(css);
 
-  // the title's ids renamed so this copy keeps its own filters
-  var t2 = title ? title.outerHTML.replace(/id="([^"]+)"/g, 'id="$1-m"').replace(/url\(#([^)]+)\)/g, 'url(#$1-m)').replace(/href="#([^"]+)"/g, 'href="#$1-m"') : '';
   var box = document.createElement('div');
   box.id = 'mcur';
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-label', 'Curtains');
   box.innerHTML = '<canvas id="mcloth"></canvas><canvas id="mrod"></canvas>' +
-    '<div class="mt" aria-hidden="true"><i class="cord l"></i><i class="cord r"></i>' + t2 + '</div>' +
+    '<div class="mt" aria-hidden="true"><div class="type-study"><span class="threads">Cabinet <em>of</em><br>Curiosities</span><span class="threads" aria-hidden="true">Cabinet <em>of</em><br>Curiosities</span></div></div>' +
     '<div class="mi"><p>Draw the curtains. Discover your curiosities.</p><button type="button">Enter the room</button></div>';
   window.trDom(box);
   document.body.appendChild(box);
   html.classList.add('mcur-on');
   box.style.background = '#0e2017';   // the curtain's colour until the cloth is drawn
   var cloth = box.querySelector('#mcloth'), rod = box.querySelector('#mrod'), mt = box.querySelector('.mt'), mi = box.querySelector('.mi');
+  var study = mt.querySelector('.type-study'), ink = mt.querySelectorAll('.threads');
+  mt.appendChild(nest);
 
   window.DAMASK = window.DAMASK || 'img/wall/bdamask.webp';
   var done = false, leaving = false;
   var cur = new window.Curtain(cloth, rod, {
     tieback: false,
     frame: function () { return { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight + 30, s: 1 }; },   // the fringe hangs just below the screen: the page must not show through it
-    onProgress: function (o) { box.classList.toggle('moving', o > 0.015); },
+    onProgress: function (o, c) { box.classList.toggle('moving', o > 0.015); partTitle(o, c); },
     onState: function (st) {
+      if (st === 'opening') moth.fly(perch);
+      else if (st === 'open') moth.settle(perch);
+      else if (st === 'closing') moth.fly(nest);
+      else if (st === 'closed') moth.settle(nest);
       if (st === 'dragging' || st === 'closed' || st === 'closing') { watching = leaving = false; watchToken++; }
       else if (st === 'opening' || st === 'open') watch();
     }
   });
 
-  // title hangs from the rod on two cords, the invitation under it
-  var DIP = 14;   // how far the cords run down behind the scroll's top edge
+  // each half of the title goes with the middle of its own cloth, and is gone before the cloths are gathered
+  function partTitle(o, c) {
+    function off(side) { return Math.max(0, side.o[side.o.length >> 1]) * window.innerWidth * 0.46; }
+    ink[0].style.transform = 'translateX(' + -off(c.L) + 'px)'; ink[1].style.transform = 'translateX(' + off(c.R) + 'px)';
+    var t = Math.max(0, Math.min(1, (o - 0.025) / 0.295));
+    study.style.opacity = 1 - t * t * (3 - 2 * t);
+  }
+  // moth, title and invitation stand together a little above the middle. --cu, the unit the title is drawn in, is 1% of the
+  // curtain's height in the room; an upright phone takes it from its width, so that the longer line fills four fifths of it
   function lay() {
-    var H = window.innerHeight, top = Math.round(H * 0.22);
-    mt.style.top = top + 'px';
-    var hang = top - (cur.rodY || 19) - 2;
-    mt.querySelectorAll('.cord').forEach(function (c) { c.style.height = (hang + DIP) + 'px'; });
-    mi.style.top = Math.round(top + mt.offsetHeight + 34) + 'px';
+    var W = window.innerWidth, H = window.innerHeight;
+    box.style.setProperty('--cu', Math.min(H / 100, W * 0.0166).toFixed(3) + 'px');
+    var h = mt.offsetHeight, gap = Math.min(34, H * 0.05), top = Math.max(26, (H - h - gap - mi.offsetHeight) * 0.46);
+    mt.style.top = Math.round(top) + 'px';
+    mi.style.top = Math.round(top + h + gap) + 'px';
   }
   lay();
   requestAnimationFrame(function () { requestAnimationFrame(function () { box.style.background = ''; shown(); }); });
-  // the title's cords: the same twisted gilt rope as the room's, running down into the scroll's rolled ends
-  if (window.Passementerie) { var rope = 'url(' + window.Passementerie.ropeVertical() + ')'; mt.querySelectorAll('.cord').forEach(function (c) { c.style.backgroundImage = rope; c.classList.add('roped'); }); }
   var rz = 0;
   addEventListener('resize', function () { if (done) return; cancelAnimationFrame(rz); rz = requestAnimationFrame(function () { cur.resize(); lay(); }); });
 

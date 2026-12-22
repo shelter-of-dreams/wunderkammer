@@ -266,31 +266,32 @@ body.candlelit #mdark{opacity:1;visibility:visible;transition:opacity 1.9s ease-
 body.candlelit #mwall .piece .tag{transition:none}
 @media (prefers-reduced-motion: reduce){.flames .fb,body.candlelit #rdark i{animation:none!important}#mdark,#rdark,#rdark i,.glint,.flames .fl{transition-duration:.01s!important}}
 
-/* the title on the closed curtain, worked in ivory thread; its two halves part with the cloth (js/room.js placeIntro) */
+/* the title on the closed curtain, worked in ivory thread; its two halves part with the cloth (js/room.js placeIntro; on phones js/mcurtain.js) */
 #intro .invite{top:calc(50% - var(--cu,1vh));transform:translate(-50%,-50%);text-shadow:0 2px 5px #000,0 0 28px #000}
-#intro .type-study{font:400 calc(11.4*var(--cu,1vh))/.91 "Fell",Georgia,serif;letter-spacing:-.035em;color:#ffefce}
+:is(#intro,#mcur) .type-study{font:400 calc(11.4*var(--cu,1vh))/.91 "Fell",Georgia,serif;letter-spacing:-.035em;color:#ffefce}
 #intro .fleuron{width:clamp(70px,13.4*var(--cu,1vh),120px);height:auto}
 #intro .enter{font-size:clamp(13px,2.4*var(--cu,1vh),17px)}
-#intro .type-study em{font-size:.66em}
+:is(#intro,#mcur) .type-study em{font-size:.66em}
 #intro #inviteText{font:italic max(14px,2.45*var(--cu,1vh))/1.2 "Fell",Georgia,serif;letter-spacing:.025em;margin:calc(4.5*var(--cu,1vh)) 0 0;color:#f4e3b9;text-shadow:inherit}
-#intro .type-study::before{content:"";display:block;width:calc(15*var(--cu,1vh));height:calc(8.036*var(--cu,1vh));margin:0 auto calc(2.5*var(--cu,1vh))}   /* the room the moth rests in */
+:is(#intro,#mcur) .type-study::before{content:"";display:block;width:calc(15*var(--cu,1vh));height:calc(8.036*var(--cu,1vh));margin:0 auto calc(2.5*var(--cu,1vh))}   /* the room the moth rests in */
 @supports (background-clip:text) or (-webkit-background-clip:text){
- #intro .type-study .threads{display:block;
+ :is(#intro,#mcur) .type-study .threads{display:block;
   background:repeating-linear-gradient(126deg,#fffdf34d 0px,transparent .8px,#83512325 1.6px,transparent 2.45px),repeating-linear-gradient(93deg,#fff2d3 0%,#f1dcb5 9%,#fff4d8 18%,#fff0cd 26%);
   -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
   filter:drop-shadow(0 -.45px 0 #fff7db91) drop-shadow(.35px 1px .25px #67461fcb) drop-shadow(0 2px 2px #0009);
  }
 }
-#intro .type-study{display:grid;grid-template-columns:100%}
-#intro .type-study::before{grid-row:1}
-#intro .threads{grid-area:2/1;clip-path:inset(-12px 50% -12px -12px)}
-#intro .threads[aria-hidden]{clip-path:inset(-12px -12px -12px 50%)}
+:is(#intro,#mcur) .type-study{display:grid;grid-template-columns:100%}
+:is(#intro,#mcur) .type-study::before{grid-row:1}
+:is(#intro,#mcur) .threads{grid-area:2/1;clip-path:inset(-12px 50% -12px -12px)}
+:is(#intro,#mcur) .threads[aria-hidden]{clip-path:inset(-12px -12px -12px 50%)}
 #invite>:not(.type-study){opacity:var(--caption,1)}
 
-/* one moth: it sits over the title on the closed curtain, and on the scroll in the room; js/room.js flies it between the two */
+/* one moth: it sits over the title on the closed curtain, and on the scroll in the room; js/moth.js flies it between the two */
 #mothNest,#mothPerch,#traveller{pointer-events:none;position:absolute}
 #mothNest{top:0;left:50%;width:calc(15*var(--cu,1vh));height:calc(8.036*var(--cu,1vh));transform:translateX(-50%);opacity:1!important}
 #mothPerch{top:1px;right:19px;width:64px;height:34.3px}
+html:not(.roommode) .title{position:relative}html:not(.roommode) #mothPerch{top:72%;right:27%;width:13%;height:auto;aspect-ratio:128/68.5714}   /* on the plain page's scroll, at its lower edge: between the gathered curtains, clear of the lettering */
 #traveller{inset:0;width:100%;height:100%;filter:sepia(1) brightness(1.55) drop-shadow(0 3px 4px #0009)}
 #mothPerch #traveller{transform:rotate(17deg)}
 #traveller i{position:absolute;inset:0;background:url("../img/si_nmnheducation_11038227.webp") center/100% 100% no-repeat}
@@ -301,6 +302,7 @@ body>#traveller{position:fixed;inset:0 auto auto 0;width:128px;height:68.5714px;
 body>#traveller :is(.wingL,.wingR){will-change:transform}
 
 @media (prefers-reduced-motion:no-preference){
- #intro:not([hidden]) .threads{will-change:transform}
- #intro:not([hidden]) .type-study{will-change:opacity}
+ :is(#intro:not([hidden]),#mcur) .threads{will-change:transform}
+ :is(#intro:not([hidden]),#mcur) .type-study{will-change:opacity}
 }
+html:not(.roommode) body>#traveller{z-index:201}   /* over the phone's curtains (#mcur) */
