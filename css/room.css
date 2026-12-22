@@ -71,7 +71,8 @@ html.kbd .obj:focus-visible .art{outline:1.5px dashed rgba(33,26,19,.7);outline-
 #oLoupe .art img{position:absolute;width:84px;left:6.8px;top:14px;transform:rotate(180deg)}   /* hangs straight down from its ribbon, handle up */
 #oLoupe.lifted .art{opacity:0;transform:translateY(-14px)}
 #oRoom{left:1027px;top:295px;width:108px;height:88px}
-#oRoom .art svg{display:block;width:108px;height:88px}
+#oRoom .art{width:108px;height:88px}
+#oRoom .art img{position:absolute;left:-6px;top:-4px;width:120px;height:100px}
 #oMirror{left:1046px;top:393px;width:96.5px;height:130.8px}
 #oKey{left:1042px;top:554px;width:46px;height:102px}
 #oKey .art img{position:absolute;width:92px;left:-23px;top:38.9px;transform:rotate(-85deg)}

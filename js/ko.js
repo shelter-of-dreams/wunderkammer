@@ -84,7 +84,7 @@ window.KO={"ui":{"A digital cabinet modelled on those kept by Dutch collectors i
 "Open a drawer below to see what is kept there. Drag an object onto a shelf, or click it and then one of the lit shelves; Cancel or Escape stops.":"아래 서랍을 열면 보관된 유물이 보입니다. 유물을 선반으로 끌어다 놓거나, 유물을 누른 뒤 불이 켜진 선반을 누르세요. 그만두려면 취소나 Esc를 누르세요.",
 "Drag a displayed object off the shelves to put it away again. Tapping the glass opens the doors; the words at the foot of the room close them.":"진열한 유물을 선반 밖으로 끌어내면 서랍으로 돌아갑니다. 유리를 누르면 문이 열리고, 화면 아래쪽의 글자를 누르면 닫힙니다.",
 "Take the reading glass from its nail to see small pieces larger. Everything works through it; Escape, or the empty nail, puts it back.":"못에 걸린 돋보기를 누르면 작은 유물을 크게 볼 수 있습니다. 돋보기를 쓰는 동안에도 장식장을 꾸밀 수 있습니다. Esc나 빈 못을 누르면 돋보기를 다시 걸어 둡니다.",
-"The key puts every object back as it was; the brush sweeps the shelves into the drawers; the gilt mirror frame keeps your cabinet as an image. The pattern board dresses the room, and the bell-pull draws the curtains again.":"열쇠는 모든 유물을 처음 자리로 되돌리고, 솔은 선반의 유물을 모두 서랍에 넣습니다. 금빛 거울 테두리를 누르면 장식장을 그림으로 저장할 수 있습니다. 벽지 견본판에서는 방을 꾸밀 수 있고, 종 당김줄을 당기면 커튼을 다시 칩니다.",
+"The key puts every object back as it was; the brush sweeps the shelves into the drawers; the gilt mirror frame keeps your cabinet as an image. The rolls of wallpaper dress the room, and the bell-pull draws the curtains again.":"열쇠는 모든 유물을 처음 자리로 되돌리고, 솔은 선반의 유물을 모두 서랍에 넣습니다. 금빛 거울 테두리를 누르면 장식장을 그림으로 저장할 수 있습니다. 벽지 두루마리를 누르면 방을 꾸밀 수 있고, 종 당김줄을 당기면 커튼을 다시 칩니다.",
 "By the keyboard":"키보드 사용법",
 "from one thing to the next":"다음 항목으로 이동",
 "open, choose, or enter":"열기, 고르기, 들어가기",

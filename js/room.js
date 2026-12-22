@@ -52,18 +52,9 @@
     '<button class="obj" id="oLoupe" data-act="loupe" aria-pressed="false"><span class="art" style="width:96px;height:98px"><i class="nail" style="left:45px;top:-30px"></i>' +
     '<svg class="hang" style="left:14px;top:-27px" width="80" height="60"><path d="M34.5 1 C31.5 14 31.5 30 33.5 43 M34.5 1 C37.5 14 37.5 30 35.5 43" stroke="#24382b" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>' +
     '<img src="img/ui/loupe.png" alt="" draggable="false"></span><span class="tag">Look closer</span></button>' +
-    // IV. the pattern board: dress the room
-    '<button class="obj" id="oRoom" data-act="room" aria-haspopup="dialog"><span class="art"><svg width="186" height="152" viewBox="0 0 186 152" aria-hidden="true">' +
-      '<rect width="186" height="152" fill="#17100b"/><rect width="186" height="152" fill="url(#rrip)"/>' +
-      '<rect x="6" y="6" width="174" height="140" fill="none" stroke="#3a2a1d" stroke-width="1.4"/><rect x="11" y="11" width="164" height="130" fill="#d9ceb4" stroke="#0b0705"/><rect x="11" y="11" width="164" height="130" fill="url(#rhatch)" opacity=".2"/>' +
-      '<svg x="20" y="20" width="34" height="62"><rect width="34" height="62" fill="#93a89a"/><image href="img/wall/stars.webp" x="-10" y="-6" width="90" height="90"/></svg>' +
-      '<svg x="58" y="20" width="34" height="62"><rect width="34" height="62" fill="#d7c0b5"/><image href="img/wall/bdamask.webp" x="-14.2" y="-15.4" width="62.4" height="77.5"/></svg>' +
-      '<svg x="96" y="20" width="34" height="62"><rect width="34" height="62" fill="#dfddd5"/><image href="img/wall/scroll.webp" x="-13.2" y="0" width="60.4" height="63.5"/></svg>' +
-      '<svg x="134" y="20" width="32" height="62"><rect width="32" height="62" fill="#bccdc6"/><image href="img/wall/ch_1953-134-3.webp" x="-11.9" y="-10.3" width="56.8" height="105.2"/></svg>' +
-      '<g stroke="#2a2119" stroke-width=".5" fill="none"><rect x="20" y="20" width="34" height="62"/><rect x="58" y="20" width="34" height="62"/><rect x="96" y="20" width="34" height="62"/><rect x="134" y="20" width="32" height="62"/></g>' +
-      '<g stroke="rgba(40,34,24,.6)" stroke-width=".6"><circle cx="36" cy="100" r="7" fill="#ced2b4"/><circle cx="59" cy="100" r="7" fill="#cddbd5"/><circle cx="82" cy="100" r="7" fill="#e4d0c7"/><circle cx="105" cy="100" r="7" fill="#ecebe5"/><circle cx="128" cy="100" r="7" fill="#a3b6a9"/><circle cx="151" cy="100" r="7" fill="#3b2a1f"/></g>' +
-      '<rect x="46" y="116" width="94" height="17" fill="#ece4cf" stroke="#3b2f22" stroke-width=".6"/><text x="93" y="128" text-anchor="middle" font-family="Fell SC" font-size="8.6" letter-spacing=".8" fill="#2b2118">Papers &amp; Colours</text>' +
-    '</svg></span><span class="tag">Dress the room</span></button>' +
+    // IV. three rolls of wallpaper on a nail: dress the room (baked from Cooper Hewitt's scans of the papers the room offers,
+    // lit as the frames are; about 7 cm thick at the wall's 2.4 px/cm)
+    '<button class="obj" id="oRoom" data-act="room" aria-haspopup="dialog"><span class="art"><img src="img/ui/rolls.webp" alt="" draggable="false"></span><span class="tag">Dress the room</span></button>' +
     // V. the key on a brass hook: put everything back
     '<button class="obj tool3" id="oKey" data-act="restore" aria-label="Restore the cabinet"><span class="art" style="width:46px;height:102px"><svg class="hang" style="left:14px;top:-8px" width="20" height="30"><path d="M4 2 h12 v4 h-12z" fill="#5e4a2a"/><path d="M10 6 v10 c0 6 -6 6 -6 1" stroke="#7a6436" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>' +
     '<img src="img/ui/ui_rijks_bk-kog-2264.webp" alt="" draggable="false"></span><span class="tag">Restore<em>Put everything back as it was</em></span></button>' +
@@ -84,7 +75,7 @@
   // always larger than the reading glass. Prints without a recorded size are given the usual size of their plates.
   // Frames follow the gallery pictures of Frans Francken and Willem van Haecht: rippled ebony with a gilt sight edge for
   // paintings, the odd gilt frame, plain pearwood for prints. The wall is hung edge to edge, behind the curtains too;
-  // the things you use (title page, directions, glass, pattern board, key, brush) stay where the tied curtains leave the wall bare.
+  // the things you use (title page, directions, glass, rolls of wallpaper, key, brush) stay where the tied curtains leave the wall bare.
   var PXCM = 2.4;
   var CANDLES = '<svg class="candles" width="70" height="62" viewBox="0 0 70 62" aria-hidden="true"><defs><linearGradient id="rwax" x1="0" x2="1">' +
     '<stop offset="0" stop-color="#cbbd9c"/><stop offset=".35" stop-color="#f3ead6"/><stop offset=".7" stop-color="#e2d6bb"/><stop offset="1" stop-color="#b3a482"/></linearGradient></defs>' +
@@ -347,7 +338,7 @@
         '<li><b>ii.</b><span>Open a drawer below to see what is kept there. Drag an object onto a shelf, or click it and then one of the lit shelves; <i>Cancel</i> or Escape stops.</span></li>' +
         '<li><b>iii.</b><span>Drag a displayed object off the shelves to put it away again. Tapping the glass opens the doors; the words at the foot of the room close them.</span></li>' +
         '<li><b>iv.</b><span>Take the reading glass from its nail to see small pieces larger. Everything works through it; Escape, or the empty nail, puts it back.</span></li>' +
-        '<li><b>v.</b><span>The key puts every object back as it was; the brush sweeps the shelves into the drawers; the gilt mirror frame keeps your cabinet as an image. The pattern board dresses the room, and the bell-pull draws the curtains again.</span></li>' +
+        '<li><b>v.</b><span>The key puts every object back as it was; the brush sweeps the shelves into the drawers; the gilt mirror frame keeps your cabinet as an image. The rolls of wallpaper dress the room, and the bell-pull draws the curtains again.</span></li>' +
         '</ol>' +
         '<p class="kick" style="margin:16px 0 8px;text-align:center">By the keyboard</p>' +
         '<div class="keys">' +
