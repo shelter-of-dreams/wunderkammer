@@ -16,5 +16,6 @@ html[lang="ko"] #mobileInfo h2{font-family:"Fell SC",Georgia,serif;font-size:21p
 html[lang="ko"] #mobileInfo .info-reading p{line-height:1.7}
 /* a note set in italic: its Latin words stand upright too, beside the Korean */
 html[lang="ko"] .rpanel .note,html[lang="ko"] aside .pic figcaption,html[lang="ko"] .lede2,html[lang="ko"] .how{font-style:normal}
+html[lang="ko"] .lede2,html[lang="ko"] .rpanel .pb .lede2{font-size:13.5px;line-height:1.65}
 html[lang="ko"] .room .rl{white-space:nowrap}
 html[lang="ko"] .tit small{text-wrap:balance}
