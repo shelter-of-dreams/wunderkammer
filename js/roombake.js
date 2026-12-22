@@ -107,13 +107,13 @@
     try { if (!glass) { await grain('room'); await castShade(); } await grain('glass'); } catch (e) { if (window.console) console.warn('roombake', e); }
     busy--;
   }
-  function soon() { clearTimeout(timer); timer = setTimeout(update, 120); }
+  function soon(ms) { clearTimeout(timer); timer = setTimeout(update, ms || 120); }
   // stale pictures step aside at once, and new ones follow when the window has come to rest
   addEventListener('resize', function () {
     if (pics.glass.key !== keyOf(pics.glass)) cab.classList.remove('bk-glass');
     if (!body.classList.contains('zoomed') && pics.room.key !== keyOf(pics.room)) cab.classList.remove('bk-room');
     if (body.classList.contains('zoomed')) cab.classList.remove('bk-room');
-    soon();
+    soon(400);   // a hand dragging the window's edge often pauses: painting at every pause would only be thrown away
   });
   var wood = svg.style.filter;
   new MutationObserver(function () { if (svg.style.filter === wood) return; wood = svg.style.filter; cab.classList.remove('bk-room', 'bk-glass'); pics.room.key = pics.glass.key = ''; soon(); }).observe(svg, { attributes: true, attributeFilter: ['style'] });
