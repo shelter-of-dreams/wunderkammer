@@ -23,7 +23,7 @@ html[data-wall="sage"] .rwall{background-attachment:scroll;background-position:1
 
 /* the title scroll hangs from the rod on two cords */
 #rtitle{position:absolute;left:500px;top:40px;width:440px}
-html.roommode #rtitle .title svg,.intro-title svg{width:100%;height:auto;display:block;margin:0;overflow:visible}
+html.roommode #rtitle .title svg{width:100%;height:auto;display:block;margin:0;overflow:visible}
 .cord{position:absolute;top:-460px;width:1.5px;height:476px;background:linear-gradient(90deg,#3a2a1a,#7b6343 60%,#2b1f14)}
 .cord.l{left:62px}.cord.r{right:62px}
 .cord.roped{width:2.8px;margin-left:-.65px;background:repeat-y 0 0/2.8px auto;filter:drop-shadow(1px 1px 1px rgba(20,14,8,.35))}   /* twisted gilt cord (js/curtain.js) */
@@ -144,7 +144,6 @@ html:has(#world .piece:hover,#world .obj:hover,#world .rlight:hover,#rgram .gpla
 /* ---------- the entrance ---------- */
 #intro{position:fixed;inset:0;z-index:20;pointer-events:none;transition:opacity .3s}
 #intro[hidden]{display:block;opacity:0;visibility:hidden}
-.intro-title{position:absolute;left:0;top:0;width:440px;margin:0;transform-origin:0 0}
 .invite{position:absolute;left:50%;top:57%;width:max-content;max-width:calc(100vw - 32px);transform:translate(-50%,0);text-align:center;color:#efe5cc;transition:opacity .35s}
 .invite p{margin:0;font:italic 25px/1.3 "Fell",Georgia,serif;letter-spacing:.01em;text-shadow:0 1px 2px rgba(0,0,0,.65),0 0 18px rgba(0,0,0,.35)}
 .invite .fleuron{display:block;margin:12px auto 14px;width:120px;height:12px;opacity:.75}
@@ -266,3 +265,42 @@ body.candlelit #mdark{opacity:1;visibility:visible;transition:opacity 1.9s ease-
 #rdarktag.m{position:absolute}
 body.candlelit #mwall .piece .tag{transition:none}
 @media (prefers-reduced-motion: reduce){.flames .fb,body.candlelit #rdark i{animation:none!important}#mdark,#rdark,#rdark i,.glint,.flames .fl{transition-duration:.01s!important}}
+
+/* the title on the closed curtain, worked in ivory thread; its two halves part with the cloth (js/room.js placeIntro) */
+#intro .invite{top:calc(50% - var(--cu,1vh));transform:translate(-50%,-50%);text-shadow:0 2px 5px #000,0 0 28px #000}
+#intro .type-study{font:400 calc(11.4*var(--cu,1vh))/.91 "Fell",Georgia,serif;letter-spacing:-.035em;color:#ffefce}
+#intro .fleuron{width:clamp(70px,13.4*var(--cu,1vh),120px);height:auto}
+#intro .enter{font-size:clamp(13px,2.4*var(--cu,1vh),17px)}
+#intro .type-study em{font-size:.66em}
+#intro #inviteText{font:italic max(14px,2.45*var(--cu,1vh))/1.2 "Fell",Georgia,serif;letter-spacing:.025em;margin:calc(4.5*var(--cu,1vh)) 0 0;color:#f4e3b9;text-shadow:inherit}
+#intro .type-study::before{content:"";display:block;width:calc(15*var(--cu,1vh));height:calc(8.036*var(--cu,1vh));margin:0 auto calc(2.5*var(--cu,1vh))}   /* the room the moth rests in */
+@supports (background-clip:text) or (-webkit-background-clip:text){
+ #intro .type-study .threads{display:block;
+  background:repeating-linear-gradient(126deg,#fffdf34d 0px,transparent .8px,#83512325 1.6px,transparent 2.45px),repeating-linear-gradient(93deg,#fff2d3 0%,#f1dcb5 9%,#fff4d8 18%,#fff0cd 26%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
+  filter:drop-shadow(0 -.45px 0 #fff7db91) drop-shadow(.35px 1px .25px #67461fcb) drop-shadow(0 2px 2px #0009);
+ }
+}
+#intro .type-study{display:grid;grid-template-columns:100%}
+#intro .type-study::before{grid-row:1}
+#intro .threads{grid-area:2/1;clip-path:inset(-12px 50% -12px -12px)}
+#intro .threads[aria-hidden]{clip-path:inset(-12px -12px -12px 50%)}
+#invite>:not(.type-study){opacity:var(--caption,1)}
+
+/* one moth: it sits over the title on the closed curtain, and on the scroll in the room; js/room.js flies it between the two */
+#mothNest,#mothPerch,#traveller{pointer-events:none;position:absolute}
+#mothNest{top:0;left:50%;width:calc(15*var(--cu,1vh));height:calc(8.036*var(--cu,1vh));transform:translateX(-50%);opacity:1!important}
+#mothPerch{top:1px;right:19px;width:64px;height:34.3px}
+#traveller{inset:0;width:100%;height:100%;filter:sepia(1) brightness(1.55) drop-shadow(0 3px 4px #0009)}
+#mothPerch #traveller{transform:rotate(17deg)}
+#traveller i{position:absolute;inset:0;background:url("../img/si_nmnheducation_11038227.webp") center/100% 100% no-repeat}
+#traveller .wingL{clip-path:inset(0 52% 0 0);transform-origin:48% 50%}
+#traveller .wingR{clip-path:inset(0 0 0 52%);transform-origin:52% 50%}
+#traveller .thorax{clip-path:inset(0 47.8% 0 47.8%)}
+body>#traveller{position:fixed;inset:0 auto auto 0;width:128px;height:68.5714px;z-index:32;perspective:450px;will-change:transform}
+body>#traveller :is(.wingL,.wingR){will-change:transform}
+
+@media (prefers-reduced-motion:no-preference){
+ #intro:not([hidden]) .threads{will-change:transform}
+ #intro:not([hidden]) .type-study{will-change:opacity}
+}

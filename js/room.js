@@ -281,7 +281,7 @@
     var lastE = null;
     // the whole room listens, not only the bell's narrow box: the hand parts the rope before it reaches it
     addEventListener('pointermove', function (e) {
-      if (reduced) return;
+      if (reduced || (!grab && !inRoom)) { lastE = null; return; }
       var p = local(e), lx = p[0], ly = p[1];
       if (grab) {                                                        // the rope in hand follows it
         gx = Math.max(X0 - B.reachX, Math.min(X0 + B.reachX, lx)); gy = ly; gMoved = Math.max(gMoved, Math.abs(e.clientX - gStart[0]) + Math.abs(e.clientY - gStart[1])); wake(); return;
@@ -326,11 +326,12 @@
   var rcab = $('rcab');
   rcab.appendChild($('cabview')); rcab.appendChild($('loupe'));
 
-  // the same title, hung large on the closed curtain (its ids renamed so the two copies keep their own filters)
-  var t2 = title.querySelector('svg').outerHTML.replace(/id="([^"]+)"/g, 'id="$1-i"').replace(/url\(#([^)]+)\)/g, 'url(#$1-i)').replace(/href="#([^"]+)"/g, 'href="#$1-i"');
+  var ink = title.querySelector('textPath');
+  ink.parentNode.setAttribute('font-family','Fell, Georgia, serif');
+  ink.parentNode.setAttribute('font-size','64');
+  ink.innerHTML='Cabinet <tspan font-style="italic">of</tspan> Curiosities';
   var intro = el('div', { id: 'intro' },
-    '<div class="intro-title" id="introTitle" aria-hidden="true"><i class="cord l"></i><i class="cord r"></i>' + t2 + '</div>' +
-    '<div class="invite" id="invite"><p id="inviteText">Draw the curtains. Discover your curiosities.</p>' +
+    '<div class="invite" id="invite"><div class="type-study"><span class="threads">Cabinet <em>of</em><br>Curiosities</span></div><p id="inviteText">Draw the curtains. Discover your curiosities.</p>' +
     '<svg class="fleuron" viewBox="0 0 120 12" aria-hidden="true"><path d="M2 6 H48 M72 6 H118" stroke="#efe5cc" stroke-width=".8"/><path d="M60 1 C56 4 56 8 60 11 C64 8 64 4 60 1 Z M50 6 C53 3 56 4 57 6 C56 8 53 9 50 6 Z M70 6 C67 3 64 4 63 6 C64 8 67 9 70 6 Z" fill="#efe5cc"/></svg>' +
     '<button class="enter" id="enter" type="button">Enter the room</button></div>');
   var footR = el('div', { class: 'rfoot', id: 'footR', hidden: '' }, '<button type="button" id="again">Draw the curtains again</button>');
@@ -385,6 +386,7 @@
     vw = window.innerWidth; vh = window.innerHeight;
     s0 = Math.min(vw / DW, vh / DH);
     var b = base();
+    if (intro) intro.style.setProperty('--cu', (DH * s0 / 100).toFixed(3) + 'px');   // 1% of the curtain's height: the title keeps its size on the cloth
     world.style.transform = 'translate(' + b.tx.toFixed(2) + 'px,' + b.ty.toFixed(2) + 'px) scale(' + s0.toFixed(5) + ')';
     if (curtain) {
       curtain.resize();
@@ -401,31 +403,101 @@
       footR.style.right = (g * 1.32 + 22) + 'px';
       $('card').style.right = (g * 1.1 + 26) + 'px';
     }
-    placeIntro(lastO);
+    if (curtain) placeIntro(lastO, curtain);
   }
   var tray = $('tray');
 
   // ---------- the curtain and the way in ----------
-  // The title hangs large on the closed curtain and settles into its place above the cabinet as the curtains part.
-  function placeIntro(o) {
+  var leftInk = intro.querySelector('.threads'), rightInk = leftInk.cloneNode(true);
+  rightInk.setAttribute('aria-hidden','true');
+  leftInk.after(rightInk);
+  function placeIntro(o, cloth) {
     lastO = o;
-    var b0 = base(), it = $('introTitle');
-    var rx = b0.tx + 500 * s0, ry = b0.ty + 40 * s0, rsc = s0;
-    var csc = Math.min(660, vw * 0.47) / 440, cx = vw / 2 - 220 * csc, cy = b0.ty + DH * s0 * 0.22;
-    // the invitation reads as the caption of the hanging title: a fixed gap under the title as it hangs on the closed curtain
-    $('invite').style.top = Math.round(cy + it.offsetHeight * csc + 56) + 'px';
-    var t = reduced ? (o > 0.5 ? 1 : 0) : smooth(0.03, 0.8, o);
-    var x = cx + (rx - cx) * t, y = cy + (ry - cy) * t, sc = csc + (rsc - csc) * t;
-    it.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
-    var hang = (y + 14 * sc - (b0.ty + 20 * s0)) / sc;   // the cords end at the rod, which hangs with the room
-    it.querySelectorAll('.cord').forEach(function (c) { c.style.top = (-hang + 14) + 'px'; c.style.height = hang + 'px'; });
+    var study = leftInk.parentNode;
+    if(o>=.32 && study.style.opacity==='0') return;
+    function separation(side) {
+      if (!cloth) return 0;
+      var rows = side.o;
+      return Math.max(0,rows[Math.floor(rows.length/2)]) * vw * .46;
+    }
+    if (!cloth) return;
+    leftInk.style.transform = 'translateX(-' + separation(cloth.L) + 'px)';
+    rightInk.style.transform = 'translateX(' + separation(cloth.R) + 'px)';
+    study.style.opacity = 1 - smooth(.025,.32,o);
   }
+  var nest=el('span',{id:'mothNest','aria-hidden':'true'}), perch=el('span',{id:'mothPerch','aria-hidden':'true'});
+  var moth=el('span',{id:'traveller','aria-hidden':'true'},'<i class="wingL"></i><i class="wingR"></i><i class="thorax"></i>');
+  $('invite').appendChild(nest); $('rtitle').appendChild(perch); nest.appendChild(moth);
+  var lastCaption, trip=0, flight=null, geometryDirty=false;
+  var wings=[moth.children[0],moth.children[1]];
+  function restPose(anchor) {
+    var r=anchor.getBoundingClientRect();
+    return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,angle:anchor===perch?17:0};
+  }
+  function land(at) {
+    if(trip) cancelAnimationFrame(trip);
+    trip=0; flight=null;
+    if(moth.parentNode!==at) at.appendChild(moth);
+    moth.removeAttribute('style');
+    wings.forEach(function(w){w.removeAttribute('style')});
+  }
+  function fly(to) {
+    if(reduced) {land(to);return}
+    if(flight ? flight.to===to : moth.parentNode===to) return;
+    var from=flight ? flight.pose : restPose(moth.parentNode);
+    var end=restPose(to);
+    if(!from.w || !end.w) {land(to);return}
+    if(trip) cancelAnimationFrame(trip);
+    geometryDirty=false;
+    flight={from:from,pose:from,to:to,end:end,begin:performance.now(),descent:null};
+    body.appendChild(moth);
+    glide(flight.begin);
+  }
+  function glide(now) {
+    var f=flight, a=f.from, back=f.to===nest;
+    if(geometryDirty){f.end=restPose(f.to);geometryDirty=false}
+    var b=f.end, ms=Math.max(0,now-f.begin), t, x,y,w,angle,amplitude;
+    var u, lift;
+    if(back) {
+      // Stay above the lettering until both panels have settled.
+      if(ms>=930 && curtain.state==='closed' && f.descent===null) f.descent=now;
+      t=f.descent===null?0:Math.min(1,(now-f.descent)/480);
+      if(t>=1){land(nest);return}
+      u=smooth(0,1,t);
+      var arc=Math.min(1,ms/850), drift=(ms-850)*.005;
+      var radius=Math.min(b.w*.55,vw*.095);
+      var hx=b.x-radius*Math.cos(drift), hy=b.y-b.w*.78-radius*.33*Math.sin(drift);
+      var approach=smooth(0,1,arc);
+      var rise=Math.sin(arc*Math.PI);
+      x=(a.x+(hx-a.x)*approach+radius*.48*rise)*(1-u)+b.x*u;
+      y=(a.y+(hy-a.y)*approach-Math.min(a.y*.34,36)*rise+rise*12*Math.sin(arc*9))*(1-u)+b.y*u;
+      w=a.w+(b.w-a.w)*(.72*approach+.28*u);
+      angle=(a.angle*(1-approach)-32*rise+approach*15*Math.sin(drift))*(1-u);
+      amplitude=Math.min(1,ms/90)*(1-smooth(.55,1,t));
+    } else {
+      t=Math.min(1,ms/1280);
+      if(t>=1){land(perch);return}
+      u=smooth(0,1,t); lift=Math.sin(Math.PI*t);
+      x=a.x+(b.x-a.x)*u-a.w*.45*Math.sin(t*2*Math.PI)*lift;
+      y=a.y+(b.y-a.y)*u-a.w*.39*lift+lift*11*Math.sin(t*5*Math.PI);
+      w=a.w+(b.w-a.w)*u;
+      angle=a.angle+(b.angle-a.angle)*u+lift*24*Math.sin(6*t);
+      amplitude=Math.min(1,lift*4);
+    }
+    f.pose={x:x,y:y,w:w,angle:angle};
+    moth.style.transform='translate3d('+(x-64)+'px,'+(y-34.2857)+'px,0) rotate('+angle+'deg) scale('+(w/128)+')';
+    var beat=(1-Math.cos(ms*.039+1.45*Math.sin(ms*.005)))*34*amplitude;
+    wings[0].style.transform='rotateY('+beat+'deg)';
+    wings[1].style.transform='rotateY('+(-beat)+'deg)';
+    trip=requestAnimationFrame(glide);
+  }
+  window.addEventListener('resize',function(){geometryDirty=true});
   function setRoom(on) {
     inRoom = on;
     body.classList.toggle('in-room', on);
     room.inert = !on;
     intro.hidden = on;
-    $('rtitle').style.visibility = on ? 'visible' : 'hidden';
+
     footR.hidden = !on;
   }
   window.DAMASK = 'img/wall/bdamask.webp';
@@ -433,15 +505,27 @@
     reduced: reduced,
     frame: function () { var b = base(); return { x: 0, y: b.ty, w: (vw || window.innerWidth) / s0, h: DH, s: s0, cw: DW }; },   // at room scale, hung wall to wall: the outer edges meet the window's sides
     tieback: true,                                   // fully open, each curtain is tied back with a cord into the tall arch
-    onProgress: function (o) {
-      placeIntro(o);
+    onProgress: function (o, cloth) {
+      placeIntro(o, cloth);
       var k = 1 - smooth(0.012, 0.11, o);
-      $('invite').style.opacity = k.toFixed(3);
-      $('enter').style.visibility = k < 0.05 ? 'hidden' : 'visible';
+      var caption=k.toFixed(3);
+      if(caption!==lastCaption){
+        lastCaption=caption;
+        $('invite').style.setProperty('--caption',caption);
+        $('enter').style.visibility = k < 0.05 ? 'hidden' : 'visible';
+      }
     },
     onState: function (st) {
-      if (st === 'open') { if (!inRoom) setRoom(true); store(KEY, '1'); }
-      else if (st === 'closing' || st === 'closed') { if (inRoom) { leaveAll(); setRoom(false); } }
+      if (st === 'opening') fly(perch);
+      if (st === 'open') {
+        if (!flight || flight.to!==perch) land(perch);
+        if (!inRoom) setRoom(true);
+        store(KEY, '1');
+      } else if (st === 'closing' || st === 'closed') {
+        if (inRoom) { leaveAll(); setRoom(false); }
+        if (st==='closing') fly(nest);
+        else if (!flight || flight.to!==nest) land(nest);
+      }
     }
   });
   function enter(side) {

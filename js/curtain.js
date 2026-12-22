@@ -149,6 +149,7 @@
     this.shadow = new Float32Array(2 * ROWS * 6);
     this.topX = new Float32Array(COLS);
     this.edge = new Float32Array(ROWS);
+    this.meshO = new Float32Array(PR);
   }
 
   function Curtain(glCanvas, rodCanvas, opts) {
@@ -175,7 +176,9 @@
       this.prog = program(gl, VS, FS);
       this.sprog = program(gl, VS, SHADOW_FS);
     } catch (e) { console.warn(e); this.gl = null; this.c.style.display = 'none'; return; }
-    this.vbo = gl.createBuffer(); this.sbo = gl.createBuffer();
+    this.sides.forEach(function (s) {
+      s.vbo = gl.createBuffer(); s.sbo = gl.createBuffer();
+    });
     var idx = [];
     for (var i = 0; i < ROWS - 1; i++) for (var j = 0; j < COLS - 1; j++) {
       var a = i * COLS + j, b = a + 1, c = a + COLS, d = c + 1;
@@ -190,6 +193,7 @@
     this.sibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.sibo);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(sidx), gl.STATIC_DRAW);
     this.loc = {
+      dpr: gl.getUniformLocation(this.prog, 'uDpr'), tie: gl.getUniformLocation(this.prog, 'uTie'),
       res: gl.getUniformLocation(this.prog, 'uRes'), dir: gl.getUniformLocation(this.prog, 'uDir'), k: gl.getUniformLocation(this.prog, 'uK'),
       fw: gl.getUniformLocation(this.prog, 'uFabW'), fh: gl.getUniformLocation(this.prog, 'uFabH'), seed: gl.getUniformLocation(this.prog, 'uSeed'),
       tex: gl.getUniformLocation(this.prog, 'uTex'), dam: gl.getUniformLocation(this.prog, 'uDam'),
@@ -222,6 +226,7 @@
     // the scale of those units on screen), and everything here is laid out in those units. Without a frame they fill the window.
     var f = this.opts.frame ? this.opts.frame() : { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight, s: 1 };
     var W = f.w, H = f.h, k = f.s;
+    this.L.meshValid = this.R.meshValid = false;
     this.W = W; this.H = H; this.k = k; this.fx = f.x; this.fy = f.y; this.dpr = dpr * k;
     [this.c, this.rc].forEach(function (cv) {
       cv.width = Math.round(W * k * dpr); cv.height = Math.round(H * k * dpr);
@@ -255,7 +260,18 @@
   // ---------- drawing ----------
   Curtain.prototype.draw = function () {
     var self = this;
-    this.sides.forEach(function (s) { self._build(s); });
+    for (var n = 0; n < this.sides.length; n++) {
+      var s = this.sides[n];
+      prepare(s);
+      // Reuse a side only when every mesh input matches. Waves always redraw.
+      var changed = !s.meshValid || s.tie !== s.meshTie || s.energy > 0;
+      for (var i = 0; !changed && i < PR; i++) changed = s.meshO[i] !== s.o[i];
+      s.meshChanged = changed;
+      if (changed) {
+        self._build(s);
+        s.meshO.set(s.o); s.meshTie = s.tie; s.meshValid = !(s.energy > 0);
+      }
+    }
     if (this.gl) this._drawGL(); else if (this.ctx2d) this._draw2D();
     this._drawRod();
   };
@@ -277,21 +293,21 @@
     this.sides.forEach(function (s) {
       var openness = Math.max(0, Math.min(1, s.o[0] * 4));
       gl.uniform1f(L.salpha, 0.34 * openness);
-      gl.bindBuffer(gl.ARRAY_BUFFER, self.sbo); gl.bufferData(gl.ARRAY_BUFFER, s.shadow, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, s.sbo); if (s.meshChanged) gl.bufferData(gl.ARRAY_BUFFER, s.shadow, gl.DYNAMIC_DRAW);
       self._attribs(gl);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, self.sibo);
       gl.drawElements(gl.TRIANGLES, self.nSIdx, gl.UNSIGNED_SHORT, 0);
     });
     gl.useProgram(this.prog);
     gl.uniform2f(L.res, this.W, this.H);
-    gl.uniform1f(gl.getUniformLocation(this.prog, 'uDpr'), this.dpr);
+    gl.uniform1f(L.dpr, this.dpr);
     gl.uniform1f(L.k, K); gl.uniform1f(L.fw, this.fabW); gl.uniform1f(L.fh, this.fabH);
     gl.uniform1f(L.tex, this.hasTex ? 1 : 0);
     if (this.hasTex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.uniform1i(L.dam, 0); }
     // the right curtain overlaps the left at the seam
     [this.L, this.R].forEach(function (s) {
-      gl.uniform1f(L.dir, s.sign); gl.uniform1f(L.seed, s.seed); gl.uniform1f(gl.getUniformLocation(self.prog, 'uTie'), clamp(s.tie || 0, 0, 1));
-      gl.bindBuffer(gl.ARRAY_BUFFER, self.vbo); gl.bufferData(gl.ARRAY_BUFFER, s.verts, gl.DYNAMIC_DRAW);
+      gl.uniform1f(L.dir, s.sign); gl.uniform1f(L.seed, s.seed); gl.uniform1f(L.tie, clamp(s.tie || 0, 0, 1));
+      gl.bindBuffer(gl.ARRAY_BUFFER, s.vbo); if (s.meshChanged) gl.bufferData(gl.ARRAY_BUFFER, s.verts, gl.DYNAMIC_DRAW);
       self._attribs(gl);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, self.ibo);
       gl.drawElements(gl.TRIANGLES, self.nIdx, gl.UNSIGNED_SHORT, 0);
@@ -319,7 +335,10 @@
 
   Curtain.prototype._drawRod = function () {
     var x = this.rctx, W = this.W, dpr = this.dpr, y = this.rodY, self = this;
-    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, this.H);
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); // With no tiebacks the rest of this transparent canvas is empty.
+    var ties = this.L.tie >= .02 || this.R.tie >= .02;
+    x.clearRect(0, 0, W, ties || this.hadTies ? this.H : 48);
+    this.hadTies = ties;
     // the lintel of the doorway: a dark beam with a small ovolo along its foot
     var lg = x.createLinearGradient(0, 0, 0, 34);
     lg.addColorStop(0, '#120c08'); lg.addColorStop(0.62, '#21170f'); lg.addColorStop(0.70, '#4a3626'); lg.addColorStop(0.78, '#2a1d13'); lg.addColorStop(0.9, '#18100a'); lg.addColorStop(1, '#0e0905');
@@ -766,7 +785,7 @@
     if (v < M.tieV) return lerp(g, pin, smooth01(0, M.tieV, v)) + g * 0.2 * Math.sin(Math.PI * v / M.tieV);
     return lerp(pin, hem, smooth01(M.tieV, 1, v));
   };
-  Curtain.prototype.setTieShape = function (t) { this.tieShape = t; this.draw(); };
+  Curtain.prototype.setTieShape = function (t) { this.tieShape = t; this.L.meshValid = this.R.meshValid = false; this.draw(); };
   Curtain.prototype._skirt = function (v) { return Math.pow(smooth01(M.tieV, 1, v), 1.25); };
   Curtain.prototype._pointX = function (s, u, v, o) {
     var outer = this.outer, cw = this.closedW, oL = this.openL(v), E = lerp(this.closedL, oL, o), cmin = (oL - outer) / cw;
@@ -788,6 +807,12 @@
   // ---------- mesh ----------
   var colU = new Float64Array(COLS), colP14 = new Float64Array(COLS), colWave = new Float64Array(COLS);
   for (var cj = 0; cj < COLS; cj++) { colU[cj] = cj / (COLS - 1); colP14[cj] = Math.pow(colU[cj], 1.4); colWave[cj] = 0.35 + 0.65 * colU[cj]; }
+  // Interpolation weights depend only on mesh resolution.
+  var waveI = new Uint16Array(COLS), waveF = new Float64Array(COLS);
+  for (var wi = 0; wi < COLS; wi++) {
+    var wx = colU[wi] * (WM - 1);
+    waveI[wi] = Math.min(WM - 2, Math.floor(wx)); waveF[wi] = wx - waveI[wi];
+  }
   Curtain.prototype._build = function (s) {
     prepare(s);
     var V = s.verts, X = s.meshX, outer = this.outer, cw = this.closedW, tie = s.tie, fabW = this.fabW;
@@ -795,6 +820,7 @@
     var waves = s.energy > 0, i, j, u;
     for (i = 0; i < ROWS; i++) {
       var v = i / (ROWS - 1), o = oAt(s.o, v);
+      var wy = v * (WN - 1), row = Math.min(WN - 2, Math.floor(wy)), fy = wy - row, h = s.h;
       var oL = this.openL(v), E = lerp(this.closedL, oL, o), cmin = (oL - outer) / cw, st = 0.30 + 0.55 * v;
       var te = this._tieEdge(v), sk = this._skirt(v);
       var upper = v < M.tieV ? Math.sin(Math.PI * v / M.tieV) : 0, sag = sagMax * upper, hem = hemMax * sk;
@@ -811,7 +837,11 @@
         u = colU[j];
         var a = j > 0 ? j - 1 : 0, b = j < COLS - 1 ? j + 1 : COLS - 1;
         var dxdu = (X[b] - X[a]) / ((b - a) / (COLS - 1));
-        var w = waves ? this._waveAt(s, u, v) : 0;
+        var w = 0;
+        if (waves) {
+          var base = row * WM + waveI[j], fx = waveF[j];
+          w = lerp(lerp(h[base], h[base+1], fx), lerp(h[base+WM], h[base+WM+1], fx), fy);
+        }
         var x = X[j] + w * colWave[j] * wRow, ix = (i * COLS + j) * 6;
         V[ix] = this.toScreen(s, x);
         V[ix + 1] = y0 + tie * (sag * colP14[j] - hem * (0.25 + 0.75 * u));
