@@ -4,7 +4,7 @@ window.KO={"ui":{"A digital cabinet modelled on those kept by Dutch collectors i
 "A Guide":"안내",
 "Touch any object":"유물을 눌러 보세요",
 "Its history, the museum that keeps it and whether it is on view today appear here.":"유물의 내력과 소장 박물관, 현재 전시 여부가 여기에 나옵니다.",
-"Open a drawer below to see what is stored there. Drag an object onto a shelf, or tap it and then tap one of the lit shelves; Cancel or Escape stops. Drag a displayed object off the shelves to put it away again.":"아래 서랍을 열면 보관된 유물이 보입니다. 유물을 선반으로 끌어다 놓거나, 유물을 누른 뒤 불이 켜진 선반을 누르세요. 그만두려면 취소나 Esc를 누르세요. 진열한 유물을 선반 밖으로 끌어내면 서랍으로 돌아갑니다.",
+"Open a drawer below to see what is stored there. Drag an object onto a shelf, or tap it and then tap one of the lit shelves; Cancel or Escape stops. Drag a displayed object off the shelves to put it away again. On a touch screen, hold it for a moment before dragging.":"아래 서랍을 열면 보관된 유물이 보입니다. 유물을 선반으로 끌어다 놓거나, 유물을 누른 뒤 불이 켜진 선반을 누르세요. 그만두려면 취소나 Esc를 누르세요. 진열한 유물을 선반 밖으로 끌어내면 서랍으로 돌아갑니다. 화면을 손으로 만질 때는 유물을 조금 길게 누른 뒤 끌어 주세요.",
 "The words under the cabinet close and open the glass doors; tapping the glass opens them too. ‘Look closer’ shows the shelves larger through a reading glass, for small pieces: move the view about, and everything works in it as usual.":"장식장 아래의 글자를 누르면 유리문이 열리고 닫힙니다. 유리를 눌러도 문이 열립니다. ‘가까이 보기’를 누르면 작은 유물을 돋보기로 크게 볼 수 있습니다. 돋보기를 쓰는 동안에도 시야를 옮기고 장식장을 평소처럼 꾸밀 수 있습니다.",
 "Come back in the same browser and your cabinet will be as you left it. To share it, press the mirror frame and save it as a picture for your phone or desktop.":"같은 브라우저로 다시 들어오면 꾸며 둔 장식장이 그대로 남아 있습니다. 공유하고 싶다면 거울 테두리를 눌러 휴대전화나 컴퓨터용 그림으로 저장하세요.",
 "Restore":"처음 배치로",

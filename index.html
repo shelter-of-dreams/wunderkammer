@@ -57,7 +57,7 @@ main{position:relative;z-index:1}
 .cell-hit{position:absolute;border-radius:2px;transition:background .15s,box-shadow .15s}
 .picking .cell-hit{cursor:copy}.picking .cell-hit:hover{background:rgba(236,230,218,.1);box-shadow:inset 0 0 0 1px rgba(236,230,218,.4)}
 .cell-hit.over{background:rgba(236,230,218,.14)!important;box-shadow:inset 0 0 0 2px rgba(236,230,218,.6)!important}
-.it{position:absolute;bottom:0;cursor:grab;transform-origin:50% 100%;touch-action:none}
+.it{position:absolute;bottom:0;cursor:grab;transform-origin:50% 100%;touch-action:pan-y;-webkit-touch-callout:none}
 .it .ob{position:absolute;left:0;right:0;bottom:0;top:0}
 .it img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(2.5px 2px .6px rgba(14,8,6,.62));pointer-events:none}
 .it::after{content:"";position:absolute;left:4%;right:4%;bottom:-3px;height:7px;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.75),rgba(0,0,0,0) 70%);z-index:-1;pointer-events:none}
@@ -322,7 +322,7 @@ main>.langlink{display:block;grid-column:1/-1;width:max-content;margin:14px auto
     <div id="cBody" class="intro">
       <h2>Touch any object</h2>
       <p>Its history, the museum that keeps it and whether it is on view today appear here.</p>
-      <p>Open a drawer below to see what is stored there. Drag an object onto a shelf, or tap it and then tap one of the lit shelves; Cancel or Escape stops. Drag a displayed object off the shelves to put it away again.</p>
+      <p>Open a drawer below to see what is stored there. Drag an object onto a shelf, or tap it and then tap one of the lit shelves; Cancel or Escape stops. Drag a displayed object off the shelves to put it away again. On a touch screen, hold it for a moment before dragging.</p>
       <p>The words under the cabinet close and open the glass doors; tapping the glass opens them too. ‘Look closer’ shows the shelves larger through a reading glass, for small pieces: move the view about, and everything works in it as usual.</p>
       <p>Come back in the same browser and your cabinet will be as you left it. To share it, press the mirror frame and save it as a picture for your phone or desktop.</p>
     </div>
@@ -695,12 +695,19 @@ const cellAt=(x,y)=>{for(const el of cellsEl.children){const r=el.getBoundingCli
 
 // drag (items in cabinet + tray)
 let drag=null;
-function startDrag(e,id,fromEl){drag={id,x:e.clientX,y:e.clientY,moved:false,fromEl,pid:e.pointerId,ghost:null,over:null};}
+function startDrag(e,id,fromEl,hold){endDrag();const d=drag={id,x:e.clientX,y:e.clientY,moved:false,fromEl,pid:e.pointerId,ghost:null,over:null,hold};
+ if(hold)d.timer=setTimeout(()=>{if(drag===d){d.hold=false;lift(d.x,d.y);}},300);}
+// under a finger a displayed piece is lifted only once held for a moment; before that the finger is scrolling the page
+function lift(x,y){const o=BY[drag.id];const g=document.createElement('div');g.className='ghost';const r=drag.fromEl.getBoundingClientRect();const fd=drag.fromEl.dataset;g.style.width=Math.max(60,+fd.w||r.width)+'px';g.style.height=Math.max(60,+fd.h||r.height)+'px';g.innerHTML=`<img src="${esc(o.img)}" alt="">`;g.style.left=x+'px';g.style.top=y+'px';document.body.append(g);drag.ghost=g;cab.classList.add('picking');drag.fromEl.style.opacity=.3;}
+function endDrag(){const d=drag;if(!d)return null;drag=null;clearTimeout(d.timer);if(!armed)cab.classList.remove('picking');if(d.ghost){d.ghost.remove();d.fromEl.style.opacity='';}d.over&&d.over.classList.remove('over');return d;}
 document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- if(!drag.moved&&Math.hypot(dx,dy)>7){drag.moved=true;const o=BY[drag.id];const g=document.createElement('div');g.className='ghost';const r=drag.fromEl.getBoundingClientRect();const fd=drag.fromEl.dataset;g.style.width=Math.max(60,+fd.w||r.width)+'px';g.style.height=Math.max(60,+fd.h||r.height)+'px';g.innerHTML=`<img src="${esc(o.img)}" alt="">`;document.body.append(g);drag.ghost=g;cab.classList.add('picking');drag.fromEl.style.opacity=.3;}
+ if(!drag.moved&&Math.hypot(dx,dy)>7){if(drag.hold){endDrag();return;}drag.moved=true;if(!drag.ghost)lift(e.clientX,e.clientY);}
  if(drag.moved){drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';const c=cellAt(e.clientX,e.clientY);if(drag.over!==c){drag.over&&drag.over.classList.remove('over');c&&c.classList.add('over');drag.over=c;}}});
-document.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;if(!armed)cab.classList.remove('picking');
- if(d.ghost){d.ghost.remove();d.fromEl.style.opacity='';d.over&&d.over.classList.remove('over');
+// on the cabinet itself, not on the pieces: Chrome did not wait for a listener on the pieces and scrolled the lifted one away
+cab.addEventListener('touchmove',e=>{if(drag&&drag.ghost&&e.cancelable)e.preventDefault();},{passive:false});
+itemsEl.addEventListener('contextmenu',e=>{if(drag&&drag.ghost)e.preventDefault();});
+document.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.pid)return;const d=endDrag();
+ if(d.moved){
   if(armed)disarm(true);
   if(d.over){place(d.id,d.over.dataset.c,e.clientX,e.clientY);}else if(where(d.id)&&!e.target.closest('.cab')){unplace(d.id);}else if(where(d.id)){const r=cab.getBoundingClientRect();if(e.clientY>r.top+r.height*(LTOP/H))unplace(d.id);}
   return;}
@@ -709,8 +716,8 @@ document.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.pid)retur
  // click on a shelf piece while placing: it means "this shelf"
  if(armed){if(armed===d.id){disarm();toast('Left where it was');return;}const c=cellAt(e.clientX,e.clientY);if(c)dropArmed(c,e.clientX);return;}
  select(d.id,true);});
-document.addEventListener('pointercancel',()=>{if(drag){drag.ghost&&drag.ghost.remove();drag.fromEl.style.opacity='';drag.over&&drag.over.classList.remove('over');if(!armed)cab.classList.remove('picking');drag=null;}});
-itemsEl.addEventListener('pointerdown',e=>{const it=e.target.closest('.it');if(!it||!cab.classList.contains('open'))return;if(e.pointerType!=='touch'||!zoomed)e.preventDefault();startDrag(e,it.dataset.id,it);});
+document.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.pid)endDrag();});
+itemsEl.addEventListener('pointerdown',e=>{const it=e.target.closest('.it');if(!it||!cab.classList.contains('open'))return;if(e.pointerType!=='touch'||!zoomed)e.preventDefault();startDrag(e,it.dataset.id,it,e.pointerType==='touch'&&!document.documentElement.classList.contains('roommode'));});
 trow.addEventListener('pointerdown',e=>{const t=e.target.closest('.tit');if(!t)return;if(e.pointerType!=='touch')e.preventDefault();startDrag(e,t.dataset.id,t);});
 trow.addEventListener('keydown',e=>{const t=e.target.closest('.tit');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(armed===t.dataset.id)disarm();else arm(t.dataset.id);}});
 // ---------- placing: one piece taken up, shelves lit, a label saying so, until it is set down or cancelled ----------
