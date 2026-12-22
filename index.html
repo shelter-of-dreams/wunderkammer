@@ -859,7 +859,7 @@ function autoLayout(ids,tidy){
   if(best)(lay[best.id]=lay[best.id]||[]).push(o.id);}
  for(const k in lay){const c=CBY[k];if(c.arch!==undefined){const a=lay[k].slice().sort((x,y)=>sizeOf(BY[y]).h-sizeOf(BY[x]).h),m=[];a.forEach((id,i)=>i%2?m.push(id):m.unshift(id));lay[k]=m;}}
  return lay;}
-var cabObjs=()=>OBJ;var cabState=()=>({card:card.classList.contains('has')?sel:null,drawer:openDrawer});var cabToast=t=>toast(t);
+var cabObjs=()=>OBJ;var cabState=()=>({card:card.classList.contains('has')?sel:null,drawer:openDrawer});var cabToast=t=>toast(t);var cabDrawer=i=>DGROUP[i]&&{cab,list:DGROUP[i].ids.map(id=>BY[id]),used:placedSet()};
 var cabApplyIds=(ids,tidy)=>{ROWOVR={};saveR();layout=sanitize(autoLayout(ids,tidy));save();renderItems();if(openDrawer>=0)showDrawer(openDrawer);};
 fetch('data/items.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(boot).catch(err=>{cBody.innerHTML='<h2>'+T('The collection could not be loaded')+'</h2><p>'+esc(err.message)+'</p>';});
 }
