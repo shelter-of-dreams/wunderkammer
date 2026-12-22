@@ -214,7 +214,7 @@ html.roommode .placenote{z-index:45}
 html.roommode body,html.roommode #room{cursor:url(../img/cursor/default.svg) 5 4,auto}
 html.roommode :where(button,a[href],select,label,[role=button],.obj,.gift,.gplay,.rlight,.door,.dr,.cell-hit,.tool,.btn){cursor:url(../img/cursor/pointer.svg) 8 8,pointer!important}
 html.roommode :is(.it,.tit),html.roommode body.zoomed .cabview,html.roommode body.over-cloth,html.roommode body.over-cloth *{cursor:url(../img/cursor/grab.svg) 18 17,grab!important}
-html.roommode .picking,html.roommode .picking *,html.roommode body.zoomed .cabview.panning,html.roommode body.grabbing,html.roommode body.grabbing *{cursor:url(../img/cursor/grabbing.svg) 19 21,grabbing!important}
+html.roommode:has(> body.grabbing),html.roommode .picking,html.roommode .picking *,html.roommode body.zoomed .cabview.panning,html.roommode body.grabbing,html.roommode body.grabbing *{cursor:url(../img/cursor/grabbing.svg) 19 21,grabbing!important}
 html.roommode .picking .cell-hit{cursor:url(../img/cursor/copy.svg) 19 21,copy!important}
 html.roommode .picking .cell-hit:not(.can){cursor:not-allowed!important}
 /* the gramophone on its console table, left of the cabinet (js/gramophone.js) */
