@@ -14,7 +14,7 @@
 .gift:focus-visible{outline:none}
 html.kbd .gift:focus-visible{outline:1.5px dashed rgba(240,228,200,.8);outline-offset:5px}
 /* 상자가 바로 아래 놓인 벽 물건: 이름표를 위로 편다. 돋보기는 상자에서 나온 유물과 겹치지 않게 위로 옮겨 건다 (원래 left 360, top 712) */
-html.noel #oLoupe{left:381px;top:593px}
+html.noel #oLoupe{left:381px;top:610px}
 html.noel #world .piece:is(:has(>img[src*="pd_682f05f1"]),:has(>img[src*="met_454718"]),:has(>img[src*="cma_154774"])) .tag{top:auto;bottom:calc(100% + 10px)}
 html.noel #rgram .gtable .tag{bottom:128px}
 /* 카드: 가운데가 접힌 한 장. 겉장이 왼쪽으로 넘어가며 안이 보인다 */
