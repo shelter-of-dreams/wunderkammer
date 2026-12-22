@@ -117,7 +117,7 @@
       setAct(n); return true;
     }
     s.press = async function () {
-      if (s.busy || shown) return; s.busy = true;
+      if (shown || window.__gifts.some(function (o) { return o.busy; })) return; s.busy = true;   // one box at a time: two at once would both take the same step
       // an emptied box is tied up again, with a gift inside, only once a gift has come out of another: until then the next
       // thing is in a box not yet opened
       if (s.empty) { if (window.NOEL_ACT >= 3) { s.empty = false; s.load(); } }
@@ -215,6 +215,6 @@
     } };
   }
 
-  function mount() { var w = document.getElementById('world'); if (!w || document.querySelector('.gift')) return; window.__gifts = BOXES.map(function (b) { return Box(b, w); }); }
+  function mount() { var w = document.getElementById('world'); if (!w || document.querySelector('.gift')) return; if (window.NOEL_ACT < 3 && emptied.length >= BOXES.length) setAct(3); window.__gifts = BOXES.map(function (b) { return Box(b, w); }); }
   if (document.readyState === 'complete') setTimeout(mount, 200); else addEventListener('load', function () { setTimeout(mount, 200); });
 })();
