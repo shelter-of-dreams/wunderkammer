@@ -1043,6 +1043,7 @@ saveBtn.onclick=async()=>{if(!lastBlob)return;let dl=null;try{dl=window.claude&&
 <script src="js/gifts.js"></script>
 <script src="js/roomsounds.js"></script>
 <script src="js/roombake.js"></script>
+<script src="js/secret.js"></script>
 <script>/* the language link: last of the words at the foot of the room; the last line of the page on a phone; beside the cabinet's two words on the plain page */
 {const r=document.getElementById('footR'),n=matchMedia('(max-width:900px),(hover:none) and (pointer:coarse)'),a=langLink();if(r)r.append(a);else{const seat=()=>document.querySelector(n.matches?'main':'.cabctl').append(a);n.addEventListener('change',seat);seat();}}</script>
 </body>
