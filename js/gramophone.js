@@ -369,10 +369,27 @@
   // ---------- the sound: the recording played through a horn, at the turntable's speed, with surface noise ----------
   // set(spin 0..1, needle 0..1): spin is the playback rate (so starting and stopping bend the pitch), needle the level.
   // gain brings a recording to the level the horn wants; surface is how much groove noise is laid over it.
-  var AC = null, BUF = {};
+  var AC = null, BUF = {}, passageOut = null, passageAway = false, passageTimer = 0;
+  // The music belongs to the original room: fade as the guest crosses the door, then hold the record's place.
+  function passage(away) {
+    if (away === passageAway) return;
+    passageAway = away;
+    if (!AC) return;
+    clearTimeout(passageTimer);
+    var now = AC.currentTime, level = passageOut.gain;
+    if (level.cancelAndHoldAtTime) level.cancelAndHoldAtTime(now);
+    else { var current = level.value; level.cancelScheduledValues(now); level.setValueAtTime(current, now); }
+    level.linearRampToValueAtTime(away ? 0 : 1, now + 1.2);
+    if (away) {
+      passageTimer = setTimeout(function () { if (passageAway) AC.suspend().catch(function () {}); }, 1200);
+    } else AC.resume().catch(function () {});
+  }
   function Sound(url, gain, surface) {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    var A = AC, out = A.createGain(); out.gain.value = 0; out.connect(A.destination);
+    if (!AC) {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      passageOut = AC.createGain(); passageOut.gain.value = passageAway ? 0 : 1; passageOut.connect(AC.destination);
+    }
+    var A = AC, out = A.createGain(); out.gain.value = 0; out.connect(passageOut);
     // the horn: no deep bass, no top, a hump around 1.5 kHz, a little edge, mono
     var mono = A.createGain(); mono.channelCount = 1; mono.channelCountMode = 'explicit'; mono.channelInterpretation = 'speakers'; mono.gain.value = gain;   // set just at the horn's edge
     var hp = A.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 260; hp.Q.value = 0.8;
@@ -399,8 +416,9 @@
       src.connect(mono); src.start(0, p % buf.duration);
     }
     return {
-      wake: function () { if (A.state === 'suspended') A.resume(); },
+      wake: function () { if (!passageAway && A.state === 'suspended') A.resume(); },
       set: function (spin, needle, dt) {
+        if (A.state !== 'running') return;
         t += dt;
         var wow = 1 + 0.004 * Math.sin(2 * Math.PI * (78 / 60) * t) + 0.0015 * Math.sin(2 * Math.PI * 0.37 * t);   // an off-centre hole, a tired spring
         var rate = Math.max(0.001, spin * wow), now = A.currentTime;
@@ -460,5 +478,5 @@
   }
   function go() { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(mount); }
   if (document.readyState === 'complete') go(); else addEventListener('load', go);
-  window.Gramophone = { _ac: function () { return AC; }, record: record };
+  window.Gramophone = { _ac: function () { return AC; }, record: record, passage: passage };
 })();
