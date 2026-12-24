@@ -12,7 +12,7 @@ const SHORT={
  si_nmnheducation_10009949:'Top Shell',si_nmnheducation_10011334:'Frog Snail',si_nmnheducation_10008245:'Tusk Shells',si_nmnheducation_10017835:'Chalcopyrite',
  commons_wellcome_L0058732:'Model eye, with case',commons_wellcome_L0058730:'Ivory and horn eye',commons_wellcome_L0035633:'False eyes',
  'nml_1963-173-194':'Gentoo penguin','nml_1979-95':'Echidna','nml_1980-244':'Armadillo and shell','nml_26-9-1860-1':'Badger',nml_d545:'Grey fox skull',naturalis_dodo:'Dodo',
- 'fmnh_larus-marinus':'Black-backed gull','fmnh_aegolius-funereus':'Boreal owl',si_lamprey:'Sea lamprey',umnh_smilodon:'Sabre-toothed cat',
+ 'fmnh_larus-marinus':'Black-backed gull','fmnh_aegolius-funereus':'Boreal owl',si_lamprey:'Backbone',umnh_smilodon:'Sabre-toothed cat',
  'rijks_bk-1958-44':'Ostrich nautilus cup','rijks_bk-17009':'Crane nautilus cup',met_186640:'Nautilus cup with cover',met_207039:'Chariot automaton',
  met_198857:'Drawing instruments',met_188852:'Equatorial sundial',met_188834:'Compass dial',met_188843:'Ring dial',met_194191:'Clock watch with sundial',
  wellcome_L0057242:'Compound microscope','rijks_ng-kog-1691':"Jansen's astrolabe",'rijks_bk-17041-a':'Silver table globe',met_41950:'Ball of seven balls',
