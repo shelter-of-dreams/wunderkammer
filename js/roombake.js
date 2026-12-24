@@ -104,37 +104,38 @@
     for (var k = 0; k < l.length; k++) { try { await hang(l[k]); } catch (e) {} if (k % 4 === 3) await wait(0); }
   }
 
-  // ---------- stills: while the curtains are drawn or drawing, what can move in the room hangs as a picture ----------
+  // ---------- stills: what can move in the room hangs as a picture for as long as it stands still ----------
   // The stag, the bell-pull and the gramophone are canvases. Each says how it stands in canvas.pose (0: moving); its picture is
-  // taken behind the curtains and shown only while it stands so. With them, the labels put away and the cabinet in front (css/room.css), the
-  // room behind the moving cloth is a few layers for the graphics card to lay at every frame, not eighty.
+  // shown only while it stands so, and gives way in the very task that moves it. With them and the labels put away (css/room.css), and
+  // behind the curtains the cabinet in front, the room is a few layers for the graphics card to lay at every frame, not eighty.
   var shots = new Map(), taking = false;
   function movers() { return world.querySelectorAll('.piece>canvas:not(.frcv),#rgram canvas,canvas.bellpull'); }
   function poseOf(c) { return 'pose' in c ? c.pose : 'rest'; }   // the gramophone's table says nothing: it never moves
-  function show() { movers().forEach(function (c) { var s = shots.get(c); c.classList.toggle('stilled', !!(s && s.pose === poseOf(c))); }); }
+  function hangStill(c) { var s = shots.get(c); c.classList.toggle('stilled', !!(s && s.pose === poseOf(c))); }
+  function show() { movers().forEach(hangStill); }
+  // from its first picture on, a canvas that says it moves or rests is heard at once
+  function listen(c) {
+    if (!('pose' in c)) return; var pose = c.pose;
+    Object.defineProperty(c, 'pose', { configurable: true, get: function () { return pose; }, set: function (v) { if (v === pose) return; pose = v; hangStill(c); if (v && !c.classList.contains('stilled')) shoot(); } });
+  }
   async function take() {
-    if (taking || body.classList.contains('in-room')) return; taking = true;
+    if (taking) return; taking = true;
     try {
       for (var c of movers()) {
         var s = shots.get(c), pose = poseOf(c); if (!pose || s && s.pose === pose) continue;
         var flat = canvas(c.width, c.height); if (c.redraw) c.redraw();   // a GL picture can be read only in the task that drew it
         flat.getContext('2d').drawImage(c, 0, 0);
         var im = await picture(flat); if (poseOf(c) !== pose) { drop(im); continue; }
-        im.className = c.className.replace('stilled', '') + ' still'; im.style.cssText = c.style.cssText; im.setAttribute('aria-hidden', 'true');
-        if (s) drop(s.im); c.after(im); shots.set(c, { im: im, pose: pose });
+        im.decoding = 'sync'; im.className = c.className.replace('stilled', '') + ' still'; im.style.cssText = c.style.cssText; im.setAttribute('aria-hidden', 'true');
+        if (s) drop(s.im); else listen(c); c.after(im); shots.set(c, { im: im, pose: pose });
       }
     } catch (e) { if (window.console) console.warn('stills', e); }
-    taking = false; if (here) return; show();
+    taking = false; show();
     if ([].some.call(movers(), function (c) { return !c.classList.contains('stilled'); })) shoot(1500);   // something is still coming to rest
   }
-  var here = body.classList.contains('in-room');
-  new MutationObserver(function () {
-    var on = body.classList.contains('in-room'); if (on === here) return; here = on;
-    if (on) movers().forEach(function (c) { if (c.redraw) c.redraw(); }); else { show(); shoot(); }
-  }).observe(body, { attributes: true, attributeFilter: ['class'] });
   // taken when nothing moves: not while the cloth does
   var due = 0;
-  function shoot(ms) { clearTimeout(due); due = setTimeout(function () { if (here) return; if (taking || window.__room && __room.curtain.awake) return shoot(); take(); }, ms || 400); }
+  function shoot(ms) { clearTimeout(due); due = setTimeout(function () { if (taking || window.__room && __room.curtain.awake) return shoot(); take(); }, ms || 400); }
   shoot();
   // the stag and the gramophone are hung a little after the page has loaded
   new MutationObserver(function (l) { if (l.some(function (m) { return [].some.call(m.addedNodes, function (n) { return n.nodeName === 'CANVAS' || n.querySelector && n.querySelector('canvas'); }); })) shoot(); }).observe(world, { childList: true, subtree: true });

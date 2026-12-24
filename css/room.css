@@ -47,9 +47,9 @@ html.roommode #bZoom{display:none}
 body:not(.zoomed) .cab.bk-room>.bk-of-room,body.zoomed .cab.bk-glass>.bk-of-glass,body:not(.zoomed) .cab.bk-shade>.bk-of-shade{display:block}
 body:not(.zoomed) .cab.bk-room #art>g,body.zoomed .cab.bk-glass #art>g{display:none}
 html.roommode .cab.bk-shade{filter:none}
-/* behind the curtains (js/roombake.js, stills): pictures for the canvases, no labels, and the doors, which are layers whatever is done, in front */
-.still,body:not(.in-room) #world canvas.stilled{display:none!important}
-body:not(.in-room) #world canvas.stilled+.still{display:block!important}
+/* pictures for the canvases that stand still (js/roombake.js, stills). Behind the curtains also no labels, and the doors, which are layers whatever is done, in front */
+.still{display:none!important}#world canvas.stilled{visibility:hidden}   /* hidden, not gone: the hand near the rope is measured by its canvas */
+#world canvas.stilled+.still{display:block!important}
 body:not(.in-room) #world .tag{display:none}
 body:not(.in-room) #rcab{z-index:25}
 
@@ -118,6 +118,10 @@ html.kbd .obj:focus-visible .art{outline:1.5px dashed rgba(33,26,19,.7);outline-
 .piece.start .tag{left:-6px;transform:translate(0,-4px)}
 .piece:hover .tag{opacity:1;transform:translate(-50%,0)}
 .piece.end:hover .tag,.piece.start:hover .tag{transform:translate(0,0)}
+
+/* a label no one reads is not laid at all: it goes once it has faded */
+#world .tag:not(.gift .tag){visibility:hidden;transition:opacity .25s,transform .35s cubic-bezier(.25,.8,.25,1),visibility 0s .25s}
+#world :is(.piece,.obj,.gplay,.gtable,.rlight):hover .tag:not(.gift .tag),html.kbd #world :is(.obj,.gplay,.rlight):focus-visible .tag:not(.gift .tag){visibility:visible;transition-delay:0s}
 
 /* whatever is pointed at comes in front of everything else on the wall, so no label is hidden behind a neighbour;
    it steps back only after its label has faded */
