@@ -41,7 +41,8 @@
       skin(im[0]);
       [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D, k[0], k[1]); });
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.viewport(0, 0, cv.width, cv.height);
-      function draw() { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(th, S.angle * Math.PI / 180); gl.drawElements(gl.TRIANGLES, q.length, gl.UNSIGNED_SHORT, 0); }
+      var wear = 0, worn = 'rest';
+      function draw() { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(th, S.angle * Math.PI / 180); gl.drawElements(gl.TRIANGLES, q.length, gl.UNSIGNED_SHORT, 0); cv.pose = S.angle ? 0 : worn; }   // pose: see js/roombake.js, stills
       // ---------- the turning: slow to start, heavy to stop ----------
       var vel = 0, raf = 0, last = 0, idleT = 0;
       function frame(now) {
@@ -55,8 +56,8 @@
       S.look = function (dx) { to(S.max * Math.tanh(dx / 1.2)); clearTimeout(idleT); idleT = setTimeout(function () { to(0); }, S.idle * 1000); };
       S.rest = function () { clearTimeout(idleT); to(0); };
       // another photograph of the same head (the wreath put on it at Christmas, js/gifts.js)
-      S.wear = function (u) { return load(u).then(function (pic) { skin(pic); draw(); }); };
-      S.canvas = cv; draw(); host.appendChild(cv); return S;
+      S.wear = function (u) { return load(u).then(function (pic) { skin(pic); worn = 'rest' + ++wear; draw(); }); };
+      S.canvas = cv; S.draw = cv.redraw = draw; draw(); host.appendChild(cv); return S;
     });
   }
 

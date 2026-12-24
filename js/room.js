@@ -173,6 +173,7 @@
     var tug = 0, tugv = 0, raf = 0, last = 0, acc = 0, DT = 1 / 240;
     var sw = new PM.Swing(TK), sz = PM.size();
     for (var i = 0; i <= N; i++) { x[i] = X0; y[i] = i * SEG; }
+    cv.pose = 'rest';
     window.__bell = { B: B, x: x, y: y, sw: sw, state: function () { return { raf: !!raf, foot: x[N] - X0, tassel: sw.a, fringe: sw.f - sw.a, tug: tug }; }, step: step, kick: push, tug: function () { doTug(); } };
     // the rope as one straight strip, laid once: the drawing then takes it link by link, each turned to its own angle
     var spr = PM.ropeSprite(), strip = document.createElement('canvas'); strip.width = 8 * RS; strip.height = Math.ceil((LEN + 8) * RS);
@@ -242,9 +243,9 @@
       var moving = true;
       while (acc >= DT) { moving = step(DT); acc -= DT; }
       draw();
-      raf = moving ? requestAnimationFrame(frame) : 0;
+      raf = moving ? requestAnimationFrame(frame) : 0; cv.pose = moving ? 0 : 'rest';   // see js/roombake.js, stills
     }
-    function wake() { if (reduced || raf) return; last = performance.now(); acc = 0; sw.px = null; raf = requestAnimationFrame(frame); }
+    function wake() { if (reduced || raf) return; last = performance.now(); acc = 0; sw.px = null; cv.pose = 0; raf = requestAnimationFrame(frame); }
     // a hand moving at v px/s in contact at height hy (room px down the rope): the links near it are brought up to its speed,
     // never past it, the heavy tassel only by its share. Matching rather than adding, so a slow drift (many pointer events)
     // cannot throw the rope further than a quick swipe does.

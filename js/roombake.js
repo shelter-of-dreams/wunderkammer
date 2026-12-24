@@ -11,6 +11,9 @@
 
   function canvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   function pen(c) { return c.getContext('2d', { willReadFrequently: true }); }   // kept off the graphics card, so each band is really painted when it is asked for
+  // a finished canvas as an ordinary picture: a canvas is a layer of its own on the graphics card, and parts everything that lies over it into more
+  async function picture(c) { var im = new Image(), url = URL.createObjectURL(await new Promise(function (k) { c.toBlob(k, 'image/png'); })); im.alt = ''; im.src = url; await im.decode(); return im; }
+  function drop(im) { if (im) { im.remove(); URL.revokeObjectURL(im.src); } }
   function wait(ms) { return new Promise(function (k) { setTimeout(k, ms); }); }
   function scale() { return world.getBoundingClientRect().width / world.offsetWidth * (window.devicePixelRatio || 1); }   // screen pixels to one px of the room
 
@@ -40,11 +43,12 @@
       g.save(); g.beginPath(); g.rect(0, y, W, B); g.clip(); g.filter = q[3] || 'none'; g.drawImage(im, fx, fy, w, h); g.restore(); g.getImageData(0, y, 1, 1);
       await wait(0);
     }
-    if (p.doing !== key) return;
+    c = await picture(c);
+    if (p.doing !== key) { drop(c); return; }
     // whole pixels and a transform: a size in fractions of a px would be rounded by the layout and blur the dots
     c.className = 'bk bk-of-' + name; c.setAttribute('aria-hidden', 'true');
     c.style.cssText = 'width:' + W + 'px;height:' + H + 'px;transform:translate(' + -fx / k + 'px,' + -fy / k + 'px) scale(' + 1 / k + ')';
-    if (p.c) p.c.remove(); svg.after(c); p.c = c; p.key = key; p.doing = ''; cab.classList.add('bk-' + name);
+    drop(p.c); svg.after(c); p.c = c; p.key = key; p.doing = ''; cab.classList.add('bk-' + name);
   }
 
   // ---------- the cabinet's shadow on the wall: its outline and that of whatever stands on its roof ----------
@@ -67,9 +71,10 @@
     g.drawImage(await drawing(), 0, 0, w, h); if (my !== shJob) return;
     l.forEach(function (o) { if (!o.im.naturalWidth) return; var f = Math.min(o.w / o.im.naturalWidth, o.h / o.im.naturalHeight), a = o.im.naturalWidth * f, b = o.im.naturalHeight * f; g.drawImage(o.im, o.x + (o.w - a) / 2, o.y + o.h - b, a, b); });
     q.shadowColor = INK; q.shadowBlur = 2 * SIG * HALF; q.shadowOffsetX = 2 * W; q.shadowOffsetY = DROP * HALF; q.drawImage(s, -2 * W, 0);
+    c = await picture(c); if (my !== shJob) { drop(c); return; }
     c.className = 'bk bk-of-shade'; c.setAttribute('aria-hidden', 'true');
     c.style.cssText = 'left:' + -PAD + 'px;top:' + -TOP + 'px;width:' + W / HALF + 'px;height:' + H / HALF + 'px';
-    if (shade) shade.remove(); cab.insertBefore(c, cab.firstChild); shade = c; shKey = key; cab.classList.add('bk-shade');
+    drop(shade); cab.insertBefore(c, cab.firstChild); shade = c; shKey = key; cab.classList.add('bk-shade');
   }
 
   // ---------- the walls: each thing's shadow laid behind it as a picture. They never change, so once is enough ----------
@@ -98,6 +103,41 @@
     var l = [].slice.call(world.querySelectorAll(':scope>.piece'));
     for (var k = 0; k < l.length; k++) { try { await hang(l[k]); } catch (e) {} if (k % 4 === 3) await wait(0); }
   }
+
+  // ---------- stills: while the curtains are drawn or drawing, what can move in the room hangs as a picture ----------
+  // The stag, the bell-pull and the gramophone are canvases. Each says how it stands in canvas.pose (0: moving); its picture is
+  // taken behind the curtains and shown only while it stands so. With them, the labels put away and the cabinet in front (css/room.css), the
+  // room behind the moving cloth is a few layers for the graphics card to lay at every frame, not eighty.
+  var shots = new Map(), taking = false;
+  function movers() { return world.querySelectorAll('.piece>canvas:not(.frcv),#rgram canvas,canvas.bellpull'); }
+  function poseOf(c) { return 'pose' in c ? c.pose : 'rest'; }   // the gramophone's table says nothing: it never moves
+  function show() { movers().forEach(function (c) { var s = shots.get(c); c.classList.toggle('stilled', !!(s && s.pose === poseOf(c))); }); }
+  async function take() {
+    if (taking || body.classList.contains('in-room')) return; taking = true;
+    try {
+      for (var c of movers()) {
+        var s = shots.get(c), pose = poseOf(c); if (!pose || s && s.pose === pose) continue;
+        var flat = canvas(c.width, c.height); if (c.redraw) c.redraw();   // a GL picture can be read only in the task that drew it
+        flat.getContext('2d').drawImage(c, 0, 0);
+        var im = await picture(flat); if (poseOf(c) !== pose) { drop(im); continue; }
+        im.className = c.className.replace('stilled', '') + ' still'; im.style.cssText = c.style.cssText; im.setAttribute('aria-hidden', 'true');
+        if (s) drop(s.im); c.after(im); shots.set(c, { im: im, pose: pose });
+      }
+    } catch (e) { if (window.console) console.warn('stills', e); }
+    taking = false; if (here) return; show();
+    if ([].some.call(movers(), function (c) { return !c.classList.contains('stilled'); })) shoot(1500);   // something is still coming to rest
+  }
+  var here = body.classList.contains('in-room');
+  new MutationObserver(function () {
+    var on = body.classList.contains('in-room'); if (on === here) return; here = on;
+    if (on) movers().forEach(function (c) { if (c.redraw) c.redraw(); }); else { show(); shoot(); }
+  }).observe(body, { attributes: true, attributeFilter: ['class'] });
+  // taken when nothing moves: not while the cloth does
+  var due = 0;
+  function shoot(ms) { clearTimeout(due); due = setTimeout(function () { if (here) return; if (taking || window.__room && __room.curtain.awake) return shoot(); take(); }, ms || 400); }
+  shoot();
+  // the stag and the gramophone are hung a little after the page has loaded
+  new MutationObserver(function (l) { if (l.some(function (m) { return [].some.call(m.addedNodes, function (n) { return n.nodeName === 'CANVAS' || n.querySelector && n.querySelector('canvas'); }); })) shoot(); }).observe(world, { childList: true, subtree: true });
 
   // ---------- when ----------
   var timer = 0, busy = 0;

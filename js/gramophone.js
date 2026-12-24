@@ -351,14 +351,15 @@
       ac.style.transform = 'rotate(' + (0.1 * lift) + 'rad)';
       if (snd) snd.set(spin, 1 - lift, dt);
       if (playing || spin > 0.002 || lift < 0.999) raf = requestAnimationFrame(frame); else { raf = 0; last = 0; if (snd) snd.idle(); }
+      rc.pose = ac.pose = raf ? 0 : 'at' + ang;   // see js/roombake.js, stills
     }
     var snd = null;
-    ac.style.transform = 'rotate(0.1rad)'; drawRecord();
+    ac.style.transform = 'rotate(0.1rad)'; drawRecord(); bc.pose = rc.pose = ac.pose = 'rest';
     return { el: [bc, rc, ac], toggle: function () {
       playing = !playing;
       if (playing && !snd && Gramophone.src) snd = Sound(Gramophone.src, Gramophone.gain, Gramophone.surface);
       if (snd) snd.wake();
-      if (!raf) raf = requestAnimationFrame(frame); return playing;
+      if (!raf) raf = requestAnimationFrame(frame); rc.pose = ac.pose = 0; return playing;
     }, get playing() { return playing; },
     // another record on the turntable (the needle must be up): the next play starts it
     change: function () { if (snd) snd.dispose(); snd = null; },

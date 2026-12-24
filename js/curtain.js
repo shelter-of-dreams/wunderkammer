@@ -12,6 +12,9 @@
   var PR = 26;             // physics rows (spring chain)
   var WM = 56, WN = 26;    // wave field
   var FIXED = 1 / 240;
+  // While the cloth moves it is painted with at most this many pixels, and stretched over its place; at rest it is always painted
+  // in full. A 4K window has four times the pixels of a 1080p one, too many for a modest graphics card at every frame.
+  var MOVING = 2560 * 1440;
 
   var VS = [
     'attribute vec2 aPos; attribute vec4 aFab;',
@@ -232,6 +235,8 @@
       cv.width = Math.round(W * k * dpr); cv.height = Math.round(H * k * dpr);
       cv.style.width = (W * k) + 'px'; cv.style.height = (H * k) + 'px'; cv.style.left = f.x + 'px'; cv.style.top = f.y + 'px';
     });
+    this.fullW = this.c.width; this.fullH = this.c.height;
+    this._fit(this.awake);
     this.rodY = 19;
     this.fabTop = 33;
     this.bottom = H + 2;
@@ -242,6 +247,13 @@
     this.fabW = this.closedW * 1.32;
     this.fabH = this.bottom - this.fabTop;
     this.draw();
+  };
+  // the cloth's own pixels: all of them at rest, no more than MOVING in motion. True if the canvas changed (and so was cleared)
+  Curtain.prototype._fit = function (moving) {
+    var q = moving ? Math.min(1, Math.sqrt(MOVING / (this.fullW * this.fullH))) : 1, w = Math.round(this.fullW * q), h = Math.round(this.fullH * q);
+    this.clothDpr = this.dpr * q;
+    if (this.c.width === w && this.c.height === h) return false;
+    this.c.width = w; this.c.height = h; return true;
   };
   Curtain.prototype.openL = function (v) { return this.gather * (1 + 0.34 * Math.pow(v, 1.5)); };
 
@@ -300,7 +312,7 @@
     });
     gl.useProgram(this.prog);
     gl.uniform2f(L.res, this.W, this.H);
-    gl.uniform1f(L.dpr, this.dpr);
+    gl.uniform1f(L.dpr, this.clothDpr);
     gl.uniform1f(L.k, K); gl.uniform1f(L.fw, this.fabW); gl.uniform1f(L.fh, this.fabH);
     gl.uniform1f(L.tex, this.hasTex ? 1 : 0);
     if (this.hasTex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.uniform1i(L.dam, 0); }
@@ -316,7 +328,7 @@
 
   // Plain 2D fallback when WebGL is unavailable: flat-shaded fold strips
   Curtain.prototype._draw2D = function () {
-    var x = this.ctx2d, dpr = this.dpr, self = this;
+    var x = this.ctx2d, dpr = this.clothDpr, self = this;
     x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, this.W, this.H);
     [this.L, this.R].forEach(function (s) {
       var V = s.verts;
@@ -337,6 +349,9 @@
     var x = this.rctx, W = this.W, dpr = this.dpr, y = this.rodY, self = this;
     x.setTransform(dpr, 0, 0, dpr, 0, 0); // With no tiebacks the rest of this transparent canvas is empty.
     var ties = this.L.tie >= .02 || this.R.tie >= .02;
+    // in the room the empty part is left off, so that it is not laid over the whole window at every frame
+    var rh = ties || !this.opts.frame ? this.fullH : Math.min(this.fullH, Math.ceil(48 * dpr));
+    if (this.rc.height !== rh) { this.rc.height = rh; this.rc.style.height = this.H * this.k * rh / this.fullH + 'px'; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
     x.clearRect(0, 0, W, ties || this.hadTies ? this.H : 48);
     this.hadTies = ties;
     // the lintel of the doorway: a dark beam with a small ovolo along its foot
@@ -651,6 +666,7 @@
     requestAnimationFrame(this._frame);
   };
   Curtain.prototype._frame = function (now) {
+    this._fit(true);
     var dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.acc += dt;
     var any = true;
     while (this.acc >= FIXED) { any = this._step(FIXED); this.acc -= FIXED; }
@@ -658,7 +674,7 @@
     this._report();
     if (!this.carMoving) this._settle();
     if (any || this.L.grab || this.R.grab) requestAnimationFrame(this._frame);
-    else this.awake = false;
+    else { this.awake = false; if (this._fit(false)) this.draw(); }
   };
   Curtain.prototype.openness = function () { return Math.max(this.L.o[0], this.R.o[0], this.L.o[PR >> 1], this.R.o[PR >> 1]); };
   Curtain.prototype._report = function () { if (this.opts.onProgress) this.opts.onProgress(this.openness(), this); };
