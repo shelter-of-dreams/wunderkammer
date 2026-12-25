@@ -38,7 +38,7 @@
     tips.forEach(function (t) { L.x += t[0] / tips.length; L.y += t[1] / tips.length; });
     piece.insertAdjacentHTML('beforeend', window.flamesFor(tips, n, KCM));
     L.fl = piece.querySelectorAll('.fl');
-    L.glow = document.createElement('i'); L.glow.style.background = 'radial-gradient(circle at 50% 50%,' + stops.join(',') + ')'; L.glow.style.animationDelay = -2.1 * n + 's';
+    L.glow = document.createElement('i'); L.glow.style.background = 'radial-gradient(circle at 50% 50%,' + stops.join(',') + ')';
     dark.appendChild(L.glow);
     var b = L.b = document.createElement('button'); b.className = 'rlight' + (px > 720 ? ' end' : ''); b.type = 'button';
     b.style.cssText = 'left:' + (px - 4) + 'px;top:' + (py + top) + 'px;width:' + (w + 8) + 'px;height:' + (h - top) + 'px';
